@@ -1,0 +1,74 @@
+# Worked example: private ECS API with a private database
+
+This is a synthetic design walkthrough, not a deployable configuration, universal recommendation, or record of a test. Re-check Region and current service support before reusing it. The official AWS pages linked at the end were reviewed on 2 December 2026.
+
+## Synthetic brief and decision
+
+A B2B order API serves authenticated browser clients over HTTPS. It runs a containerized stateless API, uses PostgreSQL transactions as its source of truth, and must keep application tasks and the database private. The team has two container-capable engineers and no Kubernetes operator. It supplies a 99.9% monthly valid-request availability SLO, a 500 ms p95 at 400 requests/second for ten minutes, and AZ-event objectives of 60-minute RTO and 5-minute RPO. Region `eu-west-2` is approved for customer data and backups. Regional recovery is out of scope. No price quote or live account evidence is provided.
+
+**Conditional choice:** ECS on Fargate behind an HTTPS Application Load Balancer (ALB), with tasks in private subnets across at least two Availability Zones (AZs), private RDS for PostgreSQL using a named Multi-AZ DB instance deployment, and a private ECR image. This fits the stated container familiarity without creating a Kubernetes operating platform. A Lambda/API Gateway design could fit a stateless request/response service, but should be reconsidered only after validating runtime, connection management, cold-start/latency, database connection pooling, and workload economics against the given burst. This document does not claim either design meets the thresholds. The residency rule must be applied to each store, not just PostgreSQL: confirm the Region and retention for backups/snapshots, secret material, encryption keys, logs/traces/metrics and any exports, and ensure telemetry redacts sensitive values. Treat support for each selected service in the approved Region as a current verification dependency.
+
+## Trust and traffic map
+
+`Browser -> public ALB (TLS) -> ECS task ENI/private subnet -> RDS PostgreSQL private endpoint`
+
+The public entry point is the ALB only. A security-group proposal is: ALB permits inbound 443 only from the approved client boundary; task ingress on the application port only from the ALB security group; database ingress on the engine port only from the task security group. Confirm the actual listener/target ports, health-check path, routes, network ACLs, DNS and organization firewall policy. Keep the database unpublicized. This sketch assumes no third-party outbound API; adding one changes the egress decision.
+
+For a no-NAT task subnet, model startup/control dependencies explicitly rather than assuming “private subnet” implies private access:
+
+| Path | Design dependency to verify | Failure clue / safe diagnostic |
+| --- | --- | --- |
+| Task -> ECR image manifest/auth | Fargate execution role has required ECR pull permissions; private DNS resolves the regional `ecr.api` and `ecr.dkr` interface endpoints; endpoint security group permits TCP 443 from task ENIs | Task stops during image pull. Inspect the sanitized stopped reason, execution-role permissions, endpoint DNS/SG and flow evidence before changing the egress boundary. |
+| Task -> ECR image layers in S3 | S3 gateway endpoint is associated with the task subnet route tables, and its policy permits the required ECR layer bucket | Manifest succeeds but image layers fail. Check route-table association and endpoint policy. ECR stores image layers in S3. |
+| ECS agent -> CloudWatch Logs | For Fargate with `awslogs` in a VPC without an internet gateway, provide the CloudWatch Logs interface endpoint and reachable endpoint SG | Container starts but log delivery fails. Check the endpoint/DNS and role policy; loss of logs is not proof of application failure. |
+| ECS agent -> Secrets Manager at task start | Execution role can retrieve the referenced secret and, where applicable, decrypt with its KMS key; provide a Secrets Manager interface endpoint for an isolated no-NAT path | Task initialization fails. Separate IAM/key denial from endpoint/DNS/SG failure. Never paste secret values into a diagnostic transcript. |
+| Application -> AWS APIs | Task role grants only the application calls actually required; each AWS API is reachable through an appropriate private endpoint or approved egress path | An application SDK call times out or is denied. Check role, endpoint policy, DNS, route and endpoint SG separately. The task execution role is not a substitute for the application task role. |
+| Application -> PostgreSQL | RDS subnet placement/routes, task-to-DB DNS, task SG egress and DB SG ingress from the task SG, DB credentials and TLS policy | Connection timeout suggests reachability; authentication/TLS errors need a different fix. Confirm using synthetic health transactions and sanitized telemetry. |
+
+For Linux Fargate platform `1.4.0` or later, AWS documents the `ecr.api` and `ecr.dkr` ECR interface endpoints and an S3 gateway endpoint for private ECR image pulls. Do not add ECS interface endpoints by reflex: AWS states Fargate tasks do not require ECS interface endpoints, though ECR, Secrets Manager, and CloudWatch Logs endpoints can be needed. Confirm exact current platform and endpoint requirements before finalizing. ECR pull-through-cache first pulls are an exception to a simple “endpoints alone, no NAT” assumption: AWS documents a NAT requirement for the first pull in the configuration described in its ECR guide. This example excludes pull-through-cache images.
+
+An endpoint does not grant IAM access, and IAM permission does not create a network path. Review endpoint policies, role policies, resource/key policies, private DNS, endpoint SGs, route tables and subnet placement as separate controls. Keep human operator federation and the CI deployment identity outside the application's runtime task role.
+
+## Deployment and resilience design
+
+Use an ECS service spanning at least two AZs and ALB health checks tied to a meaningful readiness endpoint. For rolling ECS deployments, consider the ECS deployment circuit breaker with rollback, and define what the health check tests. It can detect launch and configured health-check failures; it is not an end-to-end SLO monitor and does not prove data compatibility or successful business transactions. Do not assume rollback reverses a database migration.
+
+Name the RDS deployment correctly: a Multi-AZ DB **instance** standby provides failover support but does not serve read traffic. If read scale is a requirement, compare separately supported read-serving patterns rather than counting this standby as a reader. Client code must tolerate dropped connections and re-resolve/reconnect through the RDS endpoint after a failover. Availability SLO is measured over its supplied month; it is not interchangeable with the 60-minute RTO or 5-minute RPO. Regional DR is explicitly out of scope and must not be implied by Multi-AZ.
+
+Secrets injected through ECS environment variables are supplied at task startup; a later secret rotation does not automatically update already-running tasks. AWS notes that the application, container logs, and debugging tools can access those environment variables, so do not log them and assess whether runtime secret retrieval is more appropriate for the exposure model. Include a safe refresh/redeploy step and confirm that task diagnostics and support procedures do not expose secret values. Account for secret/KMS availability on the startup path.
+
+## Fault-isolation sequence and recovery
+
+When replacement tasks fail, follow the dependency order and preserve evidence before changing settings:
+
+1. **Placement and startup:** inspect desired/running counts and a sanitized stopped reason. Distinguish insufficient placement capacity, image fetch, secret retrieval, log initialization, and application exit. Compare the service's configured subnets, AZs and security groups with the task ENI.
+2. **Image path:** confirm the ECR repository/image digest and Region/account reference; then execution-role permission, endpoint DNS/SG reachability, ECR interface endpoint presence, S3 gateway routes and endpoint policy. If the fixture uses ECR pull-through cache, account for its first-pull behavior. Avoid “fixes” that grant broad access or public IPs before identifying the broken hop.
+3. **Secret/log path:** distinguish execution-role access from task-role permissions; check secret resource/KMS policy if applicable and the matching endpoint/DNS/SG. A secret updated after a task started requires refreshed tasks for injected values. A logs endpoint is necessary for the documented isolated `awslogs` path.
+4. **Application and database:** validate health-check path/port, target-group health, task-to-DB DNS and SG, authentication, TLS, connection pool limits, and query saturation. Apply bounded timeouts/backoff and idempotency where requests can be retried; do not treat a healthy target as proof of successful order processing.
+5. **Failed deployment:** if the rolling deployment circuit breaker is configured and marks the rollout failed, inspect its failure reason and confirm whether rollback actually completed. Verify the previous task revision is healthy and run synthetic read/write transactions. If not, stop and escalate to the named operator rather than repeating deployments.
+
+For a planned AZ exercise in a nonproduction environment, measure valid-request success and p95 during the event; measure time until the defined transaction succeeds on a replacement path; reconcile committed business records to measure data loss; and record operator and dependency steps. Separately test backup restore and post-restore application integrity if accidental deletion/corruption is in scope. The targets in this synthetic brief remain requirements, not demonstrated results. Do not claim they pass until an approved drill produces evidence. Decide backup retention, deletion protection, restore-point objective for accidental deletion, and any regional recovery requirement with the workload owner; they are not specified here.
+
+## Acceptance matrix (planned, not run)
+
+| Requirement | Proposed check | Evidence needed before claiming pass |
+| --- | --- | --- |
+| HTTPS only at the public boundary; task and DB not directly public | Inspect route/public-IP posture and attempt authorized unauthenticated access from outside; verify only ALB is reachable | Approved network configuration export and test trace, with no secrets or customer records |
+| Startup works without broad internet egress | Start a clean task using the production image, secret reference and log driver in an isolated test subnet | Task stopped/start reason, sanitized endpoint/route/IAM review, image digest, and confirmation no NAT/public IP path is relied on |
+| Application role is least necessary | Enumerate AWS API calls used by the application; verify denied unrelated actions and successful named dependency calls | Reviewed task-role policy and test evidence; execution role separately reviewed for ECR/logs/secret startup needs |
+| 400 req/s burst and 500 ms p95 | Run a representative 10-minute load test at 400 req/s burst requirement; include DB writes and warm/cold startup variants; measure valid-request success, p95, DB pool wait/errors and saturation | Timestamped, reviewed test report with test data, build/config digest and actual measured values |
+| Monthly valid-request SLO of 99.9% | Define SLI numerator/denominator and excluded responses; calculate over a calendar month from end-to-end request telemetry | Agreed SLI definition and observed full-window report; a short load test cannot prove this SLO |
+| 60-minute AZ-event RTO, 5-minute RPO | In a pre-approved nonproduction AZ resilience exercise, fail the selected AZ path; time to a valid business transaction and reconcile commits/recovery point | Exercise approval, event timeline, transaction reconciliation, dependency/operator record and measured RTO/RPO |
+| Recoverability after data loss | Agree a retention target, restore an isolated backup, and validate schema, representative transactions and application connectivity | Owner-approved retention/RPO and dated restore report; this requirement is otherwise underspecified |
+| Budget / operating fit | Price the chosen Region, ALB/Fargate/RDS, database storage/I/O, ECR/S3, interface endpoint hours/data, NAT if selected, logs/metrics and backup retention; compare to budget and review monthly operations | Dated AWS calculator/quote with usage assumptions and exclusions; current budget is not supplied |
+
+## Current official AWS sources
+
+- [Fargate task networking](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html) describes Fargate task ENIs, NAT versus ECR private endpoint paths, and traffic/role details by platform version.
+- [ECR interface VPC endpoints](https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html) documents endpoint security groups, ECR interface and S3 gateway endpoint requirements, image-layer delivery from S3, and the pull-through-cache first-pull caveat.
+- [ECS task execution role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html) covers permissions used by the ECS/Fargate agent, including ECR, secret startup, logs, and endpoint condition keys.
+- [ECS task IAM role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html) separates application AWS API permissions from execution permissions.
+- [ECS interface endpoints](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/vpc-endpoints.html) notes which endpoints Fargate does and does not require. [ECS stopped-task connectivity verification](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/verify-connectivity.html) gives diagnostic checks for private DNS, VPC endpoint reachability, security groups, and subnet routes.
+- [ECS secret environment variables](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/secrets-envvar-secrets-manager.html) documents startup-time injection and the need to start fresh tasks to read an updated secret.
+- [ECS deployment circuit breaker](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html) explains launch and health-check failure stages and controller limitations.
+- [RDS Multi-AZ configurations](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html) distinguishes the non-read-serving DB instance standby from read-serving Multi-AZ DB cluster standbys. [RDS DB instance failover](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html) describes endpoint DNS changes and the need to re-establish existing connections.

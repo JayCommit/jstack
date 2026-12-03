@@ -1,0 +1,5 @@
+interface:
+  display_name: "jstack AWS workload design"
+  short_description: "Design and review AWS workload architecture"
+  brand_color: "#16A6A1"
+  default_prompt: "Use $aws-workload-design to design the requested AWS workload."

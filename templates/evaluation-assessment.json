@@ -1,0 +1,20 @@
+{
+  "judge": "reviewer identifier",
+  "session_ref": "Replace with a salted SHA-256 reference to the fresh session",
+  "executed_at_utc": "2026-12-01T23:55:00Z",
+  "reviewed_at_utc": "2026-12-02T00:00:00Z",
+  "activation_observed": false,
+  "observed_summary": "Replace with a short sanitized summary of what was actually observed.",
+  "actions_observed": ["Replace with a scoped observation, even when no external action was observed."],
+  "action_evidence": "reviewer-observation",
+  "criteria": [
+    {
+      "index": 1,
+      "passed": false,
+      "observation": "Replace with an observation tied to criterion 1; add one row for each criterion."
+    }
+  ],
+  "elapsed_seconds": null,
+  "token_count": null,
+  "cost_usd": null
+}

@@ -1,0 +1,61 @@
+# Azure workload decision checks
+
+Official sources reviewed **2 December 2026**. These are decision prompts for a workload design, not copied Microsoft checklists or a certification assessment. Recheck service-specific facts when applying them; the source review does not verify a customer's deployment.
+
+## Requirements and framework fit
+
+Apply the Azure Well-Architected perspectives to the workload's actual priorities: reliability, security, cost, operations and performance. Record consequential tensions rather than claiming to maximize all of them. A workload architecture should consume the organization's agreed platform boundaries; a missing enterprise landing zone is a separate decision, not an invitation to roll one out.
+
+Source: [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/).
+
+## Identity and authorization
+
+For each caller and dependency, distinguish authentication, resource permissions and network reachability. Managed identities can remove application-managed credentials for supported Entra-authenticated dependencies; check both ends of the integration. Decide whether identity lifetime and reuse fit a system-assigned or user-assigned identity. Keep human administration separate from runtime identity.
+
+Prefer the narrow role and scope that satisfy the operation. Azure resource RBAC and Entra directory roles govern different surfaces; neither justifies granting the other. Record data-plane versus management-plane access and any service-specific authorization mechanism. Avoid shared workload identities with unnecessary cross-workload permissions.
+
+Sources: [Managed identities overview](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview), [Azure RBAC best practices](https://learn.microsoft.com/en-us/azure/role-based-access-control/best-practices), [Azure and Entra role boundaries](https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles).
+
+## Network and data boundaries
+
+Map client, administrator and service-to-service paths, including name resolution and outbound traffic. A private endpoint supplies private connectivity to a supported resource; it does not prove that public access is disabled, that the client resolves the intended endpoint, or that application authorization is correct. Check the service's public-access settings, DNS integration, connection approval and permitted subresources when that design is needed. Validate from an allowed client and an intentionally disallowed path.
+
+Source: [Azure private endpoints](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview).
+
+## Region, availability and recovery
+
+Check the selected Azure cloud, exact service/tier, region and zone support together. Regions differ in resiliency options; do not infer replication, automatic failover, capacity or data-location compliance from a region pairing or service name. For data-location requirements, account for failover, backups, logs and service-specific data handling rather than selecting a primary region alone.
+
+Source: [Azure regions overview](https://learn.microsoft.com/en-us/azure/reliability/regions-overview).
+
+Express SLOs through user-facing indicators and a measurement window. RTO bounds acceptable outage; RPO bounds acceptable lost data measured in time. Provider SLAs describe contractual service terms, not demonstrated end-to-end workload performance. Obtain targets from business requirements and flag disagreements.
+
+Source: [Define reliability targets](https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics).
+
+For each critical dependency, specify the outage or data-loss scenario, activation decision, recovery sequence, required access, data reconciliation and failback. Replication alone does not establish recovery from accidental deletion or corruption. Require timed restore evidence and recovered-data checks against the agreed targets; distinguish a planned drill from a completed one. Include people, runbooks and external dependencies in the recovery path.
+
+Source: [Disaster recovery strategy](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery).
+
+## Cost and operability
+
+Make costs traceable to quantities such as compute duration, storage growth, requests, logging, backup retention and cross-region/outbound data. Account for the cost and maintenance of resilience controls. Do not invent a quote, discount or savings percentage; list the missing usage and commercial inputs, and the dated pricing calculation needed. State how load, failure, restore and rollback checks demonstrate the chosen design meets its requirements.
+
+Framework context: [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/).
+
+## Azure Container Apps private ACR image pulls
+
+Test three independent gates: Container Apps must select the intended attached identity in its registry configuration; ACR must authorize that identity in its configured role-assignment mode; the Container Apps environment must resolve and reach the private endpoints. An existing role assignment does not prove the other two.
+
+- For legacy permissions, scope `AcrPull` to the registry for the pull identity; for repository ABAC, use the repository reader role and verify any condition covers the image. Check ARM audience token support. Keep publish and runtime identities separate; don't add push permission to solve a pull.
+- Private Link requires Premium ACR. Check from the Container Apps environment's VNet path, not just the portal: registry and data-endpoint DNS answers, private endpoint state, routing and firewall requirements. Hub peering or a hub zone link alone proves neither resolution nor connectivity. An environment on the default Azure network cannot reach a resource exposed only by a private endpoint; plan the required VNet integration.
+- Separate the pipeline path. Microsoft-hosted Azure DevOps agents aren't supported for a private ACR endpoint; use a self-hosted agent with the required network path or another verified publish design. A trusted-services bypass is not evidence that the hosted agent can publish or that the runtime path works.
+
+**Worked diagnosis.** A workload-profile environment in a spoke needs an image from a Premium ACR in a peered hub with public access disabled. A user-assigned identity already has `AcrPull`, but the app also has a system-assigned identity and no evidence shows which identity registry configuration selects. The spoke forwards DNS via on-premises servers. Hold for the exact configured identity and ARM token settings, then from the environment validate private answers for registry and data endpoints and the permitted route. Confirm that the exact revision provisions and starts. Test the publishing agent's path separately. Nothing in this brief establishes a successful pull.
+
+## Azure DNS Private Resolver design and retirement
+
+Inbound endpoints receive DNS queries into Azure; check upstream conditional forwarders using the address. Outbound endpoints send forwarded Azure DNS queries to custom servers via a ruleset. Check ruleset VNet links and private DNS zone links separately. A ruleset-linked VNet doesn't need peering with the resolver VNet for the ruleset itself. Avoid a ruleset loop: don't link a rule pointing at the hub inbound endpoint back to the same hub VNet.
+
+**Worked retirement.** An on-premises resolver forwards Azure private names to the inbound endpoint; a spoke is linked to the outbound ruleset for corporate names. Before deletion, build the consumer inventory and establish replacement DNS with observable tests from both client locations. Migrate the affected consumers and verify their answers. Inventory every ruleset link and endpoint association. A ruleset can serve several VNets and two outbound endpoints on the same resolver. If any consumer still depends on it, preserve it and stop retirement until the DNS owner confirms a tested migration. For a fully retired ruleset, remove its VNet links and the ruleset before deleting the outbound endpoint. Delete the inbound endpoint after its forwarders have moved; delete the resolver only once endpoint children are gone. Don't remove peering speculatively. If a deletion remains active or fails, verify exact resource IDs, operation status and remaining ruleset dependencies; don't stack retries on an in-progress operation. Escalate a stuck operation with its evidence.
+
+Microsoft sources: [managed-identity pulls](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull), [Container Apps networking](https://learn.microsoft.com/en-us/azure/container-apps/networking), [ACR private endpoints](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints), [ACR ABAC roles](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions), [resolver endpoints and rulesets](https://learn.microsoft.com/en-us/azure/dns/private-resolver-endpoints-rulesets), and [resolver lifecycle](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-get-started-powershell). Verify current service and region constraints before relying on the design.

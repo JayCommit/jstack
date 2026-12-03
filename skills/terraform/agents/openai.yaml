@@ -1,0 +1,5 @@
+interface:
+  display_name: "jstack Terraform"
+  short_description: "Author and review Terraform configuration and operations"
+  brand_color: "#16A6A1"
+  default_prompt: "Use $terraform to review the Terraform changes in this repository."

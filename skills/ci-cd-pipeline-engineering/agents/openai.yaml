@@ -1,0 +1,5 @@
+interface:
+  display_name: "jstack CI/CD pipeline engineering"
+  short_description: "Design and review secure build and release pipelines"
+  brand_color: "#16A6A1"
+  default_prompt: "Use $ci-cd-pipeline-engineering to review this repository's pipeline."

@@ -1,0 +1,5 @@
+interface:
+  display_name: "jstack Kubernetes workload operations"
+  short_description: "Review Kubernetes workloads and troubleshoot bounded issues"
+  brand_color: "#16A6A1"
+  default_prompt: "Use $kubernetes-workload-operations to review this Kubernetes workload."

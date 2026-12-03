@@ -1,0 +1,5 @@
+interface:
+  display_name: "jstack Google Cloud workload design"
+  short_description: "Design and review Google Cloud workloads"
+  brand_color: "#16A6A1"
+  default_prompt: "Use $gcp-workload-design to design the requested Google Cloud workload."

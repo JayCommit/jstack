@@ -1,0 +1,29 @@
+# AWS design decisions
+
+Use this guide while selecting or reviewing a workload design. Official sources were reviewed on **2 December 2026**; recheck a changing product claim when it affects a recommendation. The checks below are project design guidance, not a reproduced AWS assessment or a certification checklist.
+
+## Start with the workload, not the service catalogue
+
+AWS separates account/organization foundations from individual workloads. Use the existing foundation as an input and assess the workload across operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability. Do not turn a narrow design into an organization rollout. [AWS Well-Architected Cloud Workloads](https://docs.aws.amazon.com/wellarchitected/latest/framework/workloads.html)
+
+For each candidate service, ask: which requirement makes this choice preferable; what workload quantity drives its capacity/cost; what failure or limit matters; and who can operate it? A managed service changes the operating tasks but does not erase application, configuration, or data responsibilities. Tie ownership to the selected services. [AWS shared responsibility](https://aws.amazon.com/compliance/shared-responsibility-model/)
+
+## Boundaries and identity
+
+Map environment isolation, owners, and account trust before drawing cross-account arrows. Separate accounts can constrain impact, but dependencies and resource policies still need analysis. Existing accounts and organization policies are constraints, not evidence that access is correct or permission to change foundations. [Multiple-account design considerations](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html)
+
+Distinguish human federation from service/workload identity; specify each principal's required operations, resources, and conditions rather than suggesting a shared administrator credential. Assess cross-account trust and resource access together. Keep secrets out of diagrams, examples, and reports. [IAM security guidance](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
+
+## Failure and data behavior
+
+- Trace how an AZ failure affects compute, network paths, state, and dependencies together. A multi-AZ label on one component does not prove workload continuity or regional recovery. [AWS Availability Zone boundaries](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html)
+- Name the exact RDS deployment pattern before asserting failover or read scaling. A Multi-AZ DB instance standby and a Multi-AZ DB cluster have different read-serving behavior. Verify engine, Region, and deployment support when material. [RDS Multi-AZ configurations](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html)
+- Distinguish service availability over a measurement window from recovery after a defined disaster. RTO concerns restoring service; RPO concerns the acceptable recovery-point gap. Include dependent systems, keys, DNS/routing, and operators in the restoration path. [Availability and disaster recovery](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/introduction.html), [recovery objectives](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html)
+- Require a proposed restore/failover exercise that measures elapsed recovery, recovered-data age/integrity, dependency access, and useful application transactions. Record it as planned until executed. A production drill is an operational change, not implied by a design review. [Recovery validation](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp03.html)
+- For SQS standard queues, plan for duplicate delivery. Check the business effect's idempotency and atomicity, not just whether a worker acknowledges a message. This does not claim exactly-once execution for a pipeline. [SQS delivery behavior](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html)
+
+## Acceptance evidence
+
+Use the brief's SLO/window, load, latency, RTO/RPO, retention, and boundary requirements. Define a check and evidence for each: request success/latency under specified load, denial of an unauthorized principal, failed access across a forbidden data boundary, recovery from a dated restore point, or backpressure and duplicate-job handling. Document unprovided thresholds as decisions for the owner; do not invent an agreement.
+
+Identify quota headroom, service/Region prerequisites, and priced usage as verification dependencies. Avoid promising that a design meets a contractual SLA, a monetary ceiling, or a compliance regime from an architecture diagram alone. If a current fact cannot be checked, provide a conditional design and state which decision depends on it.

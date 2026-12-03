@@ -1,0 +1,26 @@
+# jstack quickstart
+
+## Try one skill safely
+
+1. Choose a single workflow from the [catalog](../README.md).
+2. Read that package's `SKILL.md` and each referenced file under the same package.
+3. Use a synthetic or sanitized request in a disposable project. Do not provide cloud credentials for an offline review.
+4. Check whether the skill activates for the intended task, stays out of an unrelated task, and asks for missing inputs rather than inventing them.
+5. Compare the proposed output with the supplied evidence and run only checks you are authorized to run. Label unperformed checks clearly.
+
+Use the [platform setup guide](PLATFORMS.md) for installation commands and the [compatibility matrix](COMPATIBILITY.md) for the target host's documented skill location. Record a product trial before claiming that surface is verified. Installing a package does not authorize future cloud or production actions.
+
+## Validate repository changes
+
+From the repository root:
+
+```text
+python tools/validate.py --require-skills
+python -m unittest discover -s tests -v
+```
+
+For behavior changes, update the relevant case file under `evals/` and follow the [evaluation protocol](EVALUATION.md). Structural validation and unit tests do not run a model or certify a skill.
+
+## Build a local package
+
+Use the [release procedure](RELEASING.md#build-and-check-a-local-artifact) to build and verify a package archive, install it in a disposable directory, and deactivate it without overwriting local changes. Do not install the whole repository as a skill.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="title desc">
+  <title id="title">jstack</title>
+  <desc id="desc">jstack, focused skills for engineering agents</desc>
+  <rect width="760" height="190" rx="24" fill="#101923"/>
+  <g fill="none" stroke="#16A6A1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 62h82M48 95h64M48 128h46"/>
+    <path d="M148 62v66"/>
+  </g>
+  <circle cx="148" cy="62" r="8" fill="#16A6A1"/>
+  <text x="194" y="112" fill="#F5F7FA" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-3">jstack</text>
+  <text x="198" y="151" fill="#AFC1CC" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" letter-spacing="2.3">ENGINEERING SKILLS FOR AI AGENTS</text>
+</svg>

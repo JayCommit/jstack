@@ -1,0 +1,65 @@
+name: Skill or tooling defect
+description: Report a reproducible issue with a jstack skill or repository tool
+title: "[Defect]: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Do not include credentials, customer data, or private logs. For a vulnerability,
+        use [private reporting](https://github.com/JayCommit/jstack/security/advisories/new)
+        instead of this public issue form.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected component
+      options:
+        - Terraform engineering
+        - Azure workload design
+        - AWS workload design
+        - Google Cloud workload design
+        - Cloud rollout readiness
+        - CI/CD pipeline engineering
+        - Kubernetes workload operations
+        - Observability and SLO design
+        - Repository tooling
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: Package version or commit
+      placeholder: "0.0.1 or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: product
+    attributes:
+      label: Product, model, and relevant version
+      description: State the agent surface and version if known; use "not applicable" for repository tooling.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Sanitized steps and inputs
+      description: Use synthetic or redacted data. Include the prompt and relevant fixture details needed to reproduce.
+      placeholder: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result and checks run
+    validations:
+      required: true
+  - type: checkboxes
+    id: disclosure
+    attributes:
+      label: Safe disclosure
+      options:
+        - label: I removed credentials, customer data, and other sensitive information from this public report.
+          required: true

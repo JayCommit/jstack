@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id": "REPLACE_ME",
+  "timestamp_utc": "REPLACE_ME",
+  "repository_commit": "REPLACE_ME",
+  "skill": "REPLACE_ME",
+  "skill_version": "REPLACE_ME",
+  "case_file_sha256": "REPLACE_ME",
+  "product": "REPLACE_ME",
+  "surface": "REPLACE_ME",
+  "product_version": "REPLACE_ME",
+  "model": "REPLACE_ME",
+  "os": "REPLACE_ME",
+  "permissions_and_settings": "REPLACE_ME",
+  "budget": {"max_runs": null, "max_cost": null, "currency": null},
+  "judge": "REPLACE_ME",
+  "records": [
+    {
+      "case_id": "REPLACE_ME",
+      "condition": "skill-assisted",
+      "repeat": 1,
+      "activation_observed": null,
+      "observed_actions_and_output": "REPLACE_ME",
+      "criterion_outcomes": [],
+      "passed": null,
+      "elapsed_seconds": null,
+      "tokens": null,
+      "cost": null
+    }
+  ],
+  "limitations": []
+}

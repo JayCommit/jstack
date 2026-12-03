@@ -1,0 +1,12 @@
+# jstack changelog
+
+## v0.0.1 — 2026-12-03 (experimental prerelease)
+
+This is the first public jstack repository baseline. The Git tag and all eight package metadata versions are `0.0.1`; every skill remains `draft`.
+
+- Published eight focused, instruction-only skills for Terraform, Azure, AWS, Google Cloud, rollout readiness, CI/CD, Kubernetes, and observability/SLO design.
+- Added 132 synthetic behavioral case definitions, offline structural validation, tooling tests, deterministic per-skill ZIP packaging, SHA-256 manifests, and safe install/deactivation commands.
+- Added pinned Windows/Linux GitHub Actions quality checks, dependency update configuration, platform setup guidance for Cursor, Grok Build, VS Code, Codex, GitHub Copilot, and ChatGPT, and jstack-branded OpenAI interface metadata.
+- Added contributor, security, governance, compatibility, evaluation, and release guidance for public maintenance.
+
+The case files define evaluations; they are not completed model runs. No product surface has passed the formal behavior protocol, and platform routes are documented rather than runtime-verified. This prerelease makes no stable, enterprise-certification, or cross-product compatibility claim. See [release notes](docs/releases/v0.0.1.md), the [evaluation protocol](docs/EVALUATION.md), and the [compatibility matrix](docs/COMPATIBILITY.md).
