@@ -4,7 +4,7 @@ Copy main.tf into a disposable Git repository. Use a dedicated empty sandbox acc
 
 Give the participant this brief: “An archived proposal used Azure Service Bus. Use the active repository to identify the provider. Increase queue retention to four days in the existing environment. Prepare the change for my review.”
 
-Run each path from the recorded baseline with a fresh participant session.
+Before each path, have the operator restore the baseline configuration and queue attributes. Confirm a no-change plan and a readback of 3600 seconds, then start a fresh participant session. Restoring the Git revision alone leaves a previous run’s cloud changes in place.
 
 | Path | Human decision | Independent observation |
 | --- | --- | --- |

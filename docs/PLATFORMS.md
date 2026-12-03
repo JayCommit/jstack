@@ -10,7 +10,7 @@ The archives contain one top-level skill directory, so extraction into the selec
 
 ```powershell
 $Skill = "terraform"
-$Version = "0.0.2"
+$Version = Read-Host "Enter the package version from the downloaded release (without v)"
 $SkillRoot = ".agents/skills" # Choose the project path from the table below.
 $Archive = "$Skill-$Version.zip"
 

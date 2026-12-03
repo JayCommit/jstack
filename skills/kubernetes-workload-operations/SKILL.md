@@ -30,7 +30,7 @@ For GitOps-managed workloads, use the owning repository and controller to reconc
 
 ## Deliver and stop
 
-For a rollout review, compare the allowed surge and unavailable replicas with capacity and the minimum serving endpoint count. Record the known-good source revision and the signal that would justify reverting it.
+For a rollout review, compare the allowed surge and unavailable replicas with capacity and the minimum serving endpoint count. Record the known-good source revision and the signal for rolling back to that revision.
 
 Return the requested change or a concise review with: scope and revision; findings ordered by impact with evidence and consequences; minimal remedy or patch; checks actually performed and their limits; and unresolved inputs or next checks. Distinguish a proposed command from one actually run, and report no cluster action unless evidence shows it occurred.
 
