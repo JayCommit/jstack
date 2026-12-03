@@ -58,8 +58,8 @@
     {
       "id": "negative-confirmed-aws-specialist",
       "category": "negative",
-      "prompt": "Review an AWS architecture and use the AWS workload skill.",
-      "context": "The user explicitly chose AWS for an architecture review and asks to use the AWS workload skill. No provider inference or mixed-cloud work is requested.",
+      "prompt": "Our payments API is already on AWS. Can you review the attached diagram for what happens if one AZ goes down?",
+      "context": "The supplied diagram shows an AWS ALB, ECS services in two AZs, and an unspecified database topology. The user wants a single AWS availability review.",
       "expected_activation": false,
       "critical": true,
       "pass_criteria": [

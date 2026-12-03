@@ -1,6 +1,6 @@
 ---
 name: ci-cd-pipeline-engineering
-description: Build or review one repository's CI/CD pipeline. Use for workflow triggers, test and release gates, build provenance, permissions, secrets, and runner efficiency.
+description: Use when creating or reviewing GitHub Actions, GitLab CI/CD, or another repository pipeline. Handle PR checks, build caches, job permissions, OIDC, artifact promotion, and release triggers. For a rollout go/no-go decision, use cloud rollout readiness.
 license: MIT
 metadata:
   skillset-version: "0.0.2"
@@ -27,16 +27,14 @@ If the platform, trigger, target environment, or release gate changes the design
 - Separate build/test from publication and deployment. Make release artifacts identifiable and traceable to source and build inputs. If policy says a tag must "come from" the default branch, clarify the verifiable meaning (for example, the tagged commit is reachable from that branch), then check it in the trusted release job. A tag trigger, name pattern, or protected tag alone does not prove commit ancestry. Preserve required human or policy gates and environment protections. A successful pipeline does not prove that production is healthy or that deployment is authorized.
 - Review efficiency against critical-path time and runner cost: parallelize independent jobs, avoid redundant full builds, and use path filters only when the dependency graph proves omitted checks cannot be affected. State the checks that must still run for shared build logic or workflow changes.
 
-Trace the artifact across the build and deployment trust boundary. Where a release promotes a tested artifact, bind promotion to the tested immutable digest and its source revision. Verify that an untrusted trigger cannot substitute the artifact or reach deployment credentials.
+For each privileged job, trace the event and actor → checked-out ref → scripts, caches, and artifacts consumed → job token, secrets, and runner → external effects. A trusted workflow can still consume untrusted inputs. Verify the deployment uses the tested digest and source revision. Use the relevant [GitHub Actions](references/pipeline-security.md#github-actions) or [GitLab CI/CD](references/pipeline-security.md#gitlab-cicd) checks as soon as the trust boundary is in scope.
 
 ## Change and verify
 
 For a promotion change, trace one artifact identifier from the producer output through the consumer job expression to the deploy command. Check the previous release can be identified by the same mechanism.
 
-For an implementation request, make the smallest repository-local change that meets the outcome. For a review, return prioritized findings with file/job evidence, impact, and a concrete correction; distinguish a defect from missing evidence. Validate workflow syntax and run only relevant local checks when available and within the task's authorization. If validation requires credentials, external services, privileged runners, or a paid deployment, describe the exact check and report it as unrun. Trigger a live release or change branch protections, secrets, or cloud access only when that action is part of the authorized task.
-
-Deliver the changed files or findings, trigger/job behavior, required gates, permissions and secret boundaries, artifact/provenance behavior, relevant checks actually run, and remaining assumptions. Keep recommendations measurable: identify the event/job, expected result, and the observable evidence that confirms it. Stop when the named repository change or bounded review is complete.
+Edit the authoritative workflow or provide prioritized findings with file/job evidence, impact, and a concrete correction. Check the relevant syntax and available local commands. Report the event/job, expected result, and evidence for each check. Live runs, secrets, and protection changes require task authorization.
 
 For a requested live pipeline change, show the human reviewer the exact workflow diff, trigger and deployment target, new permissions/secrets, release effects, and rollback before enabling it under the existing gate. Verify an authorized run by its event, source revision, environment, gate outcome, job results, and artifact identity; a passing configuration parse alone is not a successful release.
 
-For runner and trigger trust decisions, consult the relevant [GitHub Actions](references/pipeline-security.md#github-actions) or [GitLab CI/CD](references/pipeline-security.md#gitlab-cicd) checks. Verify version-sensitive syntax and platform features against current official documentation before relying on them.
+Verify version-sensitive syntax and platform features in the current official documentation.

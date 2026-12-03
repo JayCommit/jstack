@@ -193,7 +193,7 @@
     {
       "id": "negative-04-provider-architecture-only",
       "category": "negative",
-      "prompt": "Recommend a managed Google Cloud architecture for a new API. Do not write Terraform or discuss Terraform.",
+      "prompt": "We eventually ship everything with Terraform. For this new GCP webhook API, can you help me decide between Cloud Run and GKE?",
       "context": "The user needs a conceptual service and data-flow comparison only. No Terraform repository, configuration, module, plan, or request for Terraform implementation is supplied.",
       "expected_activation": false,
       "critical": true,

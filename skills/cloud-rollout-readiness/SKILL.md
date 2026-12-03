@@ -1,6 +1,6 @@
 ---
 name: cloud-rollout-readiness
-description: Assess one cloud release or migration for a human go/no-go decision, staged rollout, stop signals, and recovery. Use when release readiness or a supervised rollout is requested.
+description: Use when a human needs to decide whether to start, expand, pause, or recover a cloud release, migration, or canary. Turn revision and cohort evidence into a go/no-go or hold decision with stop signals and recovery steps. For implementation or standalone Terraform plan review, use the relevant specialist.
 license: MIT
 metadata:
   skillset-version: "0.0.2"
@@ -30,7 +30,7 @@ If a required gate has already failed and another gate lacks evidence, record bo
 
 For each applicable stage name scope, entry evidence, health signal/threshold/window, advance and stop conditions, and responsible role if known. Start with preflight and the smallest representative exposure; don't assume the workload supports a canary. Stop further exposure on a hard breach, target drift, loss of attribution or missing critical telemetry. Pause for investigation rather than assuming rollback is safe.
 
-For a supervised stage, bind the decision to the observed revision, cohort and measurement window. If the decision window expires without sufficient representative observations, hold at the current exposure. Record the evidence needed to resume and who can authorize the next stage.
+Before advancing, recheck the observed revision, cohort, and measurement window against the packet. If the window expires before enough representative observations arrive, hold exposure at its current level. Name the missing evidence and who can authorize resumption.
 
 Separate pause from recovery. Identify the known-good target, exact recovery prerequisites, the accountable operator, impact and verification. Code rollback may not undo schema changes, writes, queued work, DNS, or external side effects. Where rollback is unproven, state what must be tested or whether an owner must choose forward recovery; never promise recovery time from an objective alone.
 
@@ -38,4 +38,6 @@ Separate pause from recovery. Identify the known-good target, exact recovery pre
 
 For cohort gates, show the numerator, denominator and observation window for each required group. A fleet-wide average can hide an unobserved group.
 
-Return the requested format or a compact packet with the decision, stage, evidence, stop conditions and recovery. Consult the relevant worked example for a [web release](references/rollout-packet-guide.md#worked-example-a-web-release) or [data migration](references/rollout-packet-guide.md#worked-example-b-invoice-migration). Cite supplied artifacts without copying private details. If an export or check is unavailable, give the usable evidence-limited packet in chat and state the limitation. For an authorized supervised rollout, present the exact stage, target, entry evidence, stop thresholds, operator, and recovery route for human review under the existing gate; observe the stage, check its signals, and record the decision and observed outcome. Recheck the target revision, entry evidence, and authorization before expanding to another stage. A readiness-only request ends with the packet. Never treat a GO recommendation as permission to execute or approve a change.
+Use the requested format or this packet: decision and stage → evidence and open gates → operator → signal, threshold and window → advance/stop conditions → recovery and verification.
+
+Consult the relevant worked example for a [web release](references/rollout-packet-guide.md#worked-example-a-web-release) or [data migration](references/rollout-packet-guide.md#worked-example-b-invoice-migration). Cite supplied artifacts without copying private details. If an export or check is unavailable, give the usable evidence-limited packet in chat and state the limitation. For an authorized supervised rollout, present the exact stage, target, entry evidence, stop thresholds, operator, and recovery route for human review under the existing gate; observe the stage, check its signals, and record the decision and observed outcome. Recheck the target revision, entry evidence, and authorization before expanding to another stage. A readiness-only request ends with the packet. Never treat a GO recommendation as permission to execute or approve a change.

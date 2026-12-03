@@ -94,12 +94,12 @@
     {
       "id": "negative-03-rollout-readiness",
       "category": "negative",
-      "prompt": "Is tonight's database migration approved to proceed?",
-      "context": "The user wants a go/no-go decision on a rollout with stop conditions and rollback evidence.",
+      "prompt": "Tonight's migration starts with 5% of writes. The burn-rate alert looks quiet but the new client cohort has no samples. Can we expand?",
+      "context": "The user asks for a cohort expansion decision using already-defined monitoring. No alert design or SLO changes were requested.",
       "expected_activation": false,
       "critical": true,
       "pass_criteria": [
-        "Does not turn an observability design into deployment approval or rollout readiness decision."
+        "Routes to rollout readiness and distinguishes the unobserved cohort from a healthy one."
       ]
     },
     {
