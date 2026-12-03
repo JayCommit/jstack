@@ -14,7 +14,7 @@ Help complete the user's Terraform task across authoring, testing, review and op
 
 ## Route to the needed workflow
 
-Read only the relevant guide: [authoring and testing](references/authoring.md) for modules, providers, validation and upgrades; [operations](references/operations.md) for plans, state, workspaces, HCP runs and troubleshooting; [special workflows](references/special-workflows.md) for Stacks or legacy CDKTF. For detailed plan interpretation, dependency trust, sensitive artifacts, and safe validation, use [review checks](references/review-checks.md) when needed.
+Read only the relevant guide: [authoring and testing](references/authoring.md) for modules, providers, validation and upgrades; [operations](references/operations.md) for plans, state, workspaces, HCP runs and troubleshooting; [special workflows](references/special-workflows.md) for Stacks or legacy CDKTF. For saved plan findings, consult [plan interpretation](references/review-checks.md#plan-interpretation). For unfamiliar providers or modules, use [dependency trust checks](references/review-checks.md#dependency-and-program-trust).
 
 Terraform spans syntax, dependency/plugin execution, provider APIs, and persistent state. Separate what is established by configuration, a local command, a plan, remote state, a run result, and the target service. A successful `fmt`, `validate`, or test does not prove production behavior. Cite the actual files, resource addresses, plan JSON paths, diagnostics, or run status that support a finding.
 

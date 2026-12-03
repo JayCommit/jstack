@@ -20,7 +20,7 @@ For a review, use stable artifact identifiers or supplied paths/lines to trace f
 
 ## Design and assess
 
-Read [Google Cloud decision checks](references/decision-checks.md) when assessing provider-specific boundaries, identity, placement, networking, recovery, or billing controls. Apply only the checks relevant to the workload.
+Use [Google Cloud decision checks](references/decision-checks.md) when a choice depends on resource hierarchy, residency, identity, recovery, or billing controls.
 
 1. Map the request/data flow, trust boundaries, and dependency failures. Identify organization/folder/project responsibilities and shared services before selecting runtime products. Do not assume every workload needs a new organization or a Kubernetes platform.
 2. Compare the simplest feasible service/topology with a credible alternative using the actual consistency, scaling, operability, and failure requirements. Preserve an existing appropriate platform unless evidence justifies changing it. Treat service availability, quotas, SLA conditions, and regional features as claims needing current product-specific documentation.

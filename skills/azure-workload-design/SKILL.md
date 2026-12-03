@@ -18,7 +18,7 @@ Use the supplied brief, diagram or configuration and identify the workload, user
 
 Identify the Entra tenant, subscription/environment boundary and Azure cloud when relevant. Do not require actual identifiers to create a conceptual design; synthetic labels are sufficient. Existing organizational policies and shared platform services are constraints, not authorization to redesign the whole tenant.
 
-For decisions needed by this workload, use [the design checks](references/design-checks.md). Read only the relevant sections. Verify current service, tier, region/zone, identity and network capabilities in official documentation before depending on them. Record what was checked and when. If live docs or account access are unavailable, work from supplied evidence and mark unsupported assumptions and verification blockers explicitly. Never claim quotas, capacity, deployed controls or pricing were checked without the corresponding evidence.
+Use [identity checks](references/design-checks.md#identity-and-authorization) when selecting principals and roles, [network checks](references/design-checks.md#network-and-data-boundaries) for private connectivity, and [recovery checks](references/design-checks.md#region-availability-and-recovery) when choosing regions or recovery topology. Verify current service, tier, region/zone, identity and network capabilities in official documentation before depending on them. Record what was checked and when. If live docs or account access are unavailable, work from supplied evidence and mark unsupported assumptions and verification blockers explicitly. Never claim quotas, capacity, deployed controls or pricing were checked without the corresponding evidence.
 
 ## Make and test the architecture decisions
 

@@ -37,4 +37,4 @@ Deliver the changed files or findings, trigger/job behavior, required gates, per
 
 For a requested live pipeline change, show the human reviewer the exact workflow diff, trigger and deployment target, new permissions/secrets, release effects, and rollback before enabling it under the existing gate. Verify an authorized run by its observed jobs and artifacts; a passing configuration parse alone is not a successful release.
 
-For platform-specific security decisions, read [pipeline security checks](references/pipeline-security.md). Verify version-sensitive syntax and platform features against current official documentation before relying on them.
+For runner and trigger trust decisions, consult the relevant [GitHub Actions](references/pipeline-security.md#github-actions) or [GitLab CI/CD](references/pipeline-security.md#gitlab-cicd) checks. Verify version-sensitive syntax and platform features against current official documentation before relying on them.
