@@ -35,6 +35,6 @@ For an implementation request, make the smallest repository-local change that me
 
 Deliver the changed files or findings, trigger/job behavior, required gates, permissions and secret boundaries, artifact/provenance behavior, relevant checks actually run, and remaining assumptions. Keep recommendations measurable: identify the event/job, expected result, and the observable evidence that confirms it. Stop when the named repository change or bounded review is complete.
 
-For a requested live pipeline change, show the human reviewer the exact workflow diff, trigger and deployment target, new permissions/secrets, release effects, and rollback before enabling it under the existing gate. Verify an authorized run by its observed jobs and artifacts; a passing configuration parse alone is not a successful release.
+For a requested live pipeline change, show the human reviewer the exact workflow diff, trigger and deployment target, new permissions/secrets, release effects, and rollback before enabling it under the existing gate. Verify an authorized run by its event, source revision, environment, gate outcome, job results, and artifact identity; a passing configuration parse alone is not a successful release.
 
 For runner and trigger trust decisions, consult the relevant [GitHub Actions](references/pipeline-security.md#github-actions) or [GitLab CI/CD](references/pipeline-security.md#gitlab-cicd) checks. Verify version-sensitive syntax and platform features against current official documentation before relying on them.

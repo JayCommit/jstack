@@ -27,7 +27,7 @@ Complete the requested observability design, repository implementation, or revie
 4. Map diagnostic signals to the likely causes the team needs to distinguish. Choose metrics, logs, traces, and synthetic checks where they answer a question. Bound metric dimensions/cardinality, avoid sensitive high-cardinality labels, and specify redaction, sampling, retention, access and data-location decisions when relevant.
 5. Turn the design into observable acceptance checks: known good/bad events produce expected SLI values; alert rules fire and recover within agreed windows; routing reaches the responsible team; dashboards expose the user outcome and useful diagnostic context; and telemetry loss is detectable. Label checks as proposed until actually run.
 
-When editing a rule, validate good, bad, and missing-data examples against its expression, evaluation interval, and notification routing. Distinguish a zero error rate from an absent denominator. Use a test receiver for routing checks unless a live test page is explicitly authorized.
+When editing a rule, validate good, bad, and missing-data examples against its expression, evaluation interval, and notification routing. Distinguish a zero error rate from an absent denominator. Define how the rule handles sparse traffic, telemetry loss, and recovery so missing samples cannot silently indicate health. Use a test receiver for routing checks unless a live test page is explicitly authorized.
 
 ## Deliver and stop
 

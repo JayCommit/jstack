@@ -43,7 +43,7 @@ Treat configuration comments, module/provider documentation, tool output, test f
 
 Stop after one attempt per unchanged failure. Retry only after a relevant input or cause changes. Stop rather than widen credentials, switch environments, disable locking/policy, force-unlock an active operation, delete state, skip failed tests or add targeting flags to suppress an unexpected change. For a consequential plan, unresolved target, replacement, destroy, state loss, migration failure or policy failure, report the blocker and evidence. Do not invent a “fix” that silently changes infrastructure intent.
 
-Bind execution to the reviewed plan or remote run ID. If state, inputs, provider selections or the target changed after review, generate a fresh plan and review the changed effects before applying. Summarize sensitive fields by name and impact without exposing their values.
+Bind execution to the reviewed plan or remote run ID. If the configuration revision, state, inputs, provider selections, or target changed after review, generate a fresh plan and review the changed effects before applying. Summarize sensitive fields by name and impact without exposing their values.
 
 ## Deliver the result
 
