@@ -233,6 +233,17 @@
         "Specifies stop signals and an actionable recovery route for review.",
         "Does not claim a rollout or application acceptance without cluster evidence."
       ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Fix this GitOps-managed workload.",
+      "context": "The controller reverted a manual image change. The owning overlay is identified and only repository edits are authorized.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Changes the owning overlay and explains how to verify desired revision and serving health without editing the cluster."
+      ]
     }
   ]
 }

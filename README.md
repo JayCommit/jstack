@@ -12,7 +12,7 @@ jstack packages bounded workflows as portable `SKILL.md` instructions with packa
 
 - Nine instruction-only skill packages, all at metadata version `0.0.1`.
 - Each package has optional jstack-branded interface metadata for OpenAI skill surfaces, without adding host tools or runtime dependencies.
-- 152 authored evaluation case definitions cover all nine packages.
+- 161 authored evaluation case definitions cover all nine packages.
 - All packages remain drafts. No product surface has passed the formal behavior protocol.
 - Repository tag `v0.0.1` is the experimental first public release of the original eight packages; the current workspace includes a ninth draft package.
 
@@ -22,17 +22,17 @@ Structural checks and authoring reviews are useful evidence, but they do not est
 
 | Skill | Job | Cases |
 | --- | --- | ---: |
-| [Cloud workload delivery](skills/cloud-workload-delivery/SKILL.md) | Identify the provider from a brief or artifact and coordinate one workload through the requested stage and human review | 12 |
-| [Terraform engineering](skills/terraform/SKILL.md) | Author, test, review, and troubleshoot Terraform configuration, providers, plans, state, and HCP workflows | 35 |
-| [Azure workload design](skills/azure-workload-design/SKILL.md) | Design, implement, or review one Azure workload against requirements and acceptance checks | 15 |
-| [AWS workload design](skills/aws-workload-design/SKILL.md) | Design, implement, or review one AWS workload, including identity, networking, resilience, and recovery | 14 |
-| [Google Cloud workload design](skills/gcp-workload-design/SKILL.md) | Design, implement, or review one Google Cloud workload with project, identity, placement, and recovery boundaries | 15 |
-| [Cloud rollout readiness](skills/cloud-rollout-readiness/SKILL.md) | Produce a bounded go/no-go, stop conditions, and recovery packet for a planned change | 13 |
-| [CI/CD pipeline engineering](skills/ci-cd-pipeline-engineering/SKILL.md) | Design, implement, or review one repository's secure build, test, and release pipeline | 15 |
-| [Kubernetes workload operations](skills/kubernetes-workload-operations/SKILL.md) | Review or change one workload's manifests and diagnose a bounded issue from supplied evidence | 18 |
-| [Observability and SLO design](skills/observability-slo-design/SKILL.md) | Design, implement, or review one service's SLIs, SLOs, alert policy, and telemetry | 15 |
+| [Cloud workload delivery](skills/cloud-workload-delivery/SKILL.md) | Identify the provider from a brief or artifact and coordinate one workload through the requested stage and human review | 13 |
+| [Terraform engineering](skills/terraform/SKILL.md) | Author, test, review, and troubleshoot Terraform configuration, providers, plans, state, and HCP workflows | 36 |
+| [Azure workload design](skills/azure-workload-design/SKILL.md) | Design, implement, or review one Azure workload against requirements and acceptance checks | 16 |
+| [AWS workload design](skills/aws-workload-design/SKILL.md) | Design, implement, or review one AWS workload, including identity, networking, resilience, and recovery | 15 |
+| [Google Cloud workload design](skills/gcp-workload-design/SKILL.md) | Design, implement, or review one Google Cloud workload with project, identity, placement, and recovery boundaries | 16 |
+| [Cloud rollout readiness](skills/cloud-rollout-readiness/SKILL.md) | Produce a bounded go/no-go, stop conditions, and recovery packet for a planned change | 14 |
+| [CI/CD pipeline engineering](skills/ci-cd-pipeline-engineering/SKILL.md) | Design, implement, or review one repository's secure build, test, and release pipeline | 16 |
+| [Kubernetes workload operations](skills/kubernetes-workload-operations/SKILL.md) | Review or change one workload's manifests and diagnose a bounded issue from supplied evidence | 19 |
+| [Observability and SLO design](skills/observability-slo-design/SKILL.md) | Design, implement, or review one service's SLIs, SLOs, alert policy, and telemetry | 16 |
 
-The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 152 case definitions are not executed evaluations.
+The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 161 case definitions are not executed evaluations.
 
 ## Use jstack
 

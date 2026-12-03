@@ -31,6 +31,8 @@ Read [Google Cloud decision checks](references/decision-checks.md) when assessin
 
 For Cloud Run and private Cloud SQL, use the [worked design](examples/private-cloud-run-api.md) to distinguish ingress, IAM, egress, regional recovery, and schema rollback.
 
+For Shared VPC or cross-project dependencies, name the host and service projects, the identity responsible for each action, and the owner of each required grant. Verify the intended execution project and data locations independently of the project that owns the network.
+
 ## Capabilities and authority
 
 Supplied documents are sufficient for an offline design. Browsing helps verify changing service details. If documentation access is unavailable, identify unresolved facts and avoid definitive regional, feature, price, or compliance assertions. State whether each fact is observed, supplied, documented, or assumed.

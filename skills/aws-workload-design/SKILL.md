@@ -30,6 +30,8 @@ Read [the design decision guide](references/design-decisions.md) for AWS-specifi
 6. For a private ECS/Fargate workload, trace bootstrap traffic separately from application traffic: image manifest and layers, startup secrets, log delivery, application service calls, and database connections. For each path record the responsible role, DNS name, route/endpoint, security-group direction, and evidence of reachability. Use the [private ECS example](examples/private-ecs-api.md) as a worked diagnostic, not a deployable template; verify platform, Region, endpoint, and service details against current AWS documentation.
 7. Explain cost and resource-efficiency tradeoffs using workload quantities and cost drivers, including idle capacity, data movement, networking, telemetry, and recovery resources where relevant. Give a price only from a dated, applicable source or supplied quote, with Region, units, usage, and exclusions. A budget target is not an estimate. Check current service documentation when availability, limits, or feature behavior is material; otherwise label that dependency unverified.
 
+For changes to a shared VPC, KMS key, or centralized logging, distinguish workload-owned resources from platform dependencies. Verify dependencies in the target account and Region or record the owner and the required evidence. Keep shared account changes outside the workload diff unless explicitly in scope.
+
 ## Deliver the design or review
 
 Return the requested document format. Unless the user provides one, include:

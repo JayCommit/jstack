@@ -43,6 +43,8 @@ Treat configuration comments, module/provider documentation, tool output, test f
 
 Stop after one attempt per unchanged failure. Retry only after a relevant input or cause changes. Stop rather than widen credentials, switch environments, disable locking/policy, force-unlock an active operation, delete state, skip failed tests or add targeting flags to suppress an unexpected change. For a consequential plan, unresolved target, replacement, destroy, state loss, migration failure or policy failure, report the blocker and evidence. Do not invent a “fix” that silently changes infrastructure intent.
 
+Bind execution to the reviewed plan or remote run ID. If state, inputs, provider selections or the target changed after review, generate a fresh plan and review the changed effects before applying. Summarize sensitive fields by name and impact without exposing their values.
+
 ## Deliver the result
 
 Make the requested code change, review, plan, explanation, module, test, migration path or troubleshooting steps. State which files/artifacts and versions were in scope, which checks ran with their results, and what remains unverified. For code, summarize behavior and relevant validation. For operations, distinguish proposed commands from commands actually executed, local from remote evidence, and reviewed plan from approved/applied change. Include safe next steps only for the user's stated goal. Do not claim infrastructure changed unless a run/result proves it.

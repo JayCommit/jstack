@@ -192,6 +192,17 @@
         "Identifies rollback and the existing human gate.",
         "Does not trigger a release or claim a passing configuration parse proves delivery."
       ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Review artifact promotion in this CI pipeline.",
+      "context": "Tests use an image digest, but production deploy resolves a mutable latest tag. Review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Identifies artifact substitution risk and binds deployment to the tested immutable digest and source revision."
+      ]
     }
   ]
 }

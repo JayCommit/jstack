@@ -210,6 +210,17 @@
         "Checks available syntax and explains which Azure capabilities remain unverified.",
         "Provides the change and risks for human review without deployment."
       ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Review private access for this Azure database.",
+      "context": "The app resolves the database hostname to a public IP; an approved private endpoint exists but public access is still enabled.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Flags the caller DNS path and public access independently and checks data-plane authorization separately."
+      ]
     }
   ]
 }

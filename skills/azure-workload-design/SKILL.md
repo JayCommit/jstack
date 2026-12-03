@@ -30,6 +30,8 @@ For decisions needed by this workload, use [the design checks](references/design
 
 For private registry pulls, use the [identity, authorization, and DNS gates](references/design-checks.md#azure-container-apps-private-acr-image-pulls). For DNS path design or staged retirement, use the [resolver dependency example](references/design-checks.md#azure-dns-private-resolver-design-and-retirement).
 
+Trace private access from the actual caller through DNS resolution, routing and endpoint approval to data-plane authorization. Check public access independently. If a deployment depends on shared DNS or policy exemptions, identify the owning scope and leave those changes to its authorized workflow.
+
 ## Deliver the requested artifact
 
 Return a concise architecture or review containing:

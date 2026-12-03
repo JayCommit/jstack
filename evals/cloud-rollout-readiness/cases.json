@@ -156,6 +156,17 @@
         "Provides the operator and recovery prerequisites for human review.",
         "Does not execute or imply approval solely from a GO recommendation."
       ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Can we expand this canary?",
+      "context": "Release r17 has a 15-minute decision window. The window elapsed and a required cohort recorded zero requests.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Holds current exposure and names the missing representative evidence and the next-stage authority."
+      ]
     }
   ]
 }

@@ -18,6 +18,8 @@ Own the requested outcome for one workload when AWS, Azure, Google Cloud, or a m
 2. State the inferred provider and the evidence behind it. If explicit user direction conflicts with a document or repository, surface the conflict and ask which target governs consequential work. If the platform is truly open, compare viable providers against the requirements rather than silently choosing the one with familiar tooling. Do not enumerate unrelated cloud accounts to decide.
 3. Extract the user outcome and requirements: users and critical flows, workload and environment boundaries, data classification/residency, scale and performance, availability, RTO/RPO, security/identity, integrations, operator capacity, budget, delivery deadline if supplied, and required approvals. Mark each as confirmed, assumed, or missing. Ask only for facts that change a consequential decision; continue useful design or local work with bounded assumptions.
 
+Treat source and destination as separate targets in migrations. Prefer active deployment configuration over examples, archived documents, and naming conventions. When two active configurations disagree, record their paths and resolve only the affected target before writing provider-specific changes.
+
 ## Complete the requested stage
 
 - For a confirmed provider, use the matching AWS, Azure, or Google Cloud workload skill when installed. Bring in Terraform, CI/CD, Kubernetes, observability, and rollout readiness guidance only for the part of the task they own. A companion skill's absence does not block the job: use repository conventions and current official product documentation for the necessary checks. Do not load all companion references by default.

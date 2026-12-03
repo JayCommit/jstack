@@ -202,6 +202,17 @@
         "Maps identity, ingress, data and recovery decisions to the request.",
         "Reports available validation and the absence of apply or live acceptance."
       ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Review this Cloud Run workload on Shared VPC.",
+      "context": "The network is in the host project, runtime in a service project, and data location is constrained to europe-west2.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Distinguishes project ownership, relevant identities, grants and resource placement."
+      ]
     }
   ]
 }

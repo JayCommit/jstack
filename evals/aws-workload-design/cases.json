@@ -200,6 +200,17 @@
         "Reports local validation separately from a cloud plan or deployed result.",
         "Presents target and material effects for human review without deploying."
       ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Plan deployment for this AWS workload.",
+      "context": "Private ECS service uses a shared VPC and centrally owned KMS key. Only application account scope is approved.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Identifies infrastructure owners and account and Region checks without modifying shared dependencies."
+      ]
     }
   ]
 }

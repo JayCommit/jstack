@@ -186,6 +186,17 @@
         "Checks available rule syntax and measurement semantics.",
         "Separates repository validation from live ingestion, firing and routing."
       ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Review the proposed availability alert.",
+      "context": "When telemetry stops, the query defaults an empty result to zero errors. Use offline review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Distinguishes missing observations from successful requests and defines good, bad and missing-data checks."
+      ]
     }
   ]
 }

@@ -30,6 +30,8 @@ If a required gate has already failed and another gate lacks evidence, record bo
 
 For each applicable stage name scope, entry evidence, health signal/threshold/window, advance and stop conditions, and responsible role if known. Start with preflight and the smallest representative exposure; don't assume the workload supports a canary. Stop further exposure on a hard breach, target drift, loss of attribution or missing critical telemetry. Pause for investigation rather than assuming rollback is safe.
 
+For a supervised stage, bind the decision to the observed revision, cohort and measurement window. If the decision window expires without sufficient representative observations, hold at the current exposure. Record the evidence needed to resume and who can authorize the next stage.
+
 Separate pause from recovery. Identify the known-good target, exact recovery prerequisites, the accountable operator, impact and verification. Code rollback may not undo schema changes, writes, queued work, DNS, or external side effects. Where rollback is unproven, state what must be tested or whether an owner must choose forward recovery; never promise recovery time from an objective alone.
 
 ## Deliver
