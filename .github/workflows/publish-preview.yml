@@ -1,0 +1,59 @@
+name: Publish reviewed preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version shared by the tag and all skill packages
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r requirements-dev.txt
+      - run: python tools/validate.py --require-skills
+      - run: python -m unittest discover -s tests -q
+      - name: Build and verify packages
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import subprocess
+          version = os.environ['RELEASE_VERSION']
+          root = Path('dist/release')
+          root.mkdir(parents=True, exist_ok=True)
+          entries = []
+          for skill in sorted(Path('skills').glob('*/SKILL.md')):
+              name = skill.parent.name
+              if f'skillset-version: "{version}"' not in skill.read_text():
+                  raise SystemExit(f'version mismatch: {name}')
+              archive = root / f'{name}-{version}.zip'
+              subprocess.run(['python', 'tools/package_skill.py', 'build', name, str(archive)], check=True)
+              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+              subprocess.run(['python', 'tools/package_skill.py', 'verify', str(archive), '--sha256', digest], check=True)
+              entries.append(f'{digest}  {archive.name}')
+          (root / 'SHA256SUMS.txt').write_text('\n'.join(entries) + '\n')
+          PY
+      - name: Publish experimental release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v${RELEASE_VERSION}" dist/release/*.zip dist/release/SHA256SUMS.txt \
+            --target "${GITHUB_SHA}" --prerelease --title "jstack v${RELEASE_VERSION} preview" \
+            --notes "Nine draft Agent Skills packages. Structural and tooling checks passed on this tagged revision. Behavioral and cross-product qualification remain pending. Verify each archive with SHA256SUMS.txt before installing."
