@@ -1,0 +1,70 @@
+name: OpenCode skill smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      skill:
+        description: One skill or the whole nine-run smoke suite
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - aws-workload-design
+          - azure-workload-design
+          - ci-cd-pipeline-engineering
+          - cloud-rollout-readiness
+          - cloud-workload-delivery
+          - gcp-workload-design
+          - kubernetes-workload-operations
+          - observability-slo-design
+          - terraform
+      model:
+        description: OpenCode model ID; live catalog must report every text price as $0
+        required: true
+        type: string
+        default: deepseek-v4.1-flash-free
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opencode-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    # Run only trusted code from the default branch with the repository secret.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+      OPENCODE_MODEL: ${{ inputs.model }}
+      JSTACK_SMOKE_SKILL: ${{ inputs.skill }}
+      SMOKE_OUT: ${{ runner.temp }}/jstack-opencode-smoke
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0; verified 2026-12-03
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Check secret is configured
+        shell: bash
+        run: |
+          if [[ -z "${OPENCODE_API_KEY:-}" ]]; then
+            echo "::error::Add OPENCODE_API_KEY as a repository Actions secret. Do not put it in the workflow or repository."
+            exit 1
+          fi
+      - name: Install pinned OpenCode CLI
+        run: npm install --global @opencode/cli@2.2.6
+      - name: Run bounded free-model smoke checks
+        shell: bash
+        run: |
+          args=(--model "$OPENCODE_MODEL" --out "$SMOKE_OUT")
+          if [[ "$JSTACK_SMOKE_SKILL" != "all" ]]; then
+            args+=(--skill "$JSTACK_SMOKE_SKILL")
+          fi
+          python tools/opencode_smoke.py "${args[@]}"

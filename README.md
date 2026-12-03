@@ -34,6 +34,8 @@ Structural checks and authoring reviews are useful evidence, but they do not est
 
 The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 161 case definitions are not executed evaluations.
 
+For a small public demonstration on OpenCode, see the [manual smoke workflow](evals/smoke/opencode/README.md). It is intentionally preliminary and does not count as product qualification.
+
 ## Use jstack
 
 1. Choose the relevant skill for the task and read its `SKILL.md` plus only the linked resources needed. Use cloud workload delivery when the provider must be inferred, then the relevant specialist skill when available.
