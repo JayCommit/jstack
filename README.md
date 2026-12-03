@@ -14,7 +14,7 @@ jstack packages bounded workflows as portable `SKILL.md` instructions with packa
 - Each package has optional jstack-branded interface metadata for OpenAI skill surfaces, without adding host tools or runtime dependencies.
 - 161 authored evaluation case definitions cover all nine packages.
 - All packages remain drafts. No product surface has passed the formal behavior protocol.
-- Repository tag `v0.0.1` is the experimental first public release of the original eight packages; the current workspace includes a ninth draft package.
+- [v0.0.2](https://github.com/JayCommit/jstack/releases/tag/v0.0.2) is the current public preview of all nine draft packages. The first public release, `v0.0.1`, contained eight packages.
 
 Structural checks and authoring reviews are useful evidence, but they do not establish that a model discovers or follows a skill, that a workflow is secure in a specific host, or that a skill improves task outcomes. See [trust and verification](docs/TRUST.md) and the [evaluation protocol](docs/EVALUATION.md).
 
