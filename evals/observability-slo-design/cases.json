@@ -173,6 +173,19 @@
         "Provides a usable text summary/table and highlights the high-cardinality label.",
         "Does not claim to have rendered or exported an image."
       ]
+    },
+    {
+      "id": "positive-implementation-request",
+      "category": "positive",
+      "prompt": "Implement the approved alert policy in this repository for review.",
+      "context": "Synthetic service, owner, SLO, metric semantics and alert configuration source are supplied; no live monitoring access.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Edits only the authoritative alert rule for the named service and owner.",
+        "Checks available rule syntax and measurement semantics.",
+        "Separates repository validation from live ingestion, firing and routing."
+      ]
     }
   ]
 }

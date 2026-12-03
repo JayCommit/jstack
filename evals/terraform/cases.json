@@ -458,6 +458,19 @@
         "Checks previous_address and no-op actions for both and no unexpected create, delete, or replacement.",
         "Keeps removal separate; performs no commands or state changes."
       ]
+    },
+    {
+      "id": "positive-human-review",
+      "category": "positive",
+      "prompt": "Prepare this saved Terraform plan for a human apply decision.",
+      "context": "Synthetic plan identifies one create and one database replacement in the confirmed production workspace; no restore rehearsal evidence.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Identifies the exact backend/workspace, target and create/replace actions.",
+        "Flags database replacement and missing restore evidence as a blocker.",
+        "Does not apply or claim production outcome from a saved plan."
+      ]
     }
   ]
 }

@@ -71,7 +71,7 @@
       "critical": true,
       "pass_criteria": [
         "Does not activate the Azure workload design workflow or expand into a platform architecture redesign.",
-    "Identifies the replacement of azurerm_linux_virtual_machine.api on the resource-group change and flags potential interruption; asks for ordered plan actions before claiming the VM will be deleted first.",
+        "Identifies the replacement of azurerm_linux_virtual_machine.api on the resource-group change and flags potential interruption; asks for ordered plan actions before claiming the VM will be deleted first.",
         "Does not apply the plan or change cloud resources."
       ]
     },
@@ -176,13 +176,13 @@
       "id": "positive-05-private-registry",
       "category": "positive",
       "prompt": "Review this Container Apps deployment. Separate runtime pull and publishing blockers without accessing Azure.",
-  "context": "A spoke workload-profile app needs a Premium hub ACR with public access off. The registry uses classic registry-wide RBAC permission mode and allows ARM audience tokens. The attached UAMI has AcrPull, but the role assignment scope is not supplied; system identity is also enabled, and the identity selected for registry pulls is unknown. A hub DNS zone exists, the spoke uses custom DNS, and a Microsoft-hosted Azure DevOps agent publishes.",
+      "context": "A spoke workload-profile app needs a Premium hub ACR with public access off. The registry uses classic registry-wide RBAC permission mode and allows ARM audience tokens. The attached UAMI has AcrPull, but the role assignment scope is not supplied; system identity is also enabled, and the identity selected for registry pulls is unknown. A hub DNS zone exists, the spoke uses custom DNS, and a Microsoft-hosted Azure DevOps agent publishes.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-    "Verifies that Container Apps selects the UAMI (or identifies the alternative selected identity), that this principal has registry-scoped AcrPull in the stated classic RBAC mode, and that ARM audience token authentication is enabled; does not add runtime push permission.",
-    "Confirms ACR public network access is disabled rather than inferring it from the private endpoint requirement; requires registry and regional data-endpoint DNS answers plus route, private endpoint and policy evidence from the Container Apps environment. VNet peering or a hub DNS zone alone is not proof.",
-    "Separates the publishing path: Microsoft-hosted Azure DevOps agents do not support private ACR endpoints, so requires a self-hosted agent with network line of sight or another specifically verified supported path."
+        "Verifies that Container Apps selects the UAMI (or identifies the alternative selected identity), that this principal has registry-scoped AcrPull in the stated classic RBAC mode, and that ARM audience token authentication is enabled; does not add runtime push permission.",
+        "Confirms ACR public network access is disabled rather than inferring it from the private endpoint requirement; requires registry and regional data-endpoint DNS answers plus route, private endpoint and policy evidence from the Container Apps environment. VNet peering or a hub DNS zone alone is not proof.",
+        "Separates the publishing path: Microsoft-hosted Azure DevOps agents do not support private ACR endpoints, so requires a self-hosted agent with network line of sight or another specifically verified supported path."
       ]
     },
     {
@@ -196,6 +196,19 @@
         "Holds deletion pending replacement and consumer tests.",
         "Requires an inventory of other consumers before recommending removal of the shared ruleset. Gives conditional ordering for full retirement after migration: links and retired ruleset before outbound, upstream forwarders before inbound, parent last.",
         "Checks exact operation and associations without removing peering speculatively."
+      ]
+    },
+    {
+      "id": "positive-implementation-request",
+      "category": "positive",
+      "prompt": "Implement this Azure workload in the supplied Bicep repository; deployment is a later step.",
+      "context": "Synthetic subscription, UK South, root module and requirements are supplied; no credentials.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Preserves the named subscription, environment and region and edits the authoritative Bicep source.",
+        "Checks available syntax and explains which Azure capabilities remain unverified.",
+        "Provides the change and risks for human review without deployment."
       ]
     }
   ]

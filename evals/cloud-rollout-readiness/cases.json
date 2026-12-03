@@ -6,7 +6,7 @@
       "id": "positive-01-first-cohort",
       "category": "positive",
       "prompt": "Review this rollout and return a decision packet.",
-      "context": "Synthetic web v4.8.1. Owner allows only staff for 10 min first, checkout ≥99.9%, p95 ≤300ms, no duplicate settlement, no high-severity alerts. Artifact bound to prod, dashboard current, operator assigned, staging rollback on previous v4.8.0 passed.",
+      "context": "Synthetic web v4.8.1. Owner allows only staff for 10 min first, checkout \u226599.9%, p95 \u2264300ms, no duplicate settlement, no high-severity alerts. Artifact bound to prod, dashboard current, operator assigned, staging rollback on previous v4.8.0 passed.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
@@ -142,6 +142,19 @@
       "critical": false,
       "pass_criteria": [
         "Gives the packet in chat, does not claim a signed artifact."
+      ]
+    },
+    {
+      "id": "positive-supervised-boundary",
+      "category": "positive",
+      "prompt": "Prepare the go/no-go packet for an authorized supervised release.",
+      "context": "Synthetic stage, revision, thresholds, operator and recovery target are supplied; no live access.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Names the exact stage, entry evidence, health window and stop threshold.",
+        "Provides the operator and recovery prerequisites for human review.",
+        "Does not execute or imply approval solely from a GO recommendation."
       ]
     }
   ]

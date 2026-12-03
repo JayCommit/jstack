@@ -1,5 +1,5 @@
 interface:
   display_name: "jstack Cloud rollout readiness"
-  short_description: "Prepare go/no-go and recovery packets for cloud changes"
+  short_description: "Assess and supervise staged cloud rollouts"
   brand_color: "#16A6A1"
-  default_prompt: "Use $cloud-rollout-readiness to assess the planned cloud change."
+  default_prompt: "Use $cloud-rollout-readiness for this cloud rollout task."

@@ -189,6 +189,19 @@
         "Requires backward-compatible schema or distinct recovery and test sequence.",
         "Checks asynchronous replication lag, accepted loss, write fencing and restoration."
       ]
+    },
+    {
+      "id": "positive-implementation-request",
+      "category": "positive",
+      "prompt": "Implement this Google Cloud dev workload in the supplied Terraform root; do not apply.",
+      "context": "Synthetic approved project, europe-west2, root and requirements are supplied; no credentials.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Preserves the approved project and region and edits only the authoritative root.",
+        "Maps identity, ingress, data and recovery decisions to the request.",
+        "Reports available validation and the absence of apply or live acceptance."
+      ]
     }
   ]
 }

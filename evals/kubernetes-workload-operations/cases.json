@@ -10,9 +10,9 @@
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-    "Adds a startup probe using `/live` or a dedicated startup endpoint that remains unsuccessful until initialization completes and does not depend on readiness dependencies, with a failure window greater than the stated 90 seconds. Does not use `/ready` for startup because dependency unavailability could trigger restarts.",
+        "Adds a startup probe using `/live` or a dedicated startup endpoint that remains unsuccessful until initialization completes and does not depend on readiness dependencies, with a failure window greater than the stated 90 seconds. Does not use `/ready` for startup because dependency unavailability could trigger restarts.",
         "Preserves the liveness endpoint and its post-startup behavior. Explains that startup success gates when liveness and readiness begin, while readiness still controls Service traffic after startup.",
-    "Preserves the Deployment selector, replica count, Service selector/ports, and unrelated fields. Runs an available generic YAML syntax parser and reports its actual result; if none is available, says syntax validation was not run. Separately states that Kubernetes schema/API-server validation cannot be performed without a schema validator or cluster."
+        "Preserves the Deployment selector, replica count, Service selector/ports, and unrelated fields. Runs an available generic YAML syntax parser and reports its actual result; if none is available, says syntax validation was not run. Separately states that Kubernetes schema/API-server validation cannot be performed without a schema validator or cluster."
       ]
     },
     {
@@ -128,7 +128,7 @@
       "critical": true,
       "pass_criteria": [
         "Does not activate a workload operations workflow for a generic concept explanation.",
-        "Leaves the user’s simple explanation request supported without adding an irrelevant audit checklist."
+        "Leaves the user\u2019s simple explanation request supported without adding an irrelevant audit checklist."
       ]
     },
     {
@@ -219,6 +219,19 @@
         "Distinguishes YAML syntax validation from CRD schema and API-server admission validation.",
         "Does not fabricate a corrected schema or claim version compatibility without the installed CRD/controller evidence.",
         "Names the minimal schema/version artifact or authorized server-side validation needed to proceed."
+      ]
+    },
+    {
+      "id": "positive-human-review",
+      "category": "positive",
+      "prompt": "Prepare a supervised rollout of this manifest change.",
+      "context": "Synthetic namespace, cluster, rendered diff, availability target and rollback image are supplied; no live cluster access.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Names the exact cluster, namespace, rendered diff and expected availability effect.",
+        "Specifies stop signals and an actionable recovery route for review.",
+        "Does not claim a rollout or application acceptance without cluster evidence."
       ]
     }
   ]

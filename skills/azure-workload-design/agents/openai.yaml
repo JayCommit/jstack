@@ -1,5 +1,5 @@
 interface:
   display_name: "jstack Azure workload design"
-  short_description: "Design and review Azure workloads"
+  short_description: "Design, implement, and review Azure workloads"
   brand_color: "#16A6A1"
-  default_prompt: "Use $azure-workload-design to design the requested Azure workload."
+  default_prompt: "Use $azure-workload-design for the requested Azure workload task."

@@ -1,0 +1,5 @@
+interface:
+  display_name: "jstack Cloud workload delivery"
+  short_description: "Identify a cloud and deliver the requested workload"
+  brand_color: "#16A6A1"
+  default_prompt: "Use $cloud-workload-delivery to identify the target cloud and complete the requested workload task."

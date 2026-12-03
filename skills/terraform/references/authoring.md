@@ -1,0 +1,37 @@
+# Terraform workflow reference
+
+Use this reference only for the relevant task. HashiCorp documentation links were reviewed **2 December 2026**. Terraform CLI, provider, Registry and HCP Terraform features are version-specific; confirm the selected versions and product edition before relying on syntax, options, limits or run behavior. This guide is operational orientation, not an authorization grant.
+
+
+## Configuration and reusable modules
+
+Trace values from input variables through locals and resources/data sources to outputs. Keep dependencies explicit; use `for_each` when stable keys identify instances; choose `count` when instances are interchangeable. Review lifecycle meta-arguments, replacement triggers, dependencies and provider aliases against the intended resource identity. `depends_on` should capture a real hidden dependency, not compensate for unclear data flow.
+
+For a new module, first write the user need, supported Terraform/provider versions, required provider configurations, inputs, outputs, validation rules, and the smallest useful resource set. Avoid embedding backend configuration, credentials, an opinionated provider setup or unrelated services into a reusable child module. Document breaking input/output changes. Use focused examples and tests, and verify the module is usable from its intended source/Registry. Reusable modules need a deliberate version and compatibility policy; do not invent a Registry or semantic-version guarantee if none exists.
+
+When restructuring, distinguish configuration addresses from remote object identities. Use version-appropriate `moved` or `removed` blocks, import blocks, and provider-supported state commands for explicit migrations. Review the plan for continuity; source-file movement alone does not preserve state identity.
+
+Sources: [Configuration language](https://developer.hashicorp.com/terraform/language), [module development](https://developer.hashicorp.com/terraform/language/modules/develop), [module refactoring](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring), [Registry module publishing](https://developer.hashicorp.com/terraform/registry/modules/publish).
+
+## Initialization, formatting, validation and tests
+
+1. Check the Terraform version file/CI/toolchain and `required_version`. Inspect root module, backend/cloud block, provider requirements, module sources and existing lock file before initialization.
+2. `terraform fmt -check` checks formatting; the write mode changes files. `terraform init` configures a working directory, may access a backend and downloads providers/modules. Preserve `.terraform.lock.hcl` unless an intentional reviewed dependency change updates it. `terraform validate` requires initialization and checks configuration consistency; it does not prove remote resource behavior.
+3. Use `terraform test` for configuration-level assertions where it fits. Test files can declare `command = plan` or `command = apply`; **apply is the default**. Real providers can create billable infrastructure. Mock-provider features require Terraform 1.7+ and validate assertions against fabricated computed values; mocks do not prove actual cloud behavior. Check cleanup and any failed cleanup before concluding.
+4. Add external formatter/linter/security/policy checks only when present in the project's toolchain or requested. Explain their separate versions and scope. A green tool does not replace a reviewed plan, provider-specific reasoning or test evidence.
+
+Sources: [init](https://developer.hashicorp.com/terraform/cli/commands/init), [format](https://developer.hashicorp.com/terraform/cli/commands/fmt), [validate](https://developer.hashicorp.com/terraform/cli/commands/validate), [tests](https://developer.hashicorp.com/terraform/language/tests), [test command and cleanup](https://developer.hashicorp.com/terraform/cli/commands/test), [provider mocks](https://developer.hashicorp.com/terraform/language/tests/mocking).
+
+## Providers, modules and CLI upgrades
+
+Separate three version decisions: Terraform CLI constraint, provider version constraint/selection, and each module's source/version/revision. The dependency lock file records provider selections/checksums; it does not lock remote module content. Inspect source, release provenance, schema/change notes, constraints, and the resulting plan. A checksum aids integrity consistency but does not prove code is benign.
+
+Plan an upgrade in a disposable or nonproduction working copy first. Review release/deprecation notes and required CLI version, upgrade one dependency class at a time, initialize with only the intended upgrade behavior, run project checks, inspect lock-file changes, and examine the target plan before proposing rollout. Never delete the lock file to clear an error or combine a broad provider/module rewrite with an unrelated infrastructure change without a reason. If provider schema/state upgrades are involved, inspect version-specific migration behavior and recovery options.
+
+Sources: [dependency lock file](https://developer.hashicorp.com/terraform/language/files/dependency-lock), [provider requirements](https://developer.hashicorp.com/terraform/language/providers/requirements), [provider configuration](https://developer.hashicorp.com/terraform/language/providers/configuration), [init/upgrade](https://developer.hashicorp.com/terraform/cli/commands/init).
+
+## Custom provider/plugin development
+
+When the task is to build or maintain a provider, treat it as Go plugin engineering against a versioned external API, not as ordinary HCL authoring. Confirm whether this is a new provider or an existing SDKv2 provider, Terraform protocol compatibility, API authentication and rate-limit behavior, resource/data-source semantics, import/upgrade behavior, diagnostics, documentation generation, acceptance-test isolation and registry/private distribution requirements. For new providers, verify HashiCorp's current recommended framework and supported Go/toolchain versions. Do not claim generated docs or unit tests prove CRUD behavior; test against an isolated service/API fixture and verify create, read, update, delete, import and drift paths. Never run acceptance tests against production credentials or an unspecified target. For an existing SDKv2 provider, assess migration scope and compatibility before proposing a framework rewrite.
+
+Sources: [plugin development](https://developer.hashicorp.com/terraform/plugin), [provider code practices](https://developer.hashicorp.com/terraform/plugin/best-practices/provider-code), [Plugin Framework](https://developer.hashicorp.com/terraform/plugin/framework), [provider tutorial](https://developer.hashicorp.com/terraform/tutorials/providers-plugin-framework/providers-plugin-framework-provider).
