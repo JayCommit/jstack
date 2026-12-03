@@ -1,12 +1,12 @@
 # jstack roadmap
 
-**Status date: 3 December 2026.** The public `JayCommit/jstack` repository is at experimental prerelease `v0.0.1`, with eight draft skill packages and 132 case definitions. The v0.0.2 candidate contains nine draft skills and 161 case definitions. Formal product behavior trials are pending. This roadmap records gates and evidence; it does not promise delivery dates or authorize future publication.
+**Status date: 3 December 2026.** The public `JayCommit/jstack` repository has published experimental prerelease `v0.0.2`, with nine draft skill packages and 161 case definitions. Formal product behavior trials are pending. This roadmap records gates and evidence; it does not promise delivery dates or authorize future publication.
 
 ## Qualification path
 
 | Stage | Status | Deliverable | Exit evidence |
 | --- | --- | --- | --- |
-| Public repository foundation | Complete | Public repository, v0.0.1 prerelease, package artifacts, active documentation, maintainer/support routes, security settings, and hosted quality workflow | Public URL and release assets verified; workflow passes; private vulnerability reporting and repository security controls enabled |
+| Public repository foundation | Complete | Public repository, v0.0.2 prerelease, nine package archives, checksum manifest, maintainer/support routes, and hosted quality workflow | Public release assets downloaded and all checksums verified; quality and release workflows passed |
 | Platform distribution | Documented locally | One canonical Agent Skills source, product-specific install routes, OpenAI UI metadata, and ChatGPT ZIP workflow | Each named product surface has a recorded discovery, invocation, unrelated-task, and removal trial |
 | Qualification brief | Pending maintainer decisions | Pick one skill, intended users, product surfaces, model/settings, owner, reviewer, budget, and target dates | Written scope, exact run budget, reviewer and timeline approved before paid or external trials |
 | Isolated product setup | Pending | Install the exact selected package in disposable projects; prepare matched baseline and assisted sessions | Discovery, intended activation, unrelated-task boundary, removal, and artifact identity recorded for each named surface |

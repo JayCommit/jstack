@@ -15,7 +15,7 @@
 
 Each jstack package uses the open Agent Skills layout: one folder with SKILL.md and any package-local resources. Product discovery locations and account availability differ. See the [platform setup guide](PLATFORMS.md) for commands and exact distinctions.
 
-The release provides checksum-listed ZIPs for individual skills; no third-party installer is required. Use one skill at a time and inspect it before installation. For repeatable installs, select the published `v0.0.1` tag or a later reviewed commit.
+The [v0.0.2 preview](https://github.com/JayCommit/jstack/releases/tag/v0.0.2) provides checksum-listed ZIPs for all nine skills. Use one skill at a time and inspect it before installation. For repeatable installs, select a published tag or a later reviewed commit.
 
 Grok Build does not automatically synchronize local project skills to every Cloud Agent or remote SSH session. Copilot CLI, Copilot in VS Code, GitHub-hosted agents, and Codex in VS Code are separate surfaces; verify the exact harness and settings.
 

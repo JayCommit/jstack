@@ -11,10 +11,10 @@ This file records current project choices and decisions that affect maintenance 
 | Scope | Nine focused AI, cloud, infrastructure, delivery, and observability drafts | Evidence shows demand or maintenance burden warrants a change |
 | License | MIT as the current repository license; provenance review remains required for contributions | Before changing license or accepting incompatible material |
 | Versioning | Independent three-part `skillset-version` per package | A release workflow requires a stronger compatibility contract |
-| Current baseline | Public repository `JayCommit/jstack`; the nine `0.0.2` candidate packages are `draft` | After formal product evaluation and a reviewed release decision |
+| Current baseline | Public repository `JayCommit/jstack`; nine `0.0.2` packages are published as `draft` in an experimental prerelease | After formal product evaluation and a reviewed release decision |
 | Evidence | Documented, experimental, verified, and unsupported claims remain distinct | This distinction is not removed |
 
-The public `v0.0.1` tag is the first release of this repository and contains the original eight-skill baseline. All packages remain drafts until they meet the evaluation and release gates.
+The public `v0.0.1` tag is the first release of this repository and contains the original eight-skill baseline. The public `v0.0.2` prerelease contains all nine draft packages. All packages remain drafts until they meet the evaluation and release gates.
 
 ## Ownership and support
 
