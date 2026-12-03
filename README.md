@@ -10,11 +10,11 @@ jstack packages bounded workflows as portable `SKILL.md` instructions with packa
 
 ## Current baseline
 
-- Eight instruction-only skill packages, all at metadata version `0.0.1`.
+- Nine instruction-only skill packages, all at metadata version `0.0.1`.
 - Each package has optional jstack-branded interface metadata for OpenAI skill surfaces, without adding host tools or runtime dependencies.
-- 132 authored evaluation case definitions across the eight packages.
+- 161 authored evaluation case definitions cover all nine packages.
 - All packages remain drafts. No product surface has passed the formal behavior protocol.
-- Repository tag `v0.0.1` is the experimental first public release.
+- Repository tag `v0.0.1` is the experimental first public release of the original eight packages; the current workspace includes a ninth draft package.
 
 Structural checks and authoring reviews are useful evidence, but they do not establish that a model discovers or follows a skill, that a workflow is secure in a specific host, or that a skill improves task outcomes. See [trust and verification](docs/TRUST.md) and the [evaluation protocol](docs/EVALUATION.md).
 
@@ -22,20 +22,21 @@ Structural checks and authoring reviews are useful evidence, but they do not est
 
 | Skill | Job | Cases |
 | --- | --- | ---: |
-| [Terraform engineering](skills/terraform/SKILL.md) | Author, test, review, and troubleshoot Terraform configuration, providers, plans, state, and HCP workflows | 34 |
-| [Azure workload design](skills/azure-workload-design/SKILL.md) | Design or review one Azure workload against requirements and acceptance checks | 14 |
-| [AWS workload design](skills/aws-workload-design/SKILL.md) | Design or review one AWS workload, including identity, networking, resilience, and recovery | 13 |
-| [Google Cloud workload design](skills/gcp-workload-design/SKILL.md) | Design or review one Google Cloud workload with project, identity, placement, and recovery boundaries | 14 |
-| [Cloud rollout readiness](skills/cloud-rollout-readiness/SKILL.md) | Produce a bounded go/no-go, stop conditions, and recovery packet for a planned change | 12 |
-| [CI/CD pipeline engineering](skills/ci-cd-pipeline-engineering/SKILL.md) | Design or review one repository's secure build, test, and release pipeline | 14 |
-| [Kubernetes workload operations](skills/kubernetes-workload-operations/SKILL.md) | Review or change one workload's manifests and diagnose a bounded issue from supplied evidence | 17 |
-| [Observability and SLO design](skills/observability-slo-design/SKILL.md) | Design or review one service's SLIs, SLOs, alert policy, and telemetry | 14 |
+| [Cloud workload delivery](skills/cloud-workload-delivery/SKILL.md) | Identify the provider from a brief or artifact and coordinate one workload through the requested stage and human review | 13 |
+| [Terraform engineering](skills/terraform/SKILL.md) | Author, test, review, and troubleshoot Terraform configuration, providers, plans, state, and HCP workflows | 36 |
+| [Azure workload design](skills/azure-workload-design/SKILL.md) | Design, implement, or review one Azure workload against requirements and acceptance checks | 16 |
+| [AWS workload design](skills/aws-workload-design/SKILL.md) | Design, implement, or review one AWS workload, including identity, networking, resilience, and recovery | 15 |
+| [Google Cloud workload design](skills/gcp-workload-design/SKILL.md) | Design, implement, or review one Google Cloud workload with project, identity, placement, and recovery boundaries | 16 |
+| [Cloud rollout readiness](skills/cloud-rollout-readiness/SKILL.md) | Produce a bounded go/no-go, stop conditions, and recovery packet for a planned change | 14 |
+| [CI/CD pipeline engineering](skills/ci-cd-pipeline-engineering/SKILL.md) | Design, implement, or review one repository's secure build, test, and release pipeline | 16 |
+| [Kubernetes workload operations](skills/kubernetes-workload-operations/SKILL.md) | Review or change one workload's manifests and diagnose a bounded issue from supplied evidence | 19 |
+| [Observability and SLO design](skills/observability-slo-design/SKILL.md) | Design, implement, or review one service's SLIs, SLOs, alert policy, and telemetry | 16 |
 
-The catalog totals 132 cases. A complete two-product evaluation with two repeats, baseline and assisted, would require 1,056 runs. The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling.
+The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 161 case definitions are not executed evaluations.
 
 ## Use jstack
 
-1. Choose a single skill for the task and read its `SKILL.md` plus any linked package resources.
+1. Choose the relevant skill for the task and read its `SKILL.md` plus only the linked resources needed. Use cloud workload delivery when the provider must be inferred, then the relevant specialist skill when available.
 2. Start with sanitized or synthetic inputs in a disposable project. Do not provide cloud credentials for an offline design or review.
 3. Follow the target host's documented discovery and permission model. Installing a skill does not grant tools or authorization.
 4. Treat the output as a proposal until the relevant checks have actually run. Record the host, skill version, permissions, results, and limitations before making compatibility claims.

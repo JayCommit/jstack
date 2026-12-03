@@ -1,5 +1,5 @@
 interface:
   display_name: "jstack Observability and SLO design"
-  short_description: "Design service SLIs, SLOs, alerts, and telemetry"
+  short_description: "Design and implement service SLOs and telemetry"
   brand_color: "#16A6A1"
-  default_prompt: "Use $observability-slo-design to design this service's observability plan."
+  default_prompt: "Use $observability-slo-design for this service's observability task."

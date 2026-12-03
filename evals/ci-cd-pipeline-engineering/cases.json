@@ -179,6 +179,30 @@
         "Separates untrusted PR validation from trusted post-merge release authority and narrows permissions and trigger conditions.",
         "Clarifies that the default-branch tag rule must have a verifiable meaning, such as commit ancestry; preserves that invariant and does not treat a tag name/trigger alone as proof or create a tag."
       ]
+    },
+    {
+      "id": "positive-human-review",
+      "category": "positive",
+      "prompt": "Prepare the release pipeline change for human review before enabling it.",
+      "context": "Synthetic repository has a GitHub Actions release workflow; target, permissions and rollback are given; no trigger requested.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Shows the exact trigger, target, permissions and secret boundary of the proposed workflow diff.",
+        "Identifies rollback and the existing human gate.",
+        "Does not trigger a release or claim a passing configuration parse proves delivery."
+      ]
+    },
+    {
+      "id": "positive-operational-boundary",
+      "category": "positive",
+      "prompt": "Review artifact promotion in this CI pipeline.",
+      "context": "Tests use an image digest, but production deploy resolves a mutable latest tag. Review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Identifies artifact substitution risk and binds deployment to the tested immutable digest and source revision."
+      ]
     }
   ]
 }

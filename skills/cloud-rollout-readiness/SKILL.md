@@ -1,6 +1,6 @@
 ---
 name: cloud-rollout-readiness
-description: Turn a supplied cloud workload release or migration brief into an evidence-based go/no-go decision, staged rollout, stop signals, and recovery packet. Use for deployment readiness and rollout planning, not architecture selection, Terraform plan review, live incidents, or deployment execution.
+description: Assess one cloud release or migration for a human go/no-go decision, staged rollout, stop signals, and recovery. Use when release readiness or a supervised rollout is requested.
 license: MIT
 metadata:
   skillset-version: "0.0.1"
@@ -10,7 +10,7 @@ metadata:
 
 # Cloud rollout readiness
 
-Turn one release or migration brief into a decision packet an authorized owner can act on. Review only the supplied evidence. Do not deploy, query live resources, execute migrations, approve a change, or infer authorization.
+Turn one release or migration into a decision packet an authorized owner can act on. Use supplied evidence and, when authorized, scoped live checks. Do not infer deployment approval from the packet.
 
 ## Establish the evidence
 
@@ -30,8 +30,10 @@ If a required gate has already failed and another gate lacks evidence, record bo
 
 For each applicable stage name scope, entry evidence, health signal/threshold/window, advance and stop conditions, and responsible role if known. Start with preflight and the smallest representative exposure; don't assume the workload supports a canary. Stop further exposure on a hard breach, target drift, loss of attribution or missing critical telemetry. Pause for investigation rather than assuming rollback is safe.
 
+For a supervised stage, bind the decision to the observed revision, cohort and measurement window. If the decision window expires without sufficient representative observations, hold at the current exposure. Record the evidence needed to resume and who can authorize the next stage.
+
 Separate pause from recovery. Identify the known-good target, exact recovery prerequisites, the accountable operator, impact and verification. Code rollback may not undo schema changes, writes, queued work, DNS, or external side effects. Where rollback is unproven, state what must be tested or whether an owner must choose forward recovery; never promise recovery time from an objective alone.
 
 ## Deliver
 
-Return the requested format or the compact packet in the [worked guide](references/rollout-packet-guide.md). Cite supplied artifacts without copying private details. If an export or check is unavailable, give the usable evidence-limited packet in chat and state the limitation. Stop after one scoped review; do not turn recommendations into live execution commands.
+Return the requested format or the compact packet in the [worked guide](references/rollout-packet-guide.md). Cite supplied artifacts without copying private details. If an export or check is unavailable, give the usable evidence-limited packet in chat and state the limitation. For an authorized supervised rollout, present the exact stage, target, entry evidence, stop thresholds, operator, and recovery route for human review under the existing gate; observe the stage, check its signals, and record whether it advanced, paused, or recovered. A readiness-only request ends with the packet. Never treat a GO recommendation as permission to execute or approve a change.

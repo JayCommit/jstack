@@ -1,6 +1,6 @@
 ---
 name: observability-slo-design
-description: Design or review observability and service-level objectives for one software service from supplied requirements and artifacts. Use for user-facing SLIs, SLOs, error budgets, dashboards, telemetry and alert policy; not live incident diagnosis, rollout approval, cloud architecture, or provider-specific monitoring setup.
+description: Design, implement, or review observability and service-level objectives for one software service. Use for SLIs, SLOs, error budgets, telemetry, dashboards, and alert policy tied to user outcomes.
 license: MIT
 metadata:
   skillset-version: "0.0.1"
@@ -10,7 +10,7 @@ metadata:
 
 # Observability and SLO design
 
-Produce an evidence-linked observability design or review for one service. Base objectives and alert actions on the service's user outcomes and named owners; do not invent thresholds, claim telemetry was inspected, or imply that a proposal is deployed.
+Complete the requested observability design, repository implementation, or review for one service. Base objectives and alert actions on user outcomes and named owners; do not invent thresholds or imply that a proposal is deployed.
 
 ## Bound the service and evidence
 
@@ -27,6 +27,8 @@ Produce an evidence-linked observability design or review for one service. Base 
 4. Map diagnostic signals to the likely causes the team needs to distinguish. Choose metrics, logs, traces, and synthetic checks where they answer a question. Bound metric dimensions/cardinality, avoid sensitive high-cardinality labels, and specify redaction, sampling, retention, access and data-location decisions when relevant.
 5. Turn the design into observable acceptance checks: known good/bad events produce expected SLI values; alert rules fire and recover within agreed windows; routing reaches the responsible team; dashboards expose the user outcome and useful diagnostic context; and telemetry loss is detectable. Label checks as proposed until actually run.
 
+When editing a rule, validate good, bad, and missing-data examples against its expression, evaluation interval, and notification routing. Distinguish a zero error rate from an absent denominator. Use a test receiver for routing checks unless a live test page is explicitly authorized.
+
 ## Deliver and stop
 
 Return the requested format or a concise packet with:
@@ -37,4 +39,4 @@ Return the requested format or a concise packet with:
 - Signal and data-handling plan, plus acceptance checks, expected results and evidence status.
 - Prioritized changes and confidence limits. Distinguish recommendations from inspected telemetry and executed checks.
 
-Complete one bounded service pass. Do not query a live monitoring system, page an on-call engineer, change telemetry settings, deploy dashboards/rules, or run load/failure tests unless the user's task separately authorizes those actions. If a required capability or export is unavailable, provide the usable design inline and say what remains unverified.
+For implementation, edit the authoritative telemetry, dashboard, or alert configuration and validate syntax and signal semantics against the actual platform. If authorized live access is needed, scope it to the named service. Before enabling a page or changing production telemetry, show the owner the rule, recipient, expected volume and cost/cardinality impact, test result, and rollback for human review under the existing approval gate. After an authorized change, verify ingestion and routing with safe test signals. A design-only request ends with the design. If a required capability or export is unavailable, provide the usable artifact inline and say what remains unverified.

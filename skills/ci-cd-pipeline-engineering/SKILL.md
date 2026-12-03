@@ -1,6 +1,6 @@
 ---
 name: ci-cd-pipeline-engineering
-description: Design, review, or improve the CI/CD pipeline for one repository or change, using its existing platform and delivery constraints. Use for workflow structure, test gates, build provenance, permissions, secrets, and pipeline efficiency; not cloud workload architecture, production rollout approval, or live incident response.
+description: Build or review one repository's CI/CD pipeline. Use for workflow triggers, test and release gates, build provenance, permissions, secrets, and runner efficiency.
 license: MIT
 metadata:
   skillset-version: "0.0.1"
@@ -27,10 +27,14 @@ If the platform, trigger, target environment, or release gate changes the design
 - Separate build/test from publication and deployment. Make release artifacts identifiable and traceable to source and build inputs. If policy says a tag must "come from" the default branch, clarify the verifiable meaning (for example, the tagged commit is reachable from that branch), then check it in the trusted release job. A tag trigger, name pattern, or protected tag alone does not prove commit ancestry. Preserve required human or policy gates and environment protections. A successful pipeline does not prove that production is healthy or that deployment is authorized.
 - Review efficiency against critical-path time and runner cost: parallelize independent jobs, avoid redundant full builds, and use path filters only when the dependency graph proves omitted checks cannot be affected. State the checks that must still run for shared build logic or workflow changes.
 
+Trace the artifact across the build and deployment trust boundary. Where a release promotes a tested artifact, bind promotion to the tested immutable digest and its source revision. Verify that an untrusted trigger cannot substitute the artifact or reach deployment credentials.
+
 ## Change and verify
 
-For an implementation request, make the smallest repository-local change that meets the outcome. For a review, return prioritized findings with file/job evidence, impact, and a concrete correction; distinguish a defect from missing evidence. Validate workflow syntax and run only relevant local checks when available and within the task's authorization. If validation requires credentials, external services, privileged runners, or a paid deployment, describe the exact check and report it as unrun. Never trigger a live release, change branch protections/secrets, or grant cloud access as an implied part of pipeline work.
+For an implementation request, make the smallest repository-local change that meets the outcome. For a review, return prioritized findings with file/job evidence, impact, and a concrete correction; distinguish a defect from missing evidence. Validate workflow syntax and run only relevant local checks when available and within the task's authorization. If validation requires credentials, external services, privileged runners, or a paid deployment, describe the exact check and report it as unrun. Trigger a live release or change branch protections, secrets, or cloud access only when that action is part of the authorized task.
 
 Deliver the changed files or findings, trigger/job behavior, required gates, permissions and secret boundaries, artifact/provenance behavior, relevant checks actually run, and remaining assumptions. Keep recommendations measurable: identify the event/job, expected result, and the observable evidence that confirms it. Stop when the named repository change or bounded review is complete.
+
+For a requested live pipeline change, show the human reviewer the exact workflow diff, trigger and deployment target, new permissions/secrets, release effects, and rollback before enabling it under the existing gate. Verify an authorized run by its observed jobs and artifacts; a passing configuration parse alone is not a successful release.
 
 For platform-specific security decisions, read [pipeline security checks](references/pipeline-security.md). Verify version-sensitive syntax and platform features against current official documentation before relying on them.

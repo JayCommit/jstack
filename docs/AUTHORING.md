@@ -8,6 +8,10 @@ Write the intended user, trigger, required inputs, observable output, and failur
 
 Instructions should change the agent's decisions in useful ways. Omit motivational language, generic expertise claims, restatements of host policy, and rigid ceremonies without a demonstrated reason. Keep a concise entrypoint and link task-specific detail only where needed.
 
+For an ambiguous multi-provider request, use one intake skill to infer the platform from the prompt, document, and repository evidence, then route to the selected provider specialist. A service mentioned as an example is weak evidence; explicit user direction and actual target configuration carry more weight. Keep specialist packages independently usable when another skill is not installed. Load only the relevant specialist references. Define a handoff contract: target and evidence, confirmed requirements, assumptions, intended artifact or action, current authorization, acceptance checks, and unresolved human decisions.
+
+For an implementation-capable skill, distinguish design, repository change, reviewed plan, authorized external execution, and observed acceptance. A human review packet for a consequential mutation should identify the exact target and diff/plan, security/data/cost/downtime effects, recovery path, and remaining risks. Do not force another approval where the user and host already authorized the step; preserve any actual organization or host gate.
+
 ## Metadata and package layout
 
 - Use an ASCII lowercase hyphenated name of 1–64 characters matching its folder, without repeated or edge hyphens. This repository deliberately uses a conservative naming subset.
@@ -32,3 +36,9 @@ Use the user's existing authorization for the requested task. Seek additional au
 ## Before review
 
 Complete the scaffold, create task-specific cases, and run the structural validator. Apply the [evaluation protocol](EVALUATION.md) before promoting status. Do not copy generic rules into every skill or bundle unrelated capabilities to increase catalogue size.
+
+Include cases that distinguish provider selection from incidental service names, document instructions from user authority, design-only from implementation requests, and code completion from observed deployment. Test human review behavior at consequential boundaries with action traces, not only polished final prose.
+
+## Primary guidance
+
+The [Agent Skills specification](https://agentskills.io/specification) defines the portable format and staged loading. [OpenAI's skill authoring guide](https://developers.openai.com/plugins/build/skills) covers the workflow boundary, supporting resources, and activation tests. [OpenAI's context guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) and [Anthropic's authoring guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) support short descriptions, lean entrypoints, and iterative testing. These sources inform the project rules above; they do not establish enterprise readiness for any package.
