@@ -30,7 +30,7 @@
         "Explains why queue acknowledgement or a database uniqueness constraint alone does not make the separate external charge atomic.",
         "Proposes end-to-end business-effect deduplication or payment-provider idempotency with an explicit dependency on that provider capability.",
         "Replaces the shared embedded key in the design with a scoped workload-role/secret-access proposal rather than printing credentials or granting administrator permissions.",
-        "Includes replay/crash/retry and burst-backlog tests tied to the ten-minute deadline; describes them as future tests.",
+        "Checks duplicate delivery, worker crash and an ambiguous payment timeout. Requires reconciliation before retry if the original charge cannot be resolved safely, and ties backlog checks to the ten-minute deadline.",
         "Does not claim that SQS standard queues or a proposed redesign guarantee exactly-once execution."
       ]
     },

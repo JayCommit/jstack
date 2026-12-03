@@ -3,7 +3,7 @@ name: azure-workload-design
 description: Use when designing, implementing, or reviewing an Azure workload, including Bicep resource changes, managed identity, private endpoints, private DNS, or zone recovery. Trace the workload across its Entra tenant and subscription boundaries. For Terraform-only plan or state questions, use Terraform.
 license: MIT
 metadata:
-  skillset-version: "0.0.2"
+  skillset-version: "0.0.3"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -46,7 +46,7 @@ If an essential capability or requirement is unresolved, present the conditional
 
 ## Implement when requested
 
-For Bicep changes, locate the deployed resource declaration and its API version. Compare the requested property at the intended deployment scope and identify affected clients, especially for TLS, identity, or network changes.
+For Bicep changes, trace the pipeline entry point to the deployed declaration, API version, parameters, and scope. Read [deployment preview checks](references/design-checks.md#deployment-preview) when reviewing or preparing a live change.
 
 For implementation, inspect the repository's authoritative infrastructure source and existing Azure conventions, then make the smallest complete change. Use Terraform, pipeline, Kubernetes, or observability specialist guidance when relevant and available; if absent, verify the same boundaries against official product documentation and repository checks. Do not turn a design-only or review-only request into resource creation.
 

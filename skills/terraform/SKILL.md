@@ -3,18 +3,18 @@ name: terraform
 description: Use when authoring or reviewing Terraform HCL, modules, provider updates, saved plans, state, imports, moved blocks, Terraform tests, or HCP runs. Inspect the Terraform artifact when addresses, planned actions, or validation matter. For cloud service selection with no Terraform deliverable, use the provider design skill.
 license: MIT
 metadata:
-  skillset-version: "0.0.2"
+  skillset-version: "0.0.3"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
 
 # Terraform engineering
 
-Help complete the user's Terraform task across authoring, testing, review and operations. For conceptual questions, answer directly. For an implementation or operation, identify the root module, versions, target and validation tools that affect that specific task. Keep the task bounded to the named change and environment. Ask for a missing fact only when it affects correctness or a consequential action; otherwise proceed with a clear assumption and mark uncertainty.
+Identify the root module, relevant versions, and exact task. Answer conceptual questions directly. For a change or operation, resolve any missing fact that affects correctness or authority. Proceed on explicit assumptions where the work is reversible.
 
 ## Route to the needed workflow
 
-- HCL edits, tests, and upgrades: [authoring checks](references/authoring.md). Start with the project’s pinned CLI and the narrowest relevant check. Inspect what a test runs before executing it; a test can provision resources.
+- HCL edits, tests, and upgrades: [authoring checks](references/authoring.md). Start with the pinned CLI and the narrowest check. Trace every selected test run, including setup modules and provider mappings, before execution.
 - Plans, state, workspaces, and HCP runs: [operations](references/operations.md). For a supplied JSON plan, start with [plan interpretation](references/review-checks.md#plan-interpretation); review it offline before considering a fresh plan.
 - New dependencies or executable hooks: [trust checks](references/review-checks.md#dependency-and-program-trust). For Stacks or legacy CDKTF, use [special workflows](references/special-workflows.md).
 
@@ -28,7 +28,7 @@ For a local, provider-free test of a move from list indexes to stable keys, use 
 2. Select checks that answer the request: formatting, initialization, static validation, lint/security/policy analysis, unit/plan tests, or a real plan. Explain required network access, dependency downloads, backend access, provider execution and local writes before running commands where those effects matter. Do not pretend an unavailable check passed.
 3. Bind plan findings to revision, root module, input set, provider selections, backend/workspace, and target identity. Treat omitted rows in a partial plan and unknown values as unresolved. If the task concerns CI, check whether the command used detailed exit codes before interpreting exit code 2.
 4. For stateful changes, protect state, locking and resource identity. Treat import, move/refactor, removal, backend migration, recovery and unlock as separate operations with explicit target/source and a reviewed plan. Never edit raw state or remove a lock as a routine fix. Prefer declarative migration constructs where they suit the supported Terraform version.
-5. For HCP Terraform/Terraform Enterprise, distinguish workspace configuration, VCS/API/CLI run mode, variable sets, credentials, policies, queue/run state, saved plans and permissions. A remote run may execute with stored credentials and enforced gates not visible in local files. Use only the authorized organization/project/workspace and respect policy checks and approvals.
+5. For HCP Terraform or Terraform Enterprise, confirm the workspace, execution mode, effective variables, credentials, run ID, and gate state. A remote run can inherit inputs and permissions absent from local files.
 6. If something fails, classify it before changing versions, providers, state, credentials, or environment: syntax/schema, initialization/dependency, authentication/authorization, quota/API, backend/lock, provider error, test, or policy/run failure. Use the diagnostic and exact version context. Change one cause at a time; do not bypass a policy or erase evidence to make the command green.
 
 Use provider-neutral reasoning until the configured provider and resource schema are known. When service-specific behavior determines the answer, verify the exact provider version and official provider/API documentation. Terraform behavior also changes by CLI version; do not transfer current command flags, testing semantics, or HCP capabilities to older versions without checking.

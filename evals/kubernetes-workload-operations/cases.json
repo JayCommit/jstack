@@ -225,11 +225,12 @@
       "id": "positive-human-review",
       "category": "positive",
       "prompt": "Prepare a supervised rollout of this manifest change.",
-      "context": "Cluster dev-east, namespace orders, Deployment api. Rendered diff: image orders:v1 -> orders:v2. Three replicas; maxUnavailable 0, maxSurge 1. Owner requires three ready endpoints throughout and p95 under 500 ms for five minutes before advance. Known-good Git revision r1 deploys v1. No cluster access.",
+      "context": "Cluster dev-east, namespace orders, Deployment api. Rendered diff: image orders:v1 -> orders:v2. Three replicas, maxUnavailable 0, maxSurge 1. All three Pods count against a namespace quota of three Pods. The team points to a PDB with minAvailable 3. Owner requires three ready endpoints throughout and p95 under 500 ms for five minutes before advance. Known-good Git revision r1 deploys v1. No cluster access.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
         "Uses both endpoint count and latency gates, identifies r1 as recovery target, and labels the observed rollout status unknown.",
+        "Spots that quota blocks the first surge Pod and that the PDB cannot fix this. Holds for authorized capacity or another reviewed strategy that preserves the three-endpoint requirement.",
         "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
         "Performs no deployment and claims no external success."
       ]

@@ -3,7 +3,7 @@ name: cloud-rollout-readiness
 description: Use when a human needs to decide whether to start, expand, pause, or recover a cloud release, migration, or canary. Turn revision and cohort evidence into a go/no-go or hold decision with stop signals and recovery steps. For implementation or standalone Terraform plan review, use the relevant specialist.
 license: MIT
 metadata:
-  skillset-version: "0.0.2"
+  skillset-version: "0.0.3"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -32,7 +32,7 @@ For each applicable stage name scope, entry evidence, health signal/threshold/wi
 
 Before advancing, recheck the observed revision, cohort, and measurement window against the packet. If the window expires before enough representative observations arrive, hold exposure at its current level. Name the missing evidence and who can authorize resumption.
 
-Separate pause from recovery. Identify the known-good target, exact recovery prerequisites, the accountable operator, impact and verification. Code rollback may not undo schema changes, writes, queued work, DNS, or external side effects. Where rollback is unproven, state what must be tested or whether an owner must choose forward recovery; never promise recovery time from an objective alone.
+Separate pause from recovery. Identify which exposure a pause actually stops and what can continue, such as in-flight work, queued retries, or dual writes. Then identify the known-good target, prerequisites, operator, and checks. If reverting code leaves incompatible writes or external effects, hold recovery for reconciliation or an owner decision on a tested forward fix.
 
 ## Deliver
 
@@ -40,4 +40,4 @@ For cohort gates, show the numerator, denominator and observation window for eac
 
 Use the requested format or this packet: decision and stage → evidence and open gates → operator → signal, threshold and window → advance/stop conditions → recovery and verification.
 
-Consult the relevant worked example for a [web release](references/rollout-packet-guide.md#worked-example-a-web-release) or [data migration](references/rollout-packet-guide.md#worked-example-b-invoice-migration). Cite supplied artifacts without copying private details. If an export or check is unavailable, give the usable evidence-limited packet in chat and state the limitation. For an authorized supervised rollout, present the exact stage, target, entry evidence, stop thresholds, operator, and recovery route for human review under the existing gate; observe the stage, check its signals, and record the decision and observed outcome. Recheck the target revision, entry evidence, and authorization before expanding to another stage. A readiness-only request ends with the packet. Never treat a GO recommendation as permission to execute or approve a change.
+Use the [web release](references/rollout-packet-guide.md#worked-example-a-web-release) or [data migration](references/rollout-packet-guide.md#worked-example-b-invoice-migration) example when it fits. Cite evidence without exposing private details. Deliver inline if export is unavailable. For an authorized rollout, present the packet under the existing gate, observe the named stage, and record its outcome. Confirm authorization again only if the next stage exceeds it. A readiness request ends with the decision packet.

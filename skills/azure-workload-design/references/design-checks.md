@@ -42,6 +42,10 @@ Make costs traceable to quantities such as compute duration, storage growth, req
 
 Framework context: [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/).
 
+## Deployment preview
+
+Compile Bicep locally when supported. For an authorized ARM what-if, use the intended artifact, scope, deployment mode, and parameters. What-if predicts changes and needs deployment permissions. Treat short-circuited evaluation or in-scope `Ignore` or `Unsupported` entries as gaps. For a noisy expression, compare the actual property with the evaluated inputs. Record the missing evidence before acting on an unexpected or unresolved material change. After deployment, check the resource setting and the affected client behavior separately. [ARM what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if)
+
 ## Azure Container Apps private ACR image pulls
 
 Test three independent gates: Container Apps must select the intended attached identity in its registry configuration; ACR must authorize that identity in its configured role-assignment mode; the Container Apps environment must resolve and reach the private endpoints. An existing role assignment does not prove the other two.

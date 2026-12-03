@@ -3,7 +3,7 @@ name: aws-workload-design
 description: Use when designing, implementing, or reviewing an AWS workload, for example a private ECS API, an SQS worker, or an existing AWS resource change. Choose services and verify account, network, identity, and recovery boundaries. For Terraform-only plan or state questions, use Terraform.
 license: MIT
 metadata:
-  skillset-version: "0.0.2"
+  skillset-version: "0.0.3"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -27,7 +27,7 @@ Consult [AWS design decisions](references/design-decisions.md) when selecting se
 3. Identify human and workload principals, their trust relationships, required actions/resources, secrets handling, administrative recovery, and audit evidence. Prefer federated human access and workload roles with temporary credentials. Public reachability, transport encryption, application authorization, and encryption-key access are separate design decisions. Record inherited guardrails without proposing unrelated organization changes.
 4. Analyze concrete failure paths: instance or AZ loss, bad rollout, dependency outage, data corruption, and any regional event within the brief's scope. Separate availability SLI/SLO and measurement window from RTO and RPO. Identify recovery prerequisites, operator actions, capacity, key access, backup protection, restoration, and failback. Replication alone is not a recovery history; a drawn recovery path is not a tested one.
 5. Include observability and operation: actionable service signals, ownership, escalation, runbooks, deployment/rollback approach, and material quotas or capacity assumptions. Turn performance, isolation, resilience, and recovery claims into acceptance tests with observed evidence. Propose authorized test environments and stop criteria; do not perform failure injection or production failover as part of design.
-6. If private ECS tasks fail to start, inspect stopped task reasons and the image, secret, and logging bootstrap paths before debugging the application. Check the task execution role for bootstrap and the task role for application calls. Use the [private ECS traffic map](examples/private-ecs-api.md#trust-and-traffic-map) to check route and endpoint dependencies.
+6. Open [the ECS traffic map](examples/private-ecs-api.md#trust-and-traffic-map) for private task startup and [queue processing checks](references/design-decisions.md#queue-processing) when retries can repeat a business effect.
 7. Explain cost and resource-efficiency tradeoffs using workload quantities and cost drivers, including idle capacity, data movement, networking, telemetry, and recovery resources where relevant. Give a price only from a dated, applicable source or supplied quote, with Region, units, usage, and exclusions. A budget target is not an estimate. Check current service documentation when availability, limits, or feature behavior is material; otherwise label that dependency unverified.
 
 For changes to a shared VPC, KMS key, or centralized logging, distinguish workload-owned resources from platform dependencies. Verify dependencies in the target account and Region or record the owner and the required evidence. Keep shared account changes outside the workload diff unless explicitly in scope.

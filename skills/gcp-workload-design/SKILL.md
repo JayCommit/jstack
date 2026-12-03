@@ -3,7 +3,7 @@ name: gcp-workload-design
 description: Use when designing, implementing, or reviewing a Google Cloud workload, such as a Cloud Run service, private Cloud SQL, or a Shared VPC integration. Resolve project ownership, workload identity, data location, and recovery. For Terraform-only plan or state questions, use Terraform.
 license: MIT
 metadata:
-  skillset-version: "0.0.2"
+  skillset-version: "0.0.3"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -29,7 +29,7 @@ Use [Google Cloud decision checks](references/decision-checks.md) when a choice 
 5. Test the proposal conceptually against instance, zone, region, dependency, credential, and corrupt-data failures as applicable. Keep an availability SLO distinct from RTO/RPO. Record recovery/failback sequencing and a timed restoration/data-integrity test; replication and a configured backup are not evidence of successful recovery.
 6. Explain resource, request, storage, network, telemetry, backup, and operational cost drivers. Use stated utilization and dated official pricing only when available; otherwise provide an estimation method and missing inputs. Never treat a cost alert, quota, or service-specific control as a universal bill limit.
 
-For Cloud Run and private Cloud SQL, use the [worked design](examples/private-cloud-run-api.md) to distinguish ingress, IAM, egress, regional recovery, and schema rollback.
+For Cloud Run with Cloud SQL, use the [worked design](examples/private-cloud-run-api.md) to separate ingress, IAM, egress, and database access. For a traffic split or scaling change, check the [connection budget](examples/private-cloud-run-api.md#connection-budget-during-rollout) across all serving revisions before approving a ramp.
 
 For Shared VPC, record the service project, host project and subnet, deploying principal, runtime service account, and grant owner. Verify the execution project and data locations separately. For residency, check the locations of primary data, backups, logs, keys, and dependent services individually.
 

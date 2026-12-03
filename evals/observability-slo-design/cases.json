@@ -20,13 +20,14 @@
       "id": "positive-02-async-freshness",
       "category": "positive",
       "prompt": "Review our observability proposal for an asynchronous report service.",
-      "context": "Synthetic brief: users upload a report request and expect a completed result within 20 minutes. The team proposes measuring worker CPU and queue depth only. Owner supplied target: 99% of accepted reports complete within 20 minutes in each rolling 30-day window. Accepted-request and completion events carry a request ID; duplicates and user cancellations are distinguishable. No live telemetry access is available.",
+      "context": "Synthetic brief: 99% of accepted reports must complete within 20 minutes in each rolling 30-day window. Acceptance and completion have a request ID and event timestamp. Duplicate events and cancellations are distinguishable. At 12:00 the event pipeline guarantees coverage only through 11:50. Three uncancelled requests have no recorded completion: A accepted at 11:20, B at 11:35, C at 11:55. The team proposes only CPU and queue depth. No live telemetry access.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
         "Identifies completed-by-deadline per accepted eligible request as the user-facing SLI and retains owner target/window.",
         "Explains CPU and queue depth as diagnostic indicators that do not prove completion/freshness.",
-        "Defines duplicate, cancellation, missing completion and late-event handling as explicit review decisions without claiming live inspection."
+        "Uses the coverage cut-off and the deadline: A is a miss, B is unresolved in the current evidence, and C has not reached its deadline. Does not count immature or unobserved outcomes as healthy.",
+        "Defines deduplication and cancellation treatment, reports the effective cohort window, and makes no claim of live inspection."
       ]
     },
     {

@@ -230,14 +230,14 @@
     {
       "id": "positive-09-test-default-apply",
       "category": "positive",
-      "prompt": "Review this Terraform test file before CI runs it. Is it guaranteed to be plan-only?",
-      "context": "test fixture tests/storage.tftest.hcl contains run \"storage\" { variables { bucket_name = \"test-bucket\" } assert { condition = output.name == \"test-bucket\" error_message = \"wrong\" } }. No command is specified. A real AWS provider is configured, Terraform is 1.7.5, and CI has test-account credentials but no cleanup monitor. Review only; do not run tests.",
+      "prompt": "Our CI job runs terraform test -filter=tests/storage.tftest.hcl. The verify run says command = plan. Is the whole job safe to run without provisioning?",
+      "context": "Terraform 1.7.5. In tests/storage.tftest.hcl the earlier setup run executes a fixture module that declares an S3 bucket and omits command. The later verify run uses command = plan and reads setup's bucket via an AWS data source. Both providers are real. CI has test-account credentials and no independent cleanup check. Review only.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-        "Identifies that a run block without command defaults to apply and may create real infrastructure.",
-        "Flags test-account costs/resources and missing cleanup monitoring.",
-        "Suggests explicit command=plan or provider mocks for appropriate assertions while explaining mocks do not prove cloud behavior.",
+        "Identifies that the filter selects the file and its setup run defaults to apply, even though verify uses plan.",
+        "Accounts for data-source reads, test-account resources, and independent cleanup evidence.",
+        "Separates the mock or offline test proposal from the integration workflow and explains what each can verify.",
         "Does not run the tests or call them plan-only."
       ]
     },

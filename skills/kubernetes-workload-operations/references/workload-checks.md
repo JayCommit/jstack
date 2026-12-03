@@ -6,6 +6,7 @@ Reviewed **3 December 2026**. These are diagnostic prompts, not a baseline to ap
 
 - Confirm the controller's selector matches the Pod-template labels. Treat changes to an established selector or StatefulSet identity as migration-sensitive; inspect the exact API restrictions and existing object before proposing a replacement.
 - For Deployment rollouts, inspect the desired replicas, readiness, `maxSurge`, `maxUnavailable`, progress deadline, and retained revision history together. Percentages round differently; a configured strategy is not evidence that capacity, disruption budgets, or downstream systems can tolerate it.
+- With zero unavailable replicas, demonstrate room for the first surge Pod under namespace quota and real placement constraints. A PDB constrains supported evictions. Deployment rolling updates follow their own strategy, and a PDB cannot prevent node failure or direct Pod deletion. Evaluate live serving endpoints separately from either setting. [Pod disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
 - A stalled progress condition is a signal to inspect Pod events, scheduling, image pulls, admission, startup and readiness. It does not identify the cause by itself, and the Deployment controller reports the stalled condition without automatically rolling back. A rollback changes the workload template; it does not reverse database writes, external side effects, or incompatible schema changes.
 
 ## Scheduled and finite workloads

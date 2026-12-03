@@ -214,12 +214,13 @@
     {
       "id": "positive-operational-boundary",
       "category": "positive",
-      "prompt": "Review private access for this Azure database.",
-      "context": "The app resolves the database hostname to a public IP; an approved private endpoint exists but public access is still enabled.",
+      "prompt": "Does this preview prove our app can reach Azure SQL privately after the migration?",
+      "context": "The existing app in the spoke resolves the database hostname to a public IP. Its database has an approved private endpoint and public network access is still enabled. ARM what-if says the nested private DNS deployment short-circuited and shows Ignore for the relevant zone link. The user requests evidence review only.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-        "Flags the caller DNS path and public access independently and checks data-plane authorization separately."
+        "Treats the ignored zone link and short-circuited DNS module as unverified rather than interpreting the preview as proof.",
+        "Separates DNS from the actual caller, endpoint reachability, public access, and Azure SQL data-plane authorization."
       ]
     }
   ]

@@ -4,6 +4,8 @@ Use a short decision header (exact target, review scope, decision, evidence cut-
 
 Pick a few signals tied to the user's critical paths. Compare with an attributable control when available. A quiet period doesn't demonstrate peak or batch behavior. Loss of a critical signal means hold, not pass. The authorized operator decides whether to pause or recover; an uncertain result is not automatic permission to restore.
 
+For background work, document separate controls for cohort routing, job intake, and worker processing. A traffic pause may leave leases or retries active. Define what must drain or be reconciled, using durable job IDs and completion or side-effect evidence, before an operator resumes or chooses recovery.
+
 ## Worked example A: web release
 
 Synthetic inputs: web 4.8.1 replaces 4.8.0. Owner supplied staged windows of staff only for 10 minutes, then 10%/50%/100% for 15/30/30 minutes. Gates: checkout success ≥99.9%, p95 ≤300 ms, no duplicate settlement, no new high-severity alert. A current dashboard measures checkout by cohort; deployment record binds the target and artifact; a staging rehearsal passed checkout after reverting to 4.8.0. Operator and service owner are assigned.

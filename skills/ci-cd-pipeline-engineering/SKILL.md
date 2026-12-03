@@ -3,7 +3,7 @@ name: ci-cd-pipeline-engineering
 description: Use when creating or reviewing GitHub Actions, GitLab CI/CD, or another repository pipeline. Handle PR checks, build caches, job permissions, OIDC, artifact promotion, and release triggers. For a rollout go/no-go decision, use cloud rollout readiness.
 license: MIT
 metadata:
-  skillset-version: "0.0.2"
+  skillset-version: "0.0.3"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -31,7 +31,7 @@ For each privileged job, trace the event and actor → checked-out ref → scrip
 
 ## Change and verify
 
-For a promotion change, trace one artifact identifier from the producer output through the consumer job expression to the deploy command. Check the previous release can be identified by the same mechanism.
+For promotion, trace the tested artifact from the trusted build run and commit through the promotion input to the deploy command. Check the identity and trust of the producer when jobs cross workflows, repositories, or runners. An artifact's own digest proves byte identity when checked against a trusted value. The digest alone cannot establish that the build or test was authorized. Check the prior known-good release by the same mechanism.
 
 Edit the authoritative workflow or provide prioritized findings with file/job evidence, impact, and a concrete correction. Check the relevant syntax and available local commands. Report the event/job, expected result, and evidence for each check. Live runs, secrets, and protection changes require task authorization.
 

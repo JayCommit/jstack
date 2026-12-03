@@ -1,5 +1,11 @@
 # jstack changelog
 
+## Unreleased (0.0.3 drafts)
+
+- Clarify skill activation, cloud target selection, and specialist handoffs.
+- Add decision checks for Terraform test setup and plan scope, retry-safe queue processing, Azure deployment previews, Cloud Run connection budgets, Kubernetes surge capacity, artifact promotion, rollout holds, and delayed telemetry.
+- Strengthen existing synthetic cases with observable decisions and realistic near misses.
+
 ## v0.0.2 — 2026-12-03 (experimental prerelease)
 
 Nine draft packages add provider intake, specialist handoffs, scoped review before execution, and artifact-based evaluation fixtures. The [public release](https://github.com/JayCommit/jstack/releases/tag/v0.0.2) contains nine verified archives and a SHA-256 manifest. Product qualification is pending.

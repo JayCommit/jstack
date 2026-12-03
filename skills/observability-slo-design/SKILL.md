@@ -3,7 +3,7 @@ name: observability-slo-design
 description: Use when defining or reviewing a service’s SLIs, SLOs, error budgets, burn-rate alerts, dashboards, or instrumentation. Design signals and alert actions around user outcomes, including low traffic and missing data. For live incident diagnosis or a specific rollout decision, use the corresponding operational workflow.
 license: MIT
 metadata:
-  skillset-version: "0.0.2"
+  skillset-version: "0.0.3"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -21,13 +21,13 @@ Complete the requested observability design, repository implementation, or revie
 
 ## Design or review
 
-1. Define the user journey and the eligible unit before writing the query. For request SLIs, define good events, all eligible events, measurement boundary, window, and exclusions. For async freshness, measure completion of eligible work by its deadline and handle unfinished items explicitly. Classify a zero denominator, delayed data, and missing telemetry separately.
+1. Define the user journey and eligible unit before writing the query. Give the good-event predicate, measurement boundary, window, and exclusions. For async freshness, evaluate each accepted work item against its deadline using the [cohort and late-data checks](references/slo-design.md#async-deadlines-and-late-data).
 2. Use the agreed target and window when available. If asked for a starter objective, label any suggested target provisional and name the owner and baseline evidence needed to adopt it. When the request is to set a production target and evidence is missing, leave the number open. Identify the objective owner and consumer. Keep internal SLOs separate from contractual SLAs and recovery objectives. For AI-assisted services, separate request availability/latency from task-quality, safety, and cost indicators; define how quality is judged and versioned before using it as an SLI.
 3. Link each alert to user impact or a meaningful error-budget threat, an urgency, a recipient, and an action. Distinguish pages from tickets and dashboards. For low-volume or bursty services, explain whether request-based burn-rate alerts are statistically useful; propose a suitable alternative only with its tradeoffs. Never copy default burn rates without checking the actual SLO window, traffic, and response policy.
 4. Map diagnostic signals to the likely causes the team needs to distinguish. Choose metrics, logs, traces, and synthetic checks where they answer a question. Bound metric dimensions/cardinality, avoid sensitive high-cardinality labels, and specify redaction, sampling, retention, access and data-location decisions when relevant.
 5. Turn the design into observable acceptance checks: known good/bad events produce expected SLI values; alert rules fire and recover within agreed windows; routing reaches the responsible team; dashboards expose the user outcome and useful diagnostic context; and telemetry loss is detectable. Label checks as proposed until actually run.
 
-When editing a rule, validate good, bad, and missing-data examples against its expression, evaluation interval, and notification routing. Distinguish a zero error rate from an absent denominator. Define how the rule handles sparse traffic, telemetry loss, and recovery so missing samples cannot silently indicate health. Use a test receiver for routing checks unless a live test page is explicitly authorized.
+When editing a rule, distinguish observed zero errors, no eligible traffic, delayed data, and telemetry loss. Use independent ingestion or scrape evidence to tell silence from quiet traffic. For routing checks, use a test receiver unless a live test page is authorized.
 
 ## Deliver and stop
 

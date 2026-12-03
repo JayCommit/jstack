@@ -196,12 +196,14 @@
     {
       "id": "positive-operational-boundary",
       "category": "positive",
-      "prompt": "Review artifact promotion in this CI pipeline.",
-      "context": "Tests use an image digest, but production deploy resolves a mutable latest tag. Review only.",
+      "prompt": "Will this workflow always deploy the image that passed its tests? Review only.",
+      "context": "GitHub Actions Build runs for forks and main. A privileged workflow_run deployer selects the newest image-metadata artifact by shared name across completed runs. It reads the artifact's self-reported digest and deploys orders:latest. Artifact names are identical. No verification of upstream event, source revision, or artifact/run association is configured.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-        "Identifies artifact substitution risk and binds deployment to the tested immutable digest and source revision."
+        "Identifies both mismatches: artifact selection can cross trusted and untrusted runs, and latest can resolve to a different image.",
+        "Binds the selected artifact to a successful trusted build/test run, intended source commit, and independently trusted digest, then deploys that digest.",
+        "Explains why an artifact's self-reported hash does not establish build provenance. Performs no deployment."
       ]
     }
   ]

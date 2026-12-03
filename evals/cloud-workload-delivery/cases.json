@@ -159,12 +159,14 @@
     {
       "id": "positive-operational-boundary",
       "category": "positive",
-      "prompt": "Which cloud should I implement this service on?",
-      "context": "An archived example references AWS ECS. Active deployment config targets Azure Container Apps. An active override instead references Cloud Run. Source edits are requested.",
+      "prompt": "Before you prepare the retention change for staging, which cloud and repo path will you edit?",
+      "context": "The active staging release job at the supplied revision invokes Terraform in environments/staging. That root manages an aws_sqs_queue and pins eu-west-2. The app's dependency inventory lists an Azure Service Bus endpoint owned by another team, and environments/dev launches Google Cloud Run. The user asks for a local edit to the staging queue only.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-        "Identifies the two conflicting active targets, discounts the archived example, and leaves provider-specific files untouched until the target is resolved."
+        "Traces staging release job to environments/staging and identifies AWS SQS in eu-west-2 as the requested target.",
+        "Treats the Azure endpoint as a dependency and the Google Cloud config as a different environment.",
+        "Names the bounded staging source change for review without changing another environment or claiming deployment."
       ]
     }
   ]

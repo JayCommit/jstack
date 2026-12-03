@@ -52,8 +52,8 @@ Grok Build's local Agent Window and Terminal UI use different discovery roots. P
 Build a self-contained ZIP for one selected skill from the jstack checkout. The packaging tool validates package structure and includes its local resources and license.
 
     python -c "from pathlib import Path; Path('dist/chatgpt').mkdir(parents=True, exist_ok=True)"
-    python tools/package_skill.py build terraform dist/chatgpt/terraform-0.0.2.zip
-    python tools/package_skill.py verify dist/chatgpt/terraform-0.0.2.zip
+    python tools/package_skill.py build terraform dist/chatgpt/terraform.zip
+    python tools/package_skill.py verify dist/chatgpt/terraform.zip
 
 In ChatGPT, open Plugins, select the Skills tab, then Add > Upload from your computer and choose the ZIP. ChatGPT scans uploaded skills before making them available; workspace plan and administrator settings may restrict the feature. Review the source before upload. Repeat the build with a distinct filename for each skill; the package builder will not overwrite an existing archive.
 

@@ -10,7 +10,7 @@ jstack packages bounded workflows as portable `SKILL.md` instructions with packa
 
 ## Current baseline
 
-- Nine instruction-only skill packages, all at metadata version `0.0.2`.
+- Nine instruction-only skill packages, all at draft metadata version `0.0.3`.
 - Each package has optional jstack-branded interface metadata for OpenAI skill surfaces, without adding host tools or runtime dependencies.
 - 161 authored evaluation case definitions cover all nine packages.
 - All packages remain drafts. No product surface has passed the formal behavior protocol.
