@@ -3,7 +3,7 @@ name: observability-slo-design
 description: Design, implement, or review observability and service-level objectives for one software service. Use for SLIs, SLOs, error budgets, telemetry, dashboards, and alert policy tied to user outcomes.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---

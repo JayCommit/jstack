@@ -3,7 +3,7 @@ name: cloud-rollout-readiness
 description: Assess one cloud release or migration for a human go/no-go decision, staged rollout, stop signals, and recovery. Use when release readiness or a supervised rollout is requested.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---

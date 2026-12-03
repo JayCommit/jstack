@@ -3,7 +3,7 @@ name: kubernetes-workload-operations
 description: Change or review a Kubernetes workload and diagnose a bounded deployment issue from manifests, events, logs, or rollout evidence. Use for workload-level operations.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---

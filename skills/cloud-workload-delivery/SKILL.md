@@ -3,7 +3,7 @@ name: cloud-workload-delivery
 description: Take a cloud workload request or document from provider identification through design, implementation, and human review. Use for ambiguous targets in briefs or repositories, or for migrations and workloads spanning providers.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---

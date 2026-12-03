@@ -3,7 +3,7 @@ name: terraform
 description: Build, review, or operate Terraform configuration, modules, providers, plans, state, and HCP runs. Use when Terraform code or state is the central subject of the task.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---

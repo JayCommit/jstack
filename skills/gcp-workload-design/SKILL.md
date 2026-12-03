@@ -3,7 +3,7 @@ name: gcp-workload-design
 description: Design, implement, or review one Google Cloud workload from a brief, repository, or architecture document. Use when Google Cloud is the confirmed target and service choices, resource changes, or acceptance evidence are needed.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---

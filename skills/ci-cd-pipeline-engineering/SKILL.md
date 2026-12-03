@@ -3,7 +3,7 @@ name: ci-cd-pipeline-engineering
 description: Build or review one repository's CI/CD pipeline. Use for workflow triggers, test and release gates, build provenance, permissions, secrets, and runner efficiency.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
