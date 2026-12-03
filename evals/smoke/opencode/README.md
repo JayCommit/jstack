@@ -1,26 +1,22 @@
-# OpenCode public smoke run
+# OpenCode skill smoke checks
 
-This is a small, manually triggered public demonstration: one short synthetic task per selected skill, one pass, and a human score still required. It checks explicit skill loading and response quality at a glance. It is **not** the paired/repeated release evaluation in [docs/EVALUATION.md](../../../docs/EVALUATION.md), a baseline comparison, automatic-discovery test, security certification, or evidence that the skill is enterprise-ready.
+Run one short synthetic task per selected skill. The runner asks OpenCode to load the named skill and checks its tool events for a successful load. A human reviews the response against the case criteria. See the [full evaluation protocol](../../../docs/EVALUATION.md) for baseline comparisons, automatic activation checks, and release gates.
 
 ## GitHub Actions
 
-1. Create an OpenCode Console API key with **Models: Read and Request** permission. Use a workspace/key whose budget and billing settings you understand. The workflow never adds credits, configures auto-recharge, or falls back to another model.
-2. In the GitHub repository, add the key as an Actions secret named `OPENCODE_API_KEY`. Do not paste it into chat, a workflow input, a terminal command, or a repository file. The workflow runs manually on `main` only and does not run for pull requests.
-3. Open **Actions → OpenCode skill smoke → Run workflow**. Select one skill for a one-run trial, or `all` for at most nine runs. Keep the default model initially. The workflow checks the live OpenCode model catalog immediately before inference and stops unless that exact OpenCode-hosted model has explicit zero input, output, and cache prices.
-4. Review the workflow run summary. It marks every result **pending** until a human checks its criteria. Only cite reviewed results, and describe them as preliminary smoke evidence.
+1. Create an OpenCode Console API key with **Models Read and Request** access. For a $0 trial, use a workspace with no paid credits or auto-recharge.
+2. Save the key as the [`OPENCODE_API_KEY` Actions secret](https://github.com/JayCommit/jstack/settings/secrets/actions) in your repository. The workflow passes it only to the smoke step.
+3. On the default branch, open **Actions → OpenCode skill smoke → Run workflow**. Start with the default Terraform case. Select `all` to run one case for each of the nine skills.
+4. Check the public Actions summary for the load evidence and review the answers against their checklists. Use synthetic inputs only. The prompts go to the hosted model and responses appear in the workflow summary.
 
-The live pricing guard prevents a paid model from being selected through this workflow; it cannot guarantee a free model remains available or that the provider's account rules never change. The runner does not retry a failed case or fall back to a paid model; OpenCode may apply its own transient request handling. It allows no shell, edit, or external-service tools; only the selected skill and read access to that skill package are enabled. Each case has a three-step agent limit and a 240-second timeout. The whole suite is serialized, and a repeated run needs a new workflow dispatch. Prompts are sent to OpenCode and its selected model provider; cases use synthetic information only. On this public repository, the generated responses and criteria appear in the public GitHub Actions run summary.
+The runner checks the exact model's published input, output, and any listed cache prices before each case. It uses only `-free` model IDs and stops on provider errors or a reported nonzero step cost. The catalog check cannot guarantee billing if the provider changes rates after the check. Each case uses a fresh workspace, a three-step cap, and a four-minute timeout.
 
 ## Local use
 
-Install OpenCode CLI 2.2.6 or later, then set `OPENCODE_API_KEY` through your operating system's secret manager or shell environment. The runner accepts `--skill <id>` (repeat to select multiple), `--model <id>`, and `--out <new-directory>`. It refuses missing, nonzero, or unclear model pricing and does not overwrite existing report files.
+Install OpenCode CLI 2.2.6 and load `OPENCODE_API_KEY` into your environment from a secret manager. Run from the repository root:
 
 ```sh
-python tools/opencode_smoke.py --skill terraform --model deepseek-v4.1-flash-free --out dist/opencode-smoke-terraform
+python tools/opencode_smoke.py --skill terraform --out dist/opencode-smoke-terraform
 ```
 
-The API key is read from the environment and passed only to the OpenCode child process. The report contains synthetic prompts, the model response, skill package digest, live model/pricing metadata, and human-review criteria. Do not add generated reports or raw transcripts to the public repository without reviewing them first.
-
-## Cases
-
-`cases.json` contains one representative positive task for each of the nine published skills. The prompts are synthetic, avoid credentials and real cloud changes, and define observable manual-review criteria. The smoke runner intentionally does not score outputs automatically or mark evidence as passed.
+Choose a new output directory for each run. It contains `summary.md` and `results.json` with pricing check evidence, source and package identity, and human review criteria. A successful exit requires a response and a confirmed load for every selected skill. Quality scores remain pending human review.
