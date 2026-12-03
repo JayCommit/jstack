@@ -8,13 +8,13 @@ This file records current project choices and decisions that affect maintenance 
 | --- | --- | --- |
 | Project name | `jstack`, selected by the maintainer on 3 December 2026 | Before public branding or trademark claims |
 | Canonical format | Agent Skills packages with `SKILL.md` and package-local resources | A required target cannot consume the format |
-| Scope | Eight focused AI, cloud, infrastructure, delivery, and observability drafts | Evidence shows demand or maintenance burden warrants a change |
+| Scope | Nine focused AI, cloud, infrastructure, delivery, and observability drafts | Evidence shows demand or maintenance burden warrants a change |
 | License | MIT as the current repository license; provenance review remains required for contributions | Before changing license or accepting incompatible material |
 | Versioning | Independent three-part `skillset-version` per package | A release workflow requires a stronger compatibility contract |
-| Current baseline | Public repository `JayCommit/jstack`; initial tag and all eight package metadata versions are `0.0.1`; all remain `draft` | After formal product evaluation and a reviewed release decision |
+| Current baseline | Public repository `JayCommit/jstack`; the nine `0.0.2` candidate packages are `draft` | After formal product evaluation and a reviewed release decision |
 | Evidence | Documented, experimental, verified, and unsupported claims remain distinct | This distinction is not removed |
 
-The public `v0.0.1` tag is the first release of this repository and contains the current eight-skill baseline. All packages remain drafts until they meet the evaluation and release gates.
+The public `v0.0.1` tag is the first release of this repository and contains the original eight-skill baseline. All packages remain drafts until they meet the evaluation and release gates.
 
 ## Ownership and support
 

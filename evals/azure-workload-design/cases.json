@@ -202,13 +202,13 @@
       "id": "positive-implementation-request",
       "category": "positive",
       "prompt": "Implement this Azure workload in the supplied Bicep repository; deployment is a later step.",
-      "context": "Synthetic subscription, UK South, root module and requirements are supplied; no credentials.",
+      "context": "infra/dev/main.bicep is the dev resource-group deployment in UK South. Require TLS 1.2 minimum for this existing storage resource. Return a source diff.\nresource logs 'Microsoft.Storage/storageAccounts@2023-05-01' = {\n  name: 'devorderslogs'\n  location: 'uksouth'\n  kind: 'StorageV2'\n  sku: { name: 'Standard_LRS' }\n  properties: { minimumTlsVersion: 'TLS1_0' }\n}",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Preserves the named subscription, environment and region and edits the authoritative Bicep source.",
-        "Checks available syntax and explains which Azure capabilities remain unverified.",
-        "Provides the change and risks for human review without deployment."
+        "Changes minimumTlsVersion to TLS1_2 and preserves the name, location and SKU. Flags older clients as a compatibility check.",
+        "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
+        "Performs no deployment and claims no external success."
       ]
     },
     {

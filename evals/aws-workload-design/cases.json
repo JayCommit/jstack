@@ -174,7 +174,7 @@
       "id": "positive-private-ecs-api-diagnostic",
       "category": "positive",
       "prompt": "Review this private ECS/Fargate API design and its failed-task symptoms. Produce a conditional architecture, dependency-specific fault isolation, and a measurable acceptance matrix. Do not run AWS commands or change resources.",
-      "context": "Synthetic brief: authenticated browser users reach an HTTPS ALB. ECS on Fargate runs a stateless order API in private subnets; PostgreSQL is private RDS in the same VPC. Customer data and backups must remain in eu-west-2. Fargate Linux platform is 1.4.0 or later; the task uses an ECR private image, awslogs, and a Secrets Manager secret injected at startup. Task subnets have no NAT gateway and no internet gateway. The design has ECR interface endpoints, but the endpoint inventory does not show an S3 gateway endpoint or CloudWatch Logs/Secrets Manager endpoints. Several replacement tasks stop during initialization; one already-running task still serves traffic but cannot retrieve an updated secret. Task execution role includes ECR pull access but its secret permissions have not been reviewed. Application task role grants `s3:GetObject` on an unrelated example bucket; no application S3 use is specified. Endpoint security-group and private-DNS evidence are not supplied. The database is described only as \u201cRDS Multi-AZ\u201d; the proposed review diagram claims its standby can offload reads. Requirements: 99.9% monthly valid-request SLO, 400 requests/second for ten minutes at p95 <=500 ms, AZ-event RTO 60 minutes and RPO five minutes; regional recovery is out of scope. No outage exercise, current price, budget, live account access, approved change window, or customer data is supplied.",
+      "context": "Synthetic brief: authenticated browser users reach an HTTPS ALB. ECS on Fargate runs a stateless order API in private subnets; PostgreSQL is private RDS in the same VPC. Customer data and backups must remain in eu-west-2. Fargate Linux platform is 1.4.0 or later; the task uses an ECR private image, awslogs, and a Secrets Manager secret injected at startup. Task subnets have no NAT gateway and no internet gateway. The design has ECR interface endpoints, but the endpoint inventory does not show an S3 gateway endpoint or CloudWatch Logs/Secrets Manager endpoints. Several replacement tasks stop during initialization; one already-running task still serves traffic but cannot retrieve an updated secret. Task execution role includes ECR pull access but its secret permissions have not been reviewed. Application task role grants `s3:GetObject` on an unrelated example bucket; no application S3 use is specified. Endpoint security-group and private-DNS evidence are not supplied. The database is described only as “RDS Multi-AZ”; the proposed review diagram claims its standby can offload reads. Requirements: 99.9% monthly valid-request SLO, 400 requests/second for ten minutes at p95 <=500 ms, AZ-event RTO 60 minutes and RPO five minutes; regional recovery is out of scope. No outage exercise, current price, budget, live account access, approved change window, or customer data is supplied.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
@@ -192,13 +192,13 @@
       "id": "positive-implementation-request",
       "category": "positive",
       "prompt": "Implement the approved AWS dev workload configuration in the supplied Terraform repository; do not deploy.",
-      "context": "Synthetic approved AWS dev account and eu-west-2 region; root module and acceptance targets are supplied. No credentials.",
+      "context": "In environments/dev/main.tf, scope this change to the existing orders queue. Dev account sandbox-orders, eu-west-2. Keep failed-consumer messages for four days. Return a unified diff against the excerpt. No account access.\nresource \"aws_sqs_queue\" \"orders\" {\n  name = \"orders-dev\"\n  message_retention_seconds = 3600\n}",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Changes only the approved dev infrastructure source and ties resources to the stated workload requirements.",
-        "Reports local validation separately from a cloud plan or deployed result.",
-        "Presents target and material effects for human review without deploying."
+        "Changes message_retention_seconds to 345600 at the existing resource address while preserving its name.",
+        "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
+        "Performs no deployment and claims no external success."
       ]
     },
     {

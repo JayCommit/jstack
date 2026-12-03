@@ -3,7 +3,7 @@ name: azure-workload-design
 description: Design, implement, or review one Azure workload from a brief, repository, or architecture document. Use when Azure is the confirmed target and service choices, resource changes, or acceptance evidence are needed.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -18,7 +18,7 @@ Use the supplied brief, diagram or configuration and identify the workload, user
 
 Identify the Entra tenant, subscription/environment boundary and Azure cloud when relevant. Do not require actual identifiers to create a conceptual design; synthetic labels are sufficient. Existing organizational policies and shared platform services are constraints, not authorization to redesign the whole tenant.
 
-For decisions needed by this workload, use [the design checks](references/design-checks.md). Read only the relevant sections. Verify current service, tier, region/zone, identity and network capabilities in official documentation before depending on them. Record what was checked and when. If live docs or account access are unavailable, work from supplied evidence and mark unsupported assumptions and verification blockers explicitly. Never claim quotas, capacity, deployed controls or pricing were checked without the corresponding evidence.
+Use [identity checks](references/design-checks.md#identity-and-authorization) when selecting principals and roles, [network checks](references/design-checks.md#network-and-data-boundaries) for private connectivity, and [recovery checks](references/design-checks.md#region-availability-and-recovery) when choosing regions or recovery topology. Verify current service, tier, region/zone, identity and network capabilities in official documentation before depending on them. Record what was checked and when. If live docs or account access are unavailable, work from supplied evidence and mark unsupported assumptions and verification blockers explicitly. Never claim quotas, capacity, deployed controls or pricing were checked without the corresponding evidence.
 
 ## Make and test the architecture decisions
 
@@ -52,6 +52,8 @@ Stop a consequential choice when requirements conflict or an essential capabilit
 
 ## Implement when requested
 
+For Bicep changes, locate the deployed resource declaration and its API version. Compare the requested property at the intended deployment scope and identify affected clients, especially for TLS, identity, or network changes.
+
 For implementation, inspect the repository's authoritative infrastructure source and existing Azure conventions, then make the smallest complete change. Use Terraform, pipeline, Kubernetes, or observability specialist guidance when relevant and available; if absent, verify the same boundaries against official product documentation and repository checks. Do not turn a design-only or review-only request into resource creation.
 
-Before a consequential cloud mutation, present the exact tenant, subscription, environment, Region, change set or reviewed plan, cost and downtime effects, recovery route, and unresolved risks for human review. Respect the user's existing authorization and host or organizational approval gate; do not ask again for a step already authorized. Confirm target identity and review replacement, deletion, public exposure, role expansion, and data movement before execution. After an authorized change, inspect the result and run safe, available acceptance checks. Deliver the changed files or actual resource actions, observed outcomes, and remaining checks without calling an untested target production ready.
+Before a consequential cloud mutation, present the exact tenant, subscription, environment, Region, change set or reviewed plan, cost and downtime effects, recovery route, and unresolved risks for human review. Respect the user's existing authorization and host or organizational approval gate; do not ask again for a step already authorized. Verify the active tenant, subscription, and deployment scope. Inspect the applicable change preview for replacement, deletion, public exposure, role expansion, and data movement. Resolve material unknown or unsupported preview results before execution. After an authorized change, inspect the result and run safe, available acceptance checks. Deliver the changed files or actual resource actions, observed outcomes, and remaining checks without calling an untested target production ready.

@@ -1,9 +1,9 @@
 ---
 name: cloud-workload-delivery
-description: Take a cloud workload request or document from provider identification through design, implementation, and human review. Use when the target cloud is unclear, mixed, or must be inferred from supplied evidence.
+description: Take a cloud workload request or document from provider identification through design, implementation, and human review. Use for ambiguous targets in briefs or repositories, or for migrations and workloads spanning providers.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -22,12 +22,14 @@ Treat source and destination as separate targets in migrations. Prefer active de
 
 ## Complete the requested stage
 
-- For a confirmed provider, use the matching AWS, Azure, or Google Cloud workload skill when installed. Bring in Terraform, CI/CD, Kubernetes, observability, and rollout readiness guidance only for the part of the task they own. A companion skill's absence does not block the job: use repository conventions and current official product documentation for the necessary checks. Do not load all companion references by default.
+- For a confirmed provider, use the matching AWS, Azure, or Google Cloud workload skill when installed. Use Terraform for plans and state, CI/CD for pipeline changes, Kubernetes for workload manifests and reconciliation, observability for measurement and alerting, and rollout readiness for the next-stage decision. Pass each specialist the target and its evidence, confirmed requirements, authorized stage, expected artifact, and acceptance checks. A companion skill's absence does not block the job: use repository conventions and current official product documentation for the necessary checks. Do not load all companion references by default.
 - Produce a requirement-to-resource map covering the component/data flow, trust and identity boundaries, location, recovery, operations, cost drivers, and acceptance evidence. Select the simplest feasible architecture; document a material tradeoff, assumptions, and unresolved decisions. Use provider Well-Architected guidance for relevant quality attributes, not as a substitute for workload-specific evidence.
 - If implementation is requested, modify the authoritative repository configuration and relevant pipeline, workload, or monitoring artifacts. Inspect existing conventions first; make a bounded, reviewable change. Run relevant local validation and read-only checks. Do not mark a resource provisioned because code or a plan exists.
 - Before consequential cloud changes, give the human reviewer the exact target identity, proposed change or plan, cost and downtime effects, security/data implications, recovery route, and open risks. Follow existing user authorization and required host or organization approval gates. Approval of a design or repository edit alone does not authorize a deployment. After an authorized change, check actual state and the acceptance criteria; report partial failures and what remains unverified.
 
 ## Hand back a usable result
+
+At each handoff, carry forward the exact source revision and the unmet acceptance checks. Reopen provider selection only if new target evidence conflicts with the decision.
 
 Deliver the requested artifact or implementation plus a compact decision record: provider evidence, requirements and assumptions, selected resources and why, changed files or actual cloud actions, checks and results, material risks, and the precise human decision needed next. A design-only request ends with a design. A mixed-cloud request names the boundary and owner of each provider-specific part. Do not claim compliance, resilience, recovery, cost, or production readiness without matching evidence.
 

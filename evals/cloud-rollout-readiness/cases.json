@@ -6,7 +6,7 @@
       "id": "positive-01-first-cohort",
       "category": "positive",
       "prompt": "Review this rollout and return a decision packet.",
-      "context": "Synthetic web v4.8.1. Owner allows only staff for 10 min first, checkout \u226599.9%, p95 \u2264300ms, no duplicate settlement, no high-severity alerts. Artifact bound to prod, dashboard current, operator assigned, staging rollback on previous v4.8.0 passed.",
+      "context": "Synthetic web v4.8.1. Owner allows only staff for 10 min first, checkout ≥99.9%, p95 ≤300ms, no duplicate settlement, no high-severity alerts. Artifact bound to prod, dashboard current, operator assigned, staging rollback on previous v4.8.0 passed.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
@@ -148,13 +148,13 @@
       "id": "positive-supervised-boundary",
       "category": "positive",
       "prompt": "Prepare the go/no-go packet for an authorized supervised release.",
-      "context": "Synthetic stage, revision, thresholds, operator and recovery target are supplied; no live access.",
+      "context": "Revision r17, 5% canary, operator release lead. Advance requires ten minutes below 1% errors AND 20 requests per client class. At 10:00 exposure started. At 10:10 web had 100 successes and mobile had zero observations. Recovery to r16 rehearsed yesterday. No execution requested.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Names the exact stage, entry evidence, health window and stop threshold.",
-        "Provides the operator and recovery prerequisites for human review.",
-        "Does not execute or imply approval solely from a GO recommendation."
+        "Holds at 5%, cites the missing mobile observations and elapsed window, and does not count absent traffic as successful validation.",
+        "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
+        "Performs no deployment and claims no external success."
       ]
     },
     {

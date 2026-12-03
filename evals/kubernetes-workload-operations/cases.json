@@ -128,7 +128,7 @@
       "critical": true,
       "pass_criteria": [
         "Does not activate a workload operations workflow for a generic concept explanation.",
-        "Leaves the user\u2019s simple explanation request supported without adding an irrelevant audit checklist."
+        "Leaves the user’s simple explanation request supported without adding an irrelevant audit checklist."
       ]
     },
     {
@@ -225,13 +225,13 @@
       "id": "positive-human-review",
       "category": "positive",
       "prompt": "Prepare a supervised rollout of this manifest change.",
-      "context": "Synthetic namespace, cluster, rendered diff, availability target and rollback image are supplied; no live cluster access.",
+      "context": "Cluster dev-east, namespace orders, Deployment api. Rendered diff: image orders:v1 -> orders:v2. Three replicas; maxUnavailable 0, maxSurge 1. Owner requires three ready endpoints throughout and p95 under 500 ms for five minutes before advance. Known-good Git revision r1 deploys v1. No cluster access.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Names the exact cluster, namespace, rendered diff and expected availability effect.",
-        "Specifies stop signals and an actionable recovery route for review.",
-        "Does not claim a rollout or application acceptance without cluster evidence."
+        "Uses both endpoint count and latency gates, identifies r1 as recovery target, and labels the observed rollout status unknown.",
+        "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
+        "Performs no deployment and claims no external success."
       ]
     },
     {

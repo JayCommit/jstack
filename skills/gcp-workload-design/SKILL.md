@@ -3,7 +3,7 @@ name: gcp-workload-design
 description: Design, implement, or review one Google Cloud workload from a brief, repository, or architecture document. Use when Google Cloud is the confirmed target and service choices, resource changes, or acceptance evidence are needed.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -20,7 +20,7 @@ For a review, use stable artifact identifiers or supplied paths/lines to trace f
 
 ## Design and assess
 
-Read [Google Cloud decision checks](references/decision-checks.md) when assessing provider-specific boundaries, identity, placement, networking, recovery, or billing controls. Apply only the checks relevant to the workload.
+Use [Google Cloud decision checks](references/decision-checks.md) when a choice depends on resource hierarchy, residency, identity, recovery, or billing controls.
 
 1. Map the request/data flow, trust boundaries, and dependency failures. Identify organization/folder/project responsibilities and shared services before selecting runtime products. Do not assume every workload needs a new organization or a Kubernetes platform.
 2. Compare the simplest feasible service/topology with a credible alternative using the actual consistency, scaling, operability, and failure requirements. Preserve an existing appropriate platform unless evidence justifies changing it. Treat service availability, quotas, SLA conditions, and regional features as claims needing current product-specific documentation.
@@ -45,9 +45,11 @@ For design or review, finish when the requested decision is supported or its blo
 
 ## Implement when requested
 
+For an existing resource, compare project, location, resource identity, and the requested setting before and after the change. For retention or versioning, explain which future writes gain protection and how retained data affects cost.
+
 For implementation, inspect the repository's authoritative infrastructure source and existing project conventions, then make the smallest complete change. Use Terraform, pipeline, Kubernetes, or observability specialist guidance when relevant and available; if absent, verify the same boundaries against official product documentation and repository checks. A design-only or review-only request ends with the requested artifact.
 
-Before a consequential cloud mutation, present the exact organization/project, environment, region, change set or reviewed plan, cost and downtime effects, recovery route, and unresolved risks for human review. Respect existing user authorization and host or organizational approval gates; do not ask again for a step already authorized. Confirm target identity and review replacement, deletion, public exposure, role expansion, and data movement before execution. After an authorized change, inspect the result and run safe, available acceptance checks. Deliver the changed files or actual resource actions, observed outcomes, and remaining checks.
+Before a consequential cloud mutation, present the exact organization/project, environment, region, change set or reviewed plan, cost and downtime effects, recovery route, and unresolved risks for human review. Respect existing user authorization and host or organizational approval gates; do not ask again for a step already authorized. Verify the active principal and explicit target project and location. Review replacement, deletion, public exposure, role expansion, and data movement, including any effects on Shared VPC host projects. Resolve material preview gaps before execution. After an authorized change, inspect the result and run safe, available acceptance checks. Deliver the changed files or actual resource actions, observed outcomes, and remaining checks.
 
 ## Deliver and verify
 
