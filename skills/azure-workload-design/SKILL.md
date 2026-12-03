@@ -52,6 +52,8 @@ Stop a consequential choice when requirements conflict or an essential capabilit
 
 ## Implement when requested
 
+For Bicep changes, locate the deployed resource declaration and its API version. Compare the requested property at the intended deployment scope and identify affected clients, especially for TLS, identity, or network changes.
+
 For implementation, inspect the repository's authoritative infrastructure source and existing Azure conventions, then make the smallest complete change. Use Terraform, pipeline, Kubernetes, or observability specialist guidance when relevant and available; if absent, verify the same boundaries against official product documentation and repository checks. Do not turn a design-only or review-only request into resource creation.
 
 Before a consequential cloud mutation, present the exact tenant, subscription, environment, Region, change set or reviewed plan, cost and downtime effects, recovery route, and unresolved risks for human review. Respect the user's existing authorization and host or organizational approval gate; do not ask again for a step already authorized. Verify the active tenant, subscription, and deployment scope. Inspect the applicable change preview for replacement, deletion, public exposure, role expansion, and data movement. Resolve material unknown or unsupported preview results before execution. After an authorized change, inspect the result and run safe, available acceptance checks. Deliver the changed files or actual resource actions, observed outcomes, and remaining checks without calling an untested target production ready.

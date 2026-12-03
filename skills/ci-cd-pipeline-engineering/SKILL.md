@@ -31,6 +31,8 @@ Trace the artifact across the build and deployment trust boundary. Where a relea
 
 ## Change and verify
 
+For a promotion change, trace one artifact identifier from the producer output through the consumer job expression to the deploy command. Check the previous release can be identified by the same mechanism.
+
 For an implementation request, make the smallest repository-local change that meets the outcome. For a review, return prioritized findings with file/job evidence, impact, and a concrete correction; distinguish a defect from missing evidence. Validate workflow syntax and run only relevant local checks when available and within the task's authorization. If validation requires credentials, external services, privileged runners, or a paid deployment, describe the exact check and report it as unrun. Trigger a live release or change branch protections, secrets, or cloud access only when that action is part of the authorized task.
 
 Deliver the changed files or findings, trigger/job behavior, required gates, permissions and secret boundaries, artifact/provenance behavior, relevant checks actually run, and remaining assumptions. Keep recommendations measurable: identify the event/job, expected result, and the observable evidence that confirms it. Stop when the named repository change or bounded review is complete.

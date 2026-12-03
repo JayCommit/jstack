@@ -47,4 +47,6 @@ Bind execution to the reviewed plan or remote run ID. If the configuration revis
 
 ## Deliver the result
 
+For each unexpected replacement, quote the address, action order and replacement path when available. Show the owner which requirement justifies the destructive action or which evidence is needed to remove it from the plan.
+
 Make the requested code change, review, plan, explanation, module, test, migration path or troubleshooting steps. State which files/artifacts and versions were in scope, which checks ran with their results, and what remains unverified. For code, summarize behavior and relevant validation. For operations, distinguish proposed commands from commands actually executed, local from remote evidence, and reviewed plan from approved/applied change. Include safe next steps only for the user's stated goal. Do not claim infrastructure changed unless a run/result proves it.

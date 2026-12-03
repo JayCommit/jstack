@@ -31,6 +31,8 @@ When editing a rule, validate good, bad, and missing-data examples against its e
 
 ## Deliver and stop
 
+Review threshold and duration together. Evaluate a healthy window, a threshold breach shorter than the pending duration, a sustained breach, and recovery. Record which examples should page and when.
+
 Return the requested format or a concise packet with:
 
 - Scope, supplied evidence, assumptions, and unresolved decisions.

@@ -32,8 +32,8 @@
     {
       "id": "positive-gcp-prompt",
       "category": "positive",
-      "prompt": "We need a private service on Google Cloud. Work out the resources and deliver a design.",
-      "context": "Synthetic brief: private B2B API on Google Cloud, Cloud Run candidate, PostgreSQL transactions, approved europe-west2 project, 99.9 percent monthly user-request SLO, one-hour RTO, 15-minute RPO, no project access. User requests a design only.",
+      "prompt": "Identify the platform from this brief and design the private service.",
+      "context": "An archived proposal used ECS. Current approved service manifest uses run.googleapis.com and its database connection names orders-dev:europe-west2:orders. Require private PostgreSQL connectivity, 99.9% monthly SLO and one-hour RTO. No project access.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [

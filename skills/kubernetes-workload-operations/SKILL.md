@@ -30,6 +30,8 @@ For GitOps-managed workloads, use the owning repository and controller to reconc
 
 ## Deliver and stop
 
+For a rollout review, compare the allowed surge and unavailable replicas with capacity and the minimum serving endpoint count. Record the known-good source revision and the signal that would justify reverting it.
+
 Return the requested change or a concise review with: scope and revision; findings ordered by impact with evidence and consequences; minimal remedy or patch; checks actually performed and their limits; and unresolved inputs or next checks. Distinguish a proposed command from one actually run, and report no cluster action unless evidence shows it occurred.
 
 For an authorized live change, present the target context/namespace, rendered diff, availability and data effects, stop signals, and recovery route for human review under the existing gate. Confirm the target before execution, then inspect rollout state and application-level acceptance signals. Ask a narrow question or give a conditional result when the Kubernetes version, target namespace/cluster, ownership of a generated manifest, required availability, data safety, or desired behavior changes the safe recommendation. Stop when evidence is stale or contradictory, a change risks workload identity/data loss or broadens privileges, the request would cross into a live operation without authority, or the needed cluster/API evidence is unavailable. Do not repeatedly retry an unchanged failure, switch contexts, widen credentials, bypass admission, or recommend disabling probes, policies, or safeguards merely to make a rollout pass.
