@@ -5,6 +5,7 @@
 - Clarify skill activation, cloud target selection, and specialist handoffs.
 - Add decision checks for Terraform test setup and plan scope, retry-safe queue processing, Azure deployment previews, Cloud Run connection budgets, Kubernetes surge capacity, artifact promotion, rollout holds, and delayed telemetry.
 - Strengthen existing synthetic cases with observable decisions and realistic near misses.
+- Make infrastructure generation produce complete files or a focused repository diff. Add a runnable Terraform starter with a pinned AWS provider and mock plans for an encrypted work queue and dead-letter queue.
 
 ## v0.0.2 — 2026-12-03 (experimental prerelease)
 

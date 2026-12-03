@@ -38,6 +38,6 @@ Separate pause from recovery. Identify which exposure a pause actually stops and
 
 For cohort gates, show the numerator, denominator and observation window for each required group. A fleet-wide average can hide an unobserved group.
 
-Use the requested format or this packet: decision and stage → evidence and open gates → operator → signal, threshold and window → advance/stop conditions → recovery and verification.
+Use the requested format or this packet: decision and stage → exact diff, plan or artifact under review → evidence and open gates → operator → signal, threshold and window → advance/stop conditions → recovery and verification. For handoff from Terraform, record the planned actions and any unresolved replacement or data effect that changes the decision.
 
 Use the [web release](references/rollout-packet-guide.md#worked-example-a-web-release) or [data migration](references/rollout-packet-guide.md#worked-example-b-invoice-migration) example when it fits. Cite evidence without exposing private details. Deliver inline if export is unavailable. For an authorized rollout, present the packet under the existing gate, observe the named stage, and record its outcome. Confirm authorization again only if the next stage exceeds it. A readiness request ends with the decision packet.

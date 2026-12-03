@@ -3,6 +3,13 @@
 Use this reference only for the relevant task. HashiCorp documentation links were reviewed **2 December 2026**. Terraform CLI, provider, Registry and HCP Terraform features are version-specific; confirm the selected versions and product edition before relying on syntax, options, limits or run behavior. This guide is operational orientation, not an authorization grant.
 
 
+## From brief to HCL
+
+1. Identify the requested behavior and the target provider. In an existing repository, follow the owning root, CLI version, provider selections, modules, and naming conventions. Identify whether the request changes an already managed object before adding a new resource address.
+2. For a new workload, start with a root using local state for local validation. Extract a child module when the caller needs reuse. Give environment-specific values such as account, region, or resource name typed required inputs when they can be resolved later without changing the design. Resolve decisions such as public access, reuse versus creation, or retention before encoding behavior that affects those requirements.
+3. Deliver valid HCL in the repository or show complete contents by path. Declare compatible CLI and provider versions, typed inputs with relevant validation, and only the outputs a caller needs. Place environment/provider configuration in the root. Use native expressions and references for dependencies. Include either a synthetic input example or a short table of required values and where to obtain them. If a provider field or version is unresolved, flag that part specifically for schema verification.
+4. Run the smallest checks that prove something useful. Start with formatting and configuration validation using reviewed dependencies. For an offline check of generated behavior, use a supported mock provider and a focused plan assertion. Contrast the recorded output with the requested settings before handing it over. Return the changed files, exact commands and results, and the next review step.
+
 ## Configuration and reusable modules
 
 Trace values from input variables through locals and resources/data sources to outputs. Keep dependencies explicit; use `for_each` when stable keys identify instances; choose `count` when instances are interchangeable. Review lifecycle meta-arguments, replacement triggers, dependencies and provider aliases against the intended resource identity. `depends_on` should capture a real hidden dependency, not compensate for unclear data flow.

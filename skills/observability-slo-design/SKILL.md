@@ -41,6 +41,6 @@ Return the requested format or a concise packet with:
 - Signal and data-handling plan, plus acceptance checks, expected results and evidence status.
 - Prioritized changes and confidence limits. Distinguish recommendations from inspected telemetry and executed checks.
 
-For an implementation request, edit the authoritative configuration and validate rule syntax, signal semantics, and routing. Before an authorized live change, give the owner the rule, recipient, expected volume, cardinality cost, test result, and rollback. Afterward verify ingestion and routing with safe test signals.
+For implementation, edit the authoritative rule or IaC file and use metric names from the actual instrumentation. If no platform or metric schema is supplied, return the signal definition and synthetic input/output cases so the implementation can plug into the right source. Start with the smallest user-facing metric and alert set that meets the brief. Validate rule syntax, signal semantics, and routing. For a live change, give the owner the rule, receiver, expected volume, and rollback, then verify ingestion and routing with safe signals.
 
 A design-only request ends with the design. If a required capability or export is unavailable, provide the usable artifact inline and say what remains unverified.

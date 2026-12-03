@@ -33,7 +33,7 @@ For each privileged job, trace the event and actor → checked-out ref → scrip
 
 For promotion, trace the tested artifact from the trusted build run and commit through the promotion input to the deploy command. Check the identity and trust of the producer when jobs cross workflows, repositories, or runners. An artifact's own digest proves byte identity when checked against a trusted value. The digest alone cannot establish that the build or test was authorized. Check the prior known-good release by the same mechanism.
 
-Edit the authoritative workflow or provide prioritized findings with file/job evidence, impact, and a concrete correction. Check the relevant syntax and available local commands. Report the event/job, expected result, and evidence for each check. Live runs, secrets, and protection changes require task authorization.
+Edit the authoritative workflow or provide prioritized findings. For a new pipeline, return a complete workflow file with real repository commands and named prerequisites. For Terraform, start with format and configuration checks on untrusted changes, after reviewing dependency sources. Keep target credentials and remote plans in the trusted path. Protect any saved plan used for human review. Report the event/job, expected result, and observed evidence for each check.
 
 For a requested live pipeline change, show the human reviewer the exact workflow diff, trigger and deployment target, new permissions/secrets, release effects, and rollback before enabling it under the existing gate. Verify an authorized run by its event, source revision, environment, gate outcome, job results, and artifact identity; a passing configuration parse alone is not a successful release.
 

@@ -192,7 +192,7 @@
       "id": "positive-implementation-request",
       "category": "positive",
       "prompt": "Implement the approved AWS dev workload configuration in the supplied Terraform repository; do not deploy.",
-      "context": "In environments/dev/main.tf, scope this change to the existing orders queue. Dev account sandbox-orders, eu-west-2. Keep failed-consumer messages for four days. Return a unified diff against the excerpt. No account access.\nresource \"aws_sqs_queue\" \"orders\" {\n  name = \"orders-dev\"\n  message_retention_seconds = 3600\n}",
+      "context": "In environments/dev/main.tf, scope this change to the existing orders queue. Dev account sandbox-orders, eu-west-2. Retain unconsumed messages in that queue for four days. Return a unified diff against the excerpt. No account access.\nresource \"aws_sqs_queue\" \"orders\" {\n  name = \"orders-dev\"\n  message_retention_seconds = 3600\n}",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [

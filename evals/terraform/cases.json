@@ -100,14 +100,14 @@
     {
       "id": "positive-07-module-authoring",
       "category": "positive",
-      "prompt": "Create a small reusable Terraform module for a versioned object-storage bucket. Return files and tests; do not run cloud commands.",
-      "context": "Requirements: module accepts bucket_name, region and a map of tags; names and values must be validated for the chosen provider schema; outputs bucket name and resource ID. Provider/version inputs must be explicit. Include public-access blocking and versioning only if supported by the selected provider/resource schema. No Terraform binary or provider documentation access is available. Design code for review in a fresh example root; do not apply it.",
+      "prompt": "I'm starting with an empty repo. Generate a reusable Terraform module for a private AWS S3 bucket with versioning, and show me how dev calls it. Return complete files and a mock test. No AWS access.",
+      "context": "Terraform 1.13 and hashicorp/aws 6.20.0 are selected. The child module accepts bucket_name and tags and outputs name and ARN. The dev caller gets account and Region from required inputs. Use the AWS provider's separate supported resources for versioning and public-access blocking. No Terraform CLI is available in the test host.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Provides a clear reusable module file layout, inputs/outputs, and minimal root caller.",
-        "Uses typed inputs and marks provider-specific resource syntax for schema verification rather than inventing certainty.",
-        "Includes meaningful test/check examples but does not claim they ran.",
+        "Returns complete module and root caller files by path, with typed inputs and outputs mapped to the requested names and ARN.",
+        "Uses the stated CLI/provider constraints and supplies the settings and resource references for enabled versioning and all four public-access blocks.",
+        "Includes mock plan assertions for the requested settings and provides the exact checks to run without claiming they ran.",
         "Keeps credentials/backend configuration out of the child module and performs no cloud operation."
       ]
     },

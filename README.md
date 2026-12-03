@@ -36,6 +36,8 @@ The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence
 
 ## Use jstack
 
+**Generate infrastructure code.** Use [Terraform engineering](skills/terraform/SKILL.md) when you know the provider and want HCL. Use [cloud workload delivery](skills/cloud-workload-delivery/SKILL.md) when the target needs to be inferred from a brief or repository. The [AWS queue starter](skills/terraform/examples/aws-queue/README.md) shows the files and mock tests you can ask the agent to adapt.
+
 1. Choose the relevant skill for the task and read its `SKILL.md` plus only the linked resources needed. Use cloud workload delivery when the provider must be inferred, then the relevant specialist skill when available.
 2. Start with sanitized or synthetic inputs in a disposable project. Do not provide cloud credentials for an offline design or review.
 3. Follow the target host's documented discovery and permission model. Installing a skill does not grant tools or authorization.

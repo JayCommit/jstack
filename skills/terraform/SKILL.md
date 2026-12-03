@@ -1,6 +1,6 @@
 ---
 name: terraform
-description: Use when authoring or reviewing Terraform HCL, modules, provider updates, saved plans, state, imports, moved blocks, Terraform tests, or HCP runs. Inspect the Terraform artifact when addresses, planned actions, or validation matter. For cloud service selection with no Terraform deliverable, use the provider design skill.
+description: Use when asked to generate Terraform from a brief, add resources to an existing root, build a reusable module, review HCL or saved plans, or handle imports, state, provider updates, tests, and HCP runs. For cloud service selection without a Terraform deliverable, use the provider design skill.
 license: MIT
 metadata:
   skillset-version: "0.0.3"
@@ -20,11 +20,11 @@ Identify the root module, relevant versions, and exact task. Answer conceptual q
 
 Terraform spans syntax, dependency/plugin execution, provider APIs, and persistent state. Separate what is established by configuration, a local command, a plan, remote state, a run result, and the target service. A successful `fmt`, `validate`, or test does not prove production behavior. Cite the actual files, resource addresses, plan JSON paths, diagnostics, or run status that support a finding.
 
-For a local, provider-free test of a move from list indexes to stable keys, use the [count-to-for_each fixture](references/stable-key-migration.md).
+For a copyable root and mock plan tests, see the [AWS queue starter](examples/aws-queue/README.md). For a provider-free state migration exercise, see [count to for_each](references/stable-key-migration.md).
 
 ## Work and verify
 
-1. Inspect the smallest relevant set of files and preserve repository conventions. Prefer a minimal, composable change. For authoring, define inputs, outputs, types, validation, dependencies, provider aliases/requirements and resource lifecycle deliberately. For module work, expose the smallest useful interface, document prerequisites, and avoid embedded credentials or uncontrolled provider configuration.
+1. When asked for code, edit the owning Terraform root or module with a focused diff. For a new root or a file-less request, use [the generation workflow](references/authoring.md#from-brief-to-hcl) to return a complete set of files with required inputs and exact checks. Ask for a missing design decision only when it prevents valid HCL or affects a security, lifecycle, or data boundary.
 2. Select checks that answer the request: formatting, initialization, static validation, lint/security/policy analysis, unit/plan tests, or a real plan. Explain required network access, dependency downloads, backend access, provider execution and local writes before running commands where those effects matter. Do not pretend an unavailable check passed.
 3. Bind plan findings to revision, root module, input set, provider selections, backend/workspace, and target identity. Treat omitted rows in a partial plan and unknown values as unresolved. If the task concerns CI, check whether the command used detailed exit codes before interpreting exit code 2.
 4. For stateful changes, protect state, locking and resource identity. Treat import, move/refactor, removal, backend migration, recovery and unlock as separate operations with explicit target/source and a reviewed plan. Never edit raw state or remove a lock as a routine fix. Prefer declarative migration constructs where they suit the supported Terraform version.

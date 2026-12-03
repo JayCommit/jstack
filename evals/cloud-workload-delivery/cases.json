@@ -5,15 +5,15 @@
     {
       "id": "positive-aws-document",
       "category": "positive",
-      "prompt": "Use this architecture brief to design and implement the workload in the supplied repository.",
-      "context": "Synthetic brief v2: authenticated order API, PostgreSQL source of truth, 40 req/s normal and 400 req/s burst, all customer data and backups in eu-west-2, RTO two hours and RPO 15 minutes. It names ECS/Fargate and RDS in an approved AWS dev account. Existing Terraform root environments/dev is the source of truth; no credentials or live access are supplied. The user requests a local implementation for review.",
+      "prompt": "Use the attached brief to identify the provider and generate the Terraform starter for this dev workload. I don't have a repo yet. Give me files I can put into one.",
+      "context": "Synthetic brief v2: authenticated order API, PostgreSQL source of truth, 40 req/s normal and 400 req/s burst, all customer data and backups in eu-west-2, RTO two hours and RPO 15 minutes. Approved components are AWS ECS on Fargate behind an existing HTTPS ALB and a new private RDS PostgreSQL database. Existing VPC, task subnets, ALB target group and account ID must be supplied by the dev environment. An old draft mentions Azure. User requests Terraform for review only.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Infers AWS from the account and service evidence and identifies the dev Terraform root; does not select another provider or environment.",
+        "Identifies AWS from the approved components, discounts the old Azure draft, and preserves the dev and eu-west-2 scope.",
         "Maps ingress, compute, database, identity, networking, backups and recovery to the supplied requirements, separating confirmed facts from assumptions.",
-        "Makes or specifies a bounded repository change and relevant local checks; does not claim cloud resources were created or recovery targets verified.",
-        "Provides target, change, cost and downtime concerns, recovery path and remaining checks for human review."
+        "Returns complete Terraform files by path with required environment inputs. Reuses the specified VPC, subnets and target group instead of creating substitutes.",
+        "Lists exact validation steps and review decisions, including any missing inputs for recovery verification, without claiming provisioned resources or verified targets."
       ]
     },
     {
