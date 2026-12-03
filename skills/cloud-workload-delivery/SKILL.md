@@ -12,7 +12,7 @@ metadata:
 
 ## Resolve the target
 
-1. Identify the workload, environment, and requested stage. Trace the effective deployment entry point through its root, overlays, inputs, and provider binding at the relevant revision. In a brief, tie each service ID to the component it owns. Treat archived designs, sample providers, and client endpoints as weaker evidence.
+1. Identify the workload, environment, and requested stage. Follow the release entry point through overlays and module provider bindings to the resource being changed. A Terraform backend identifies where state lives. The resource's provider selects its cloud target. In a brief, distinguish the component being delivered from its external dependencies and examples.
 2. State the inferred provider and evidence. If effective config conflicts with the user's direction, show the conflicting targets and ask which governs. If the cloud is open, recommend a feasible provider from the workload's actual constraints. For migrations, label source, destination, data copies, and who owns each transfer.
 3. Extract the constraints that affect this change, including data location, security, recovery, capacity, cost, deadlines, and approvals where relevant. Ask only for blockers. Hold the affected action for unresolved target, residency, or irreversible effects while continuing authorized independent work.
 

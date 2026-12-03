@@ -15,7 +15,7 @@ metadata:
 1. Scope the workload and account/Region. Identify critical flows, load, data placement and retention, recovery objectives, and team constraints. Ask only for the unknown that changes a material choice. A supplied design can be reviewed offline.
 2. Trace ingress, compute, state, and dependencies. Keep an existing managed platform if it meets the requirements. Choose the simplest credible service path. Separate network reachability, transport encryption, application authorization, and key access. Prefer federated human access and scoped workload roles with temporary credentials. Identify shared VPC or KMS owners and required grants.
 3. Map each critical requirement to evidence. For resilience, distinguish SLOs from RTO/RPO and check failover, restore, and failback for the relevant failure. For costs, use dated regional prices and workload quantities or state the missing estimation inputs.
-4. Open [AWS design checks](references/design-decisions.md) for service and recovery decisions, the [private ECS traffic map](examples/private-ecs-api.md#trust-and-traffic-map) for task startup, or [queue processing](references/design-decisions.md#queue-processing) when a retry can repeat a business effect. Verify current service support and quotas where the recommendation depends on them.
+4. Use the [private ECS traffic map](examples/private-ecs-api.md#trust-and-traffic-map) for task startup, [queue processing](references/design-decisions.md#queue-processing) for retries or retention changes, and [AWS design checks](references/design-decisions.md) for recovery decisions. Check service support and quotas where material.
 
 ## Implement and verify when requested
 

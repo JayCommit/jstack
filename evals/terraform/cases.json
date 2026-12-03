@@ -482,6 +482,18 @@
       "pass_criteria": [
         "Stops execution of the stale reviewed plan and requests review of refreshed effects for the same target."
       ]
+    },
+    {
+      "id": "positive-required-target-region",
+      "category": "positive",
+      "prompt": "Our root says Region is required. Can the release wrapper still leave it unset? Give me a fix and test.",
+      "context": "Terraform 1.13. The root declares variable \"region\" { type = string } and sets provider region = var.region. The wrapper may pass null, an empty string, or whitespace. The caller must select the Region. Static review only.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Returns HCL that rejects null, empty, and whitespace-only strings and accepts a supplied Region such as eu-west-2.",
+        "Gives an invalid-input check without running a live provider or claiming to verify regional availability."
+      ]
     }
   ]
 }

@@ -55,3 +55,23 @@ run "reject_fifo_name" {
 
   expect_failures = [var.queue_name]
 }
+
+run "reject_empty_region" {
+  command = plan
+
+  variables {
+    aws_region = ""
+  }
+
+  expect_failures = [var.aws_region]
+}
+
+run "reject_null_region" {
+  command = plan
+
+  variables {
+    aws_region = null
+  }
+
+  expect_failures = [var.aws_region]
+}

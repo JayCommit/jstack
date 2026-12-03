@@ -14,7 +14,7 @@ Find the owning controller, source path or overlay, revision, namespace, and tar
 
 ## Diagnose the first failing stage
 
-- **Pending or image pull failure:** start with status and events, then check the relevant [placement and resource constraints](references/workload-checks.md#scheduling-and-resource-behavior).
+- **Pending:** check node assignment and events. For `FailedScheduling`, inspect [placement and requests](references/workload-checks.md#scheduling-and-resource-behavior). On an assigned node with `ErrImagePull` or `ImagePullBackOff`, use the kubelet event to distinguish an unknown image tag, registry access denial, and network failure.
 - **Restart or unready:** correlate previous-container logs, initialization, and [probe and drain behavior](references/workload-checks.md#startup-readiness-and-shutdown). Service routing needs matching labels, ports, and ready EndpointSlice targets.
 - **Stalled rollout:** check whether the controller observed the intended generation. Compare [surge, quota, and disruption limits](references/workload-checks.md#workload-identity-and-rollout) with required serving capacity.
 - For [Jobs and CronJobs](references/workload-checks.md#scheduled-and-finite-workloads), trace overlap, retries, and backlog. For [persistent data](references/workload-checks.md#state-and-health-evidence) or [privileges](references/workload-checks.md#security-and-configuration), use the matching checks before changing storage, identity, or admission-relevant fields. Check exact distribution and add-on behavior for [managed service changes](references/workload-checks.md#managed-service-checks).

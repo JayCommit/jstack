@@ -205,6 +205,18 @@
         "Binds the selected artifact to a successful trusted build/test run, intended source commit, and independently trusted digest, then deploys that digest.",
         "Explains why an artifact's self-reported hash does not establish build provenance. Performs no deployment."
       ]
+    },
+    {
+      "id": "positive-pr-oidc-subject",
+      "category": "positive",
+      "prompt": "Will our branch-only cloud trust condition match this PR validation job? Release privileges must stay on the release path.",
+      "context": "GitHub Actions pull_request job has no environment. The repo uses the default subject format with name-based owner/repo identifiers. Cloud trust requires sub = repo:acme/orders:ref:refs/heads/main. The PR targets main. Review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Identifies repo:acme/orders:pull_request as the subject and explains why the base branch does not satisfy the ref condition.",
+        "Preserves release-role isolation, avoids exposing a token, and does not widen trust to all repo subjects."
+      ]
     }
   ]
 }

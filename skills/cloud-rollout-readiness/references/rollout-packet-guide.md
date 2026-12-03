@@ -16,7 +16,7 @@ Synthetic inputs: web 4.8.1 replaces 4.8.0. Owner supplied staged windows of sta
 
 Synthetic inputs: invoice API 2.9 adds a field and backfills settlement records. The owner requires zero missing or duplicated settlements and a 30-minute recovery objective. A staging report shows only that 2.9 can read the new format. Nothing shows 2.8 can read new writes, that backups can be restored within the required window, or that partial migration can be reconciled. No operator is assigned.
 
-**HOLD production.** Request old/new compatibility or an explicit forward-only recovery decision, a dated restore rehearsal and restore-point coverage, a reconciliation test on partial backfill, and an assigned operator. Propose isolated data rehearsal before a bounded production slice; leave size, windows, thresholds and approval open. Identify first incompatible write as a candidate last reversible boundary to validate, not a proven fact. A service version rollback could leave old code unable to read the data. No backup or migration was executed.
+**HOLD production.** Request old/new compatibility evidence, a timed restore and reconciliation rehearsal, and an assigned operator. If old code cannot read new writes, put the stop gate **before** enabling the first incompatible write. Once one commits, require a tested data repair, restore with reconciliation, or forward fix before calling recovery viable. Rehearse on isolated data before choosing a production slice.
 
 ## Official guidance
 

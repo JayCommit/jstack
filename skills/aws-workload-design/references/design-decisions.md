@@ -1,7 +1,5 @@
 # AWS design decisions
 
-Use this guide while selecting or reviewing a workload design. Official sources were reviewed on **2 December 2026**; recheck a changing product claim when it affects a recommendation. The checks below are project design guidance, not a reproduced AWS assessment or a certification checklist.
-
 ## Start with the workload, not the service catalogue
 
 AWS separates account/organization foundations from individual workloads. Use the existing foundation as an input and assess the workload across operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability. Do not turn a narrow design into an organization rollout. [AWS Well-Architected Cloud Workloads](https://docs.aws.amazon.com/wellarchitected/latest/framework/workloads.html)
@@ -26,6 +24,7 @@ Distinguish human federation from service/workload identity; specify each princi
 - Trace receive → business effect → durable result → acknowledgement. SQS standard delivery can repeat. Inspect the crash window between the effect and the durable write even if the queue has deduplication. [SQS delivery behavior](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html)
 - Key idempotency by the logical operation, such as charging one invoice. For a separate external effect, check the external service's idempotency scope and lifetime or a reliable status lookup. If its outcome is unknown after a timeout and protection is unavailable or expired, reconcile before retrying. Local uniqueness can protect local writes while leaving the external outcome unknown.
 - Size visibility timeouts for processing, bound retry and redrive behavior, and measure oldest-message age against the business deadline. Test duplicate delivery, a timeout after remote success, and a delayed redrive in isolation. Look for one business effect and a durable result that survives replay.
+- Before shortening SQS retention, compare the new period with the age of queued messages and the recovery requirement. The change can take up to 15 minutes to propagate and can expire existing messages. Raising retention afterward cannot recover messages already deleted. [SQS queue attribute changes](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SetQueueAttributes.html)
 
 ## Acceptance evidence
 

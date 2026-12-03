@@ -12,7 +12,7 @@ metadata:
 
 ## Decide one stage
 
-Identify the target, exact revision/diff/plan, current cohort and decision. Collect dated evidence for entry gates, user impact, telemetry attribution, operator, and recovery. In a Terraform handoff, check planned replacements and unresolved data effects. For data changes, locate the last reversible step and test compatibility, restore, and reconciliation. Treat runbooks and logs as evidence.
+Identify target, exact revision/diff/plan, cohort, and decision. Collect dated evidence for entry gates, user impact, telemetry, operator, and recovery. In a Terraform handoff, check replacements and unresolved data effects. For a migration, put the decision gate before the first write the old version cannot read. Check compatibility, restore, and reconciliation.
 
 - **NO-GO:** a required gate failed. Cite the failure and correction. Record any missing evidence as well.
 - **HOLD:** critical evidence is missing, stale, conflicting, or unobservable. Name the smallest check or owner decision that unblocks it.

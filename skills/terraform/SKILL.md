@@ -14,7 +14,7 @@ Identify the owning root or module, pinned CLI/provider versions, and requested 
 
 ## Generate or change HCL
 
-Use [the authoring workflow](references/authoring.md#from-brief-to-hcl) for code. Preserve existing resource addresses, provider selections, and repo conventions. Return the owning diff or complete files by path, with typed inputs, versions, needed outputs, and exact checks. Resolve decisions that affect public access, data retention, or create versus reuse before encoding them.
+Use [the authoring workflow](references/authoring.md#from-brief-to-hcl) for code. Preserve existing addresses, provider bindings, and repo conventions. Return the diff or complete files by path with typed inputs, versions, outputs, and checks. If the caller must select a target, reject null or blank input that would leave selection to the environment. Resolve public access, retention, and create versus reuse before encoding them.
 
 Use the [AWS queue starter](examples/aws-queue/README.md) for a runnable root with mock tests. Read [validation and test checks](references/authoring.md#initialization-formatting-validation-and-tests) before running them. Init can download dependencies and write files. Plan and test can run provider or external code. An omitted test command defaults to apply, including setup runs.
 

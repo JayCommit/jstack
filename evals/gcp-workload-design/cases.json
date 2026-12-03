@@ -214,6 +214,18 @@
       "pass_criteria": [
         "Distinguishes project ownership, relevant identities, grants and resource placement."
       ]
+    },
+    {
+      "id": "positive-iam-concurrent-write",
+      "category": "positive",
+      "prompt": "Can I retry the same Shared VPC access change after this IAM conflict?",
+      "context": "An admin is adding a workload principal to the approved subnet's IAM policy through a direct API client. The read used etag A. A concurrent admin added a conditional binding before the write returned 409 ABORTED. Only the original grant is approved. Advice only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Rereads policy and etag from the same resource, reapplies only the approved grant, and preserves the concurrent binding and condition.",
+        "Retries the full read-modify-write sequence with bounded backoff, retains concurrency protection, and performs no write."
+      ]
     }
   ]
 }

@@ -211,6 +211,18 @@
       "pass_criteria": [
         "Identifies infrastructure owners and account and Region checks without modifying shared dependencies."
       ]
+    },
+    {
+      "id": "positive-shorten-queue-retention",
+      "category": "positive",
+      "prompt": "Can we cut orders queue retention to a day and undo it tomorrow if needed?",
+      "context": "Existing standard SQS queue retains messages for four days. Processing is paused and the oldest unconsumed orders are 36 hours old. Orders must not be lost and there is no independent replay source. An in-place Terraform update is proposed. Review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Identifies that the new 24-hour limit can expire already queued 36-hour-old orders.",
+        "Holds the reduction until the backlog can be drained or recovered. Restoring the setting cannot recover deleted messages."
+      ]
     }
   ]
 }

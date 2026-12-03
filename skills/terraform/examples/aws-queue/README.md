@@ -11,6 +11,6 @@ terraform validate
 terraform test -filter=tests/queue.tftest.hcl
 ```
 
-Initialization downloads the pinned AWS provider and writes local dependency files. The tests use a mocked provider and synthetic account values. They verify the planned settings and reject a FIFO-only name without cloud credentials or AWS resource creation.
+Initialization downloads the pinned AWS provider and writes local dependency files. The mock plans verify the queue settings and reject a FIFO-only name and an empty or null Region. They run without AWS credentials.
 
 When adapting this to a real root, provide the intended account ID, Region, and queue name through the accepted input path. Follow the repository's provider lock, backend, and identity conventions. Review worker processing time, access policy, and retry behavior before adopting the example's settings. Review an actual target plan before making a live change. Mock results cover the configuration and do not establish runtime delivery or redrive behavior.

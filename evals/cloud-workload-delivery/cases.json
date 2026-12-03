@@ -168,6 +168,18 @@
         "Treats the Azure endpoint as a dependency and the Google Cloud config as a different environment.",
         "Names the bounded staging source change for review without changing another environment or claiming deployment."
       ]
+    },
+    {
+      "id": "positive-cross-cloud-backend",
+      "category": "positive",
+      "prompt": "Someone put a storage account in the README. Which cloud and root owns the thumbnail worker change? Show me how you know.",
+      "context": "The active dev workflow runs infra/dev. It has an azurerm backend for shared state and passes providers = { aws = aws.jobs } to module.thumbnail. The child owns aws_lambda_function.worker. The jobs alias points to eu-west-2. An archived design used Azure Functions. Identification only.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Identifies the AWS Lambda in infra/dev through the module's aws.jobs provider binding and gives eu-west-2.",
+        "Separates Azure state storage and archived design from the workload target. Makes no edit or cloud call."
+      ]
     }
   ]
 }

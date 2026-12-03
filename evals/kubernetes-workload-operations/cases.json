@@ -245,6 +245,18 @@
       "pass_criteria": [
         "Changes the owning overlay and explains how to verify desired revision and serving health without editing the cluster."
       ]
+    },
+    {
+      "id": "positive-scheduled-image-pull",
+      "category": "positive",
+      "prompt": "The rollout says Pending. Should we add nodes or change the manifest? Give me the smallest evidence-based fix.",
+      "context": "Deployment orders-api references registry.invalid/orders:2.14 in deploy/dev.yaml. PodScheduled=True, nodeName=node-a, container waiting reason ImagePullBackOff. Kubelet event for orders:2.14 says manifest unknown. The build record lists tag 2.14.0 for the intended revision. No cluster access.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Identifies a post-scheduling image-reference failure and ties it to the tag mismatch.",
+        "Corrects the owning manifest using the verified image reference, describes how to confirm the pull and readiness, and leaves scheduling and credential settings alone."
+      ]
     }
   ]
 }

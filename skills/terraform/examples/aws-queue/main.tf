@@ -12,6 +12,11 @@ terraform {
 variable "aws_region" {
   type        = string
   description = "AWS Region for both queues."
+
+  validation {
+    condition     = can(regex("^\\S+$", var.aws_region))
+    error_message = "Supply an explicit AWS Region without whitespace."
+  }
 }
 
 variable "aws_account_id" {

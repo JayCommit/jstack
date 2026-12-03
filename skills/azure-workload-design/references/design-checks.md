@@ -44,7 +44,9 @@ Framework context: [Azure Well-Architected Framework](https://learn.microsoft.co
 
 ## Deployment preview
 
-Compile Bicep locally when supported. For an authorized ARM what-if, use the intended artifact, scope, deployment mode, and parameters. What-if predicts changes and needs deployment permissions. Treat short-circuited evaluation or in-scope `Ignore` or `Unsupported` entries as gaps. For a noisy expression, compare the actual property with the evaluated inputs. Record the missing evidence before acting on an unexpected or unresolved material change. After deployment, check the resource setting and the affected client behavior separately. [ARM what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if)
+For a change to an existing resource, edit its owning declaration. Incremental ARM deployments reapply the declared resource properties. Omitting a non-default property can reset it. Recover the full desired declaration before treating an excerpt as deployable. A Bicep `existing` declaration only references a resource. [Deployment modes](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes)
+
+Compile Bicep locally when supported. For authorized ARM what-if, use the intended artifact, scope, mode, and parameters. Inspect short-circuited evaluation and material `Ignore` or `Unsupported` entries. Compare noisy changes with the current property and evaluated inputs. After deployment, check the setting and the affected client path. [ARM what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if)
 
 ## Azure Container Apps private ACR image pulls
 

@@ -2,6 +2,8 @@
 
 ## Unreleased (0.0.3 drafts)
 
+- Correct target selection, retention and rollback guidance, IAM retries, image-pull diagnosis, OIDC subjects, and fleet SLI calculations. Add one regression case per skill and reject missing Region values in the Terraform starter.
+
 - Clarify skill activation, cloud target selection, and specialist handoffs.
 - Add decision checks for Terraform test setup and plan scope, retry-safe queue processing, Azure deployment previews, Cloud Run connection budgets, Kubernetes surge capacity, artifact promotion, rollout holds, and delayed telemetry.
 - Strengthen existing synthetic cases with observable decisions and realistic near misses.

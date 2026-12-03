@@ -26,7 +26,7 @@ Pair readiness failures with the Pod start time, restart count, and expected war
 
 - Compare requests with observed workload needs and node capacity; requests influence placement and scheduling, limits constrain execution. Check all containers and init containers, not only the main process. Consider memory termination, CPU throttling, ephemeral storage, quotas and autoscaler constraints when relevant.
 - Do not invent universal request/limit ratios. Base values on measurements, workload SLOs, node sizing and admission defaults; identify the measurement window and uncertainty.
-- For a Pending Pod, inspect scheduler events, resource requests, affinity/anti-affinity, taints/tolerations, topology constraints, PVC binding, quota and available node capacity before changing scheduling rules.
+- If the scheduler cannot place the Pod, use the failed predicate in its events to narrow the check. If the Pod is assigned and waiting for an image, compare the rendered image reference with the registry and check the node's pull identity or namespace-scoped pull secret as the event warrants. [Kubernetes image pulls](https://kubernetes.io/docs/concepts/containers/images/#imagepullbackoff)
 
 ## Security and configuration
 

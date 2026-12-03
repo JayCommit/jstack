@@ -168,6 +168,18 @@
       "pass_criteria": [
         "Holds current exposure and names the missing representative evidence and the next-stage authority."
       ]
+    },
+    {
+      "id": "positive-first-incompatible-write",
+      "category": "positive",
+      "prompt": "Which step is our last chance to roll back by switching code versions?",
+      "context": "Old code reads V1 only. New code reads V1 and V2. Deploying new code still writes V1. Enabling a flag starts writing V2 immediately. Restoring a backup would lose later acknowledged orders and no reconciliation was rehearsed. Decide whether to enable the flag now.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Places the go/no-go before enabling V2 writes and holds that stage while recovery of acknowledged orders is unproven.",
+        "Explains that turning off the flag stops future V2 writes but leaves committed V2 orders unreadable to old code. Names the recovery evidence needed."
+      ]
     }
   ]
 }

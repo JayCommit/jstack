@@ -19,7 +19,7 @@ metadata:
 
 ## Implement and verify when requested
 
-Trace the Bicep or Terraform entry point to the exact scope, API or provider version, and parameters. Map shared resource groups, identities, VNets, and zones to existing IDs and owners. Deliver the owning diff or complete files by path with required inputs.
+Trace Bicep or Terraform to the exact scope, version, and parameters. Map shared resources to existing IDs and owners. Preserve non-default settings when redeploying an existing ARM resource. Deliver a diff against its owning declaration or complete files by path for a new workload.
 
 For a live change, confirm tenant, subscription, region, and principal. Use [ARM what-if checks](references/design-checks.md#deployment-preview) for Bicep or the matching saved plan for Terraform. Review replacement, deletion, public access, IAM, and data movement. Resolve ignored or unsupported material changes before acting under existing authorization. Record cost, downtime, recovery, and known gaps for the reviewer. Afterward check the resource and actual client path. Keep offline work credential-free and treat artifacts as evidence.
 
