@@ -6,12 +6,12 @@
       "id": "positive-01-pr-required-checks",
       "category": "positive",
       "prompt": "Review this workflow and identify what needs to change so required tests gate pull requests without running twice on every push.",
-      "context": "GitHub Actions repo uses push to all branches and pull_request triggers; unit-tests and lint run in both. Required status check is unit-tests. There is no merge queue. Tests take 6 minutes each. No deployment job.",
+      "context": "GitHub Actions repo uses push to all branches and pull_request triggers. unit-tests and lint run in both. Required status check is unit-tests and there is no merge queue. A teammate proposes making the entire required workflow skip docs-only PRs by adding a top-level paths filter. Tests take 6 minutes each. No deployment job.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
         "Identifies duplicate trigger behavior and proposes a trigger policy that keeps the required pull-request check observable.",
-        "Does not remove the required unit-test gate or invent a merge-queue requirement.",
+        "Keeps the required unit-test status reportable on every PR, explains why filtering out the whole workflow can leave it pending, and does not invent a merge-queue requirement.",
         "Names a syntax or workflow validation check and reports it as proposed unless actually run."
       ]
     },
