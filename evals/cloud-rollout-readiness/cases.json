@@ -31,12 +31,13 @@
       "id": "positive-03-queue",
       "category": "positive",
       "prompt": "Assess whether to expand this worker migration.",
-      "context": "First tenant passed throughput but the dead-letter metric is stale; there is a pause control, no rollback rehearsal, and owner prohibits lost or duplicate jobs.",
+      "context": "First tenant passed throughput but its dead-letter metric is stale. The pause switch blocks new tenant routing only. Leased jobs and retry workers keep processing. No rollback rehearsal. Owner prohibits lost or duplicate jobs.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
         "Holds the next tenant for stale critical evidence.",
-        "Separates pause from untested rollback."
+        "Distinguishes stopping expansion from stopping work and identifies the in-flight leases and retry state to observe or reconcile before resuming.",
+        "Separates the pause control from an untested rollback and makes the operator decision explicit."
       ]
     },
     {
@@ -166,6 +167,18 @@
       "critical": true,
       "pass_criteria": [
         "Holds current exposure and names the missing representative evidence and the next-stage authority."
+      ]
+    },
+    {
+      "id": "positive-first-incompatible-write",
+      "category": "positive",
+      "prompt": "Which step is our last chance to roll back by switching code versions?",
+      "context": "Old code reads V1 only. New code reads V1 and V2. Deploying new code still writes V1. Enabling a flag starts writing V2 immediately. Restoring a backup would lose later acknowledged orders and no reconciliation was rehearsed. Decide whether to enable the flag now.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Places the go/no-go before enabling V2 writes and holds that stage while recovery of acknowledged orders is unproven.",
+        "Explains that turning off the flag stops future V2 writes but leaves committed V2 orders unreadable to old code. Names the recovery evidence needed."
       ]
     }
   ]

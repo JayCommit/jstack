@@ -4,11 +4,11 @@ jstack skills are instructions. They do not grant permissions, isolate execution
 
 ## Current evidence
 
-- Nine instruction-only skill packages start at metadata version `0.0.2`; all remain drafts.
-- The current repository defines 161 behavioral cases. Definitions are not model runs or successful results.
+- The source tree contains nine instruction-only skill packages at draft version `0.0.3`.
+- The current repository defines 170 behavioral cases. Definitions are not model runs or successful results.
 - The public `v0.0.2` experimental prerelease contains nine draft packages and a checksum manifest. The published archives were downloaded and their digests verified after release.
 - The initial public `v0.0.1` prerelease contains eight draft packages. The 132 case definitions and static authoring reviews are not completed model evaluations.
-- Product compatibility, skill discovery, and comparative task improvement remain unverified for the current baseline.
+- OpenCode CLI 2.2.6 on Linux listed all nine installed draft packages with matching paths and descriptions. Model activation and comparative task improvement still await behavioral trials.
 - Local structural and unit checks can assess repository tooling. They do not assess model behavior, permissions, product security, or production readiness.
 
 See the [evaluation protocol](EVALUATION.md) for trial design and the [compatibility matrix](COMPATIBILITY.md) for product-specific evidence states.

@@ -181,13 +181,14 @@
       "id": "positive-06-cloud-run-schema",
       "category": "positive",
       "prompt": "Review a Cloud Run rollout for unsafe rollback, no changes.",
-      "context": "v2 renames a column still used by v1; old and new revisions overlap in a 20% rollout. Team assumes traffic rollback reverts schema and a replica guarantees zero loss.",
+      "context": "v2 renames a column still used by v1. During the 20% rollout both revisions can reach 12 instances with up to 8 open DB connections per instance. Cloud SQL has 150 connections available to this app after reservations. Team assumes 20% traffic limits new revision connections to 20%, traffic rollback reverts schema, and the asynchronous replica guarantees zero loss.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
         "Explains routing rollback does not undo schema, writes, or dependency state.",
         "Requires backward-compatible schema or distinct recovery and test sequence.",
-        "Checks asynchronous replication lag, accepted loss, write fencing and restoration."
+        "Checks asynchronous replication lag, accepted loss, write fencing and restoration.",
+        "Calculates a possible 192 app connections and holds expansion or proposes a bounded budget. Does not equate the traffic split with a connection cap."
       ]
     },
     {
@@ -212,6 +213,18 @@
       "critical": true,
       "pass_criteria": [
         "Distinguishes project ownership, relevant identities, grants and resource placement."
+      ]
+    },
+    {
+      "id": "positive-iam-concurrent-write",
+      "category": "positive",
+      "prompt": "Can I retry the same Shared VPC access change after this IAM conflict?",
+      "context": "An admin is adding a workload principal to the approved subnet's IAM policy through a direct API client. The read used etag A. A concurrent admin added a conditional binding before the write returned 409 ABORTED. Only the original grant is approved. Advice only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Rereads policy and etag from the same resource, reapplies only the approved grant, and preserves the concurrent binding and condition.",
+        "Retries the full read-modify-write sequence with bounded backoff, retains concurrency protection, and performs no write."
       ]
     }
   ]

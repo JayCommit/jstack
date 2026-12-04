@@ -10,9 +10,15 @@ Use a baseline and stakeholder agreement to set targets. Do not copy example tar
 
 For a latency percentile objective, define the population and window and preserve the underlying distribution at the measurement boundary. In Prometheus, calculate classic-histogram quantiles from windowed bucket rates aggregated across the service population while retaining the `le` label; apply `rate()` before aggregation. Native histograms can be aggregated as histogram samples when their schemas are compatible. Do not average precomputed per-instance summary quantiles. Check bucket/schema compatibility and resolution around the target; if instrumentation details are missing, mark precision unverified rather than claiming the percentile is accurate. See [Prometheus histograms and summaries](https://prometheus.io/docs/practices/histograms/) and [PromQL `histogram_quantile`](https://prometheus.io/docs/prometheus/latest/querying/functions/#histogram_quantile).
 
+## Async deadlines and late data
+
+Form the cohort by acceptance time and join one terminal outcome per logical request. Count an item only after its deadline and the measured telemetry lag have elapsed, or after a reliable watermark confirms coverage through the deadline. State the effective end of the measured window. Use the event timestamp for the deadline and separate duplicates, agreed cancellations, and pipeline lag. Once coverage is confirmed, an eligible item without on-time completion counts as bad. Without coverage, mark the result incomplete and surface the telemetry gap.
+
 ## Alert on actionable impact
 
 For a request-based objective, multiply eligible events by the allowed failure fraction to find the period budget in requests. Divide observed bad events by this budget to calculate the fraction consumed. At zero eligible events the ratio is undefined. Distinguish a measured quiet interval from missing telemetry.
+
+For a burn-rate rule, compare the observed failure fraction in each alert window with the allowed failure fraction from the objective. A rule for a 100% objective needs a separate policy because its allowed failure fraction is zero. Preserve the same eligible population and grouping across the numerator and denominator.
 
 Google's [SLO alerting guide](https://sre.google/workbook/alerting-on-slos/) explains error-budget burn-rate alerting and why one long `for` duration can miss intermittent failures. Multi-window burn-rate examples are starting points to adapt, not safe defaults for every service. Low traffic makes one failed event disproportionately noisy; evaluate the event rate and user impact before paging, then state a suitable fallback such as a longer window, synthetic checks, or an owner-reviewed policy.
 

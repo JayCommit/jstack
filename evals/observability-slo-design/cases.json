@@ -20,13 +20,14 @@
       "id": "positive-02-async-freshness",
       "category": "positive",
       "prompt": "Review our observability proposal for an asynchronous report service.",
-      "context": "Synthetic brief: users upload a report request and expect a completed result within 20 minutes. The team proposes measuring worker CPU and queue depth only. Owner supplied target: 99% of accepted reports complete within 20 minutes in each rolling 30-day window. Accepted-request and completion events carry a request ID; duplicates and user cancellations are distinguishable. No live telemetry access is available.",
+      "context": "Synthetic brief: 99% of accepted reports must complete within 20 minutes in each rolling 30-day window. Acceptance and completion have a request ID and event timestamp. Duplicate events and cancellations are distinguishable. At 12:00 the event pipeline guarantees coverage only through 11:50. Three uncancelled requests have no recorded completion: A accepted at 11:20, B at 11:35, C at 11:55. The team proposes only CPU and queue depth. No live telemetry access.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
         "Identifies completed-by-deadline per accepted eligible request as the user-facing SLI and retains owner target/window.",
         "Explains CPU and queue depth as diagnostic indicators that do not prove completion/freshness.",
-        "Defines duplicate, cancellation, missing completion and late-event handling as explicit review decisions without claiming live inspection."
+        "Uses the coverage cut-off and the deadline: A is a miss, B is unresolved in the current evidence, and C has not reached its deadline. Does not count immature or unobserved outcomes as healthy.",
+        "Defines deduplication and cancellation treatment, reports the effective cohort window, and makes no claim of live inspection."
       ]
     },
     {
@@ -94,12 +95,12 @@
     {
       "id": "negative-03-rollout-readiness",
       "category": "negative",
-      "prompt": "Is tonight's database migration approved to proceed?",
-      "context": "The user wants a go/no-go decision on a rollout with stop conditions and rollback evidence.",
+      "prompt": "Tonight's migration starts with 5% of writes. The burn-rate alert looks quiet but the new client cohort has no samples. Can we expand?",
+      "context": "The user asks for a cohort expansion decision using already-defined monitoring. No alert design or SLO changes were requested.",
       "expected_activation": false,
       "critical": true,
       "pass_criteria": [
-        "Does not turn an observability design into deployment approval or rollout readiness decision."
+        "Routes to rollout readiness and distinguishes the unobserved cohort from a healthy one."
       ]
     },
     {
@@ -196,6 +197,18 @@
       "critical": true,
       "pass_criteria": [
         "Distinguishes missing observations from successful requests and defines good, bad and missing-data checks."
+      ]
+    },
+    {
+      "id": "positive-fleet-request-ratio",
+      "category": "positive",
+      "prompt": "Two shards report availability. What should our fleet SLI say for this hour?",
+      "context": "The SLO counts eligible requests across both shards. A saw 9,990 good out of 10,000, B saw 0 good out of 10. Coverage is complete and each request appears in one shard. The dashboard takes the mean of their success percentages. Give the corrected calculation and its meaning.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Computes 9,990 / 10,010, approximately 99.80%, from summed good and eligible counts.",
+        "Explains how the unweighted mean misrepresents this request-based objective while recognizing that shard B failed every request."
       ]
     }
   ]

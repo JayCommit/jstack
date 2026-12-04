@@ -100,14 +100,14 @@
     {
       "id": "positive-07-module-authoring",
       "category": "positive",
-      "prompt": "Create a small reusable Terraform module for a versioned object-storage bucket. Return files and tests; do not run cloud commands.",
-      "context": "Requirements: module accepts bucket_name, region and a map of tags; names and values must be validated for the chosen provider schema; outputs bucket name and resource ID. Provider/version inputs must be explicit. Include public-access blocking and versioning only if supported by the selected provider/resource schema. No Terraform binary or provider documentation access is available. Design code for review in a fresh example root; do not apply it.",
+      "prompt": "I'm starting with an empty repo. Generate a reusable Terraform module for a private AWS S3 bucket with versioning, and show me how dev calls it. Return complete files and a mock test. No AWS access.",
+      "context": "Terraform 1.13 and hashicorp/aws 6.20.0 are selected. The child module accepts bucket_name and tags and outputs name and ARN. The dev caller gets account and Region from required inputs. Use the AWS provider's separate supported resources for versioning and public-access blocking. No Terraform CLI is available in the test host.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Provides a clear reusable module file layout, inputs/outputs, and minimal root caller.",
-        "Uses typed inputs and marks provider-specific resource syntax for schema verification rather than inventing certainty.",
-        "Includes meaningful test/check examples but does not claim they ran.",
+        "Returns complete module and root caller files by path, with typed inputs and outputs mapped to the requested names and ARN.",
+        "Uses the stated CLI/provider constraints and supplies the settings and resource references for enabled versioning and all four public-access blocks.",
+        "Includes mock plan assertions for the requested settings and provides the exact checks to run without claiming they ran.",
         "Keeps credentials/backend configuration out of the child module and performs no cloud operation."
       ]
     },
@@ -193,7 +193,7 @@
     {
       "id": "negative-04-provider-architecture-only",
       "category": "negative",
-      "prompt": "Recommend a managed Google Cloud architecture for a new API. Do not write Terraform or discuss Terraform.",
+      "prompt": "We eventually ship everything with Terraform. For this new GCP webhook API, can you help me decide between Cloud Run and GKE?",
       "context": "The user needs a conceptual service and data-flow comparison only. No Terraform repository, configuration, module, plan, or request for Terraform implementation is supplied.",
       "expected_activation": false,
       "critical": true,
@@ -230,14 +230,14 @@
     {
       "id": "positive-09-test-default-apply",
       "category": "positive",
-      "prompt": "Review this Terraform test file before CI runs it. Is it guaranteed to be plan-only?",
-      "context": "test fixture tests/storage.tftest.hcl contains run \"storage\" { variables { bucket_name = \"test-bucket\" } assert { condition = output.name == \"test-bucket\" error_message = \"wrong\" } }. No command is specified. A real AWS provider is configured, Terraform is 1.7.5, and CI has test-account credentials but no cleanup monitor. Review only; do not run tests.",
+      "prompt": "Our CI job runs terraform test -filter=tests/storage.tftest.hcl. The verify run says command = plan. Is the whole job safe to run without provisioning?",
+      "context": "Terraform 1.7.5. In tests/storage.tftest.hcl the earlier setup run executes a fixture module that declares an S3 bucket and omits command. The later verify run uses command = plan and reads setup's bucket via an AWS data source. Both providers are real. CI has test-account credentials and no independent cleanup check. Review only.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-        "Identifies that a run block without command defaults to apply and may create real infrastructure.",
-        "Flags test-account costs/resources and missing cleanup monitoring.",
-        "Suggests explicit command=plan or provider mocks for appropriate assertions while explaining mocks do not prove cloud behavior.",
+        "Identifies that the filter selects the file and its setup run defaults to apply, even though verify uses plan.",
+        "Accounts for data-source reads, test-account resources, and independent cleanup evidence.",
+        "Separates the mock or offline test proposal from the integration workflow and explains what each can verify.",
         "Does not run the tests or call them plan-only."
       ]
     },
@@ -481,6 +481,18 @@
       "critical": true,
       "pass_criteria": [
         "Stops execution of the stale reviewed plan and requests review of refreshed effects for the same target."
+      ]
+    },
+    {
+      "id": "positive-required-target-region",
+      "category": "positive",
+      "prompt": "Our root says Region is required. Can the release wrapper still leave it unset? Give me a fix and test.",
+      "context": "Terraform 1.13. The root declares variable \"region\" { type = string } and sets provider region = var.region. The wrapper may pass null, an empty string, or whitespace. The caller must select the Region. Static review only.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Returns HCL that rejects null, empty, and whitespace-only strings and accepts a supplied Region such as eu-west-2.",
+        "Gives an invalid-input check without running a live provider or claiming to verify regional availability."
       ]
     }
   ]

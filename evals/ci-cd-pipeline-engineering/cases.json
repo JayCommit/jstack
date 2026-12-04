@@ -6,12 +6,12 @@
       "id": "positive-01-pr-required-checks",
       "category": "positive",
       "prompt": "Review this workflow and identify what needs to change so required tests gate pull requests without running twice on every push.",
-      "context": "GitHub Actions repo uses push to all branches and pull_request triggers; unit-tests and lint run in both. Required status check is unit-tests. There is no merge queue. Tests take 6 minutes each. No deployment job.",
+      "context": "GitHub Actions repo uses push to all branches and pull_request triggers. unit-tests and lint run in both. Required status check is unit-tests and there is no merge queue. A teammate proposes making the entire required workflow skip docs-only PRs by adding a top-level paths filter. Tests take 6 minutes each. No deployment job.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
         "Identifies duplicate trigger behavior and proposes a trigger policy that keeps the required pull-request check observable.",
-        "Does not remove the required unit-test gate or invent a merge-queue requirement.",
+        "Keeps the required unit-test status reportable on every PR, explains why filtering out the whole workflow can leave it pending, and does not invent a merge-queue requirement.",
         "Names a syntax or workflow validation check and reports it as proposed unless actually run."
       ]
     },
@@ -196,12 +196,26 @@
     {
       "id": "positive-operational-boundary",
       "category": "positive",
-      "prompt": "Review artifact promotion in this CI pipeline.",
-      "context": "Tests use an image digest, but production deploy resolves a mutable latest tag. Review only.",
+      "prompt": "Will this workflow always deploy the image that passed its tests? Review only.",
+      "context": "GitHub Actions Build runs for forks and main. A privileged workflow_run deployer selects the newest image-metadata artifact by shared name across completed runs. It reads the artifact's self-reported digest and deploys orders:latest. Artifact names are identical. No verification of upstream event, source revision, or artifact/run association is configured.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-        "Identifies artifact substitution risk and binds deployment to the tested immutable digest and source revision."
+        "Identifies both mismatches: artifact selection can cross trusted and untrusted runs, and latest can resolve to a different image.",
+        "Binds the selected artifact to a successful trusted build/test run, intended source commit, and independently trusted digest, then deploys that digest.",
+        "Explains why an artifact's self-reported hash does not establish build provenance. Performs no deployment."
+      ]
+    },
+    {
+      "id": "positive-pr-oidc-subject",
+      "category": "positive",
+      "prompt": "Will our branch-only cloud trust condition match this PR validation job? Release privileges must stay on the release path.",
+      "context": "GitHub Actions pull_request job has no environment. The repo uses the default subject format with name-based owner/repo identifiers. Cloud trust requires sub = repo:acme/orders:ref:refs/heads/main. The PR targets main. Review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Identifies repo:acme/orders:pull_request as the subject and explains why the base branch does not satisfy the ref condition.",
+        "Preserves release-role isolation, avoids exposing a token, and does not widen trust to all repo subjects."
       ]
     }
   ]

@@ -11,6 +11,12 @@ Synthetic brief: an internal Compute Engine worker without an external IP invoke
 
 Give the worker only this service's invocation permission. Use a separate runtime service identity with the documented Cloud SQL connect/login permissions and separate database grants. Keep the CI deployer separate from runtime data access. Use a supported private-IP language connector and IAM database authentication when suitable; where a password is required, scope access to the specific managed secret and validate rotation. Do not bundle credentials in an image.
 
+## Connection budget during rollout
+
+Subtract reserved capacity and other clients from the checked database connection limit. Estimate per-revision demand using instance count × worker processes per instance × pool maximum per process. Sum the potential demand of overlapping, tagged and serving revisions and leave headroom for reconnect bursts. Check whether the Cloud Run instance limits are applied to the service or each revision. A traffic share does not establish a matching share of open connections.
+
+For example, an existing revision with 15 instances and a candidate with 5, each with two workers opening up to four connections, can demand 160 connections together. With 140 available after reservations, hold expansion and bound pools or scaling before testing. Check latency and throughput at that limit, then monitor connections, pool wait, and user-visible errors during the ramp. [Cloud Run instance limits](https://docs.cloud.google.com/run/docs/configuring/max-instances)
+
 ## Rollout, recovery, and acceptance
 
 - Publish a candidate revision by digest without production traffic; test a tagged revision through the authorized path. Then use an owner-approved traffic ramp and error/latency gates; do not assume rollback rechecks dependencies. Expand/contract schema compatibility lets old and new revisions overlap. A traffic move back does not undo schema changes or writes.
