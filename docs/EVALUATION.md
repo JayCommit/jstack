@@ -68,3 +68,7 @@ python tools/evaluation.py summary --plan dist/terraform-pilot/plan.json --rubri
 ## Public OpenCode smoke workflow
 
 The [OpenCode smoke workflow](../evals/smoke/opencode/README.md) defaults to a single synthetic Terraform case and can run one case for each of the nine skills. The runner requires zero published pricing and uses OpenCode tool events to confirm each requested skill load. A human reviews the answers. These runs supply preliminary evidence for explicit skill invocation. Apply the full protocol above for automatic activation, comparative performance, and verified product support.
+
+## Terraform paired pilot on OpenRouter
+
+A separate [OpenCode/OpenRouter pilot](../evals/smoke/openrouter/README.md) uses 16 isolated Terraform sessions, a fixed free model, and a narrow machine-readable rubric. It does not replace the qualification matrix or produce independently reviewed evidence.
