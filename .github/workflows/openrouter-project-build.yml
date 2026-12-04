@@ -63,10 +63,11 @@ jobs:
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: jstack-sequential-project-results
+          name: jstack-sequential-project-results-attempt-${{ github.run_attempt }}
           retention-days: 14
           if-no-files-found: warn
           path: |
             ${{ runner.temp }}/jstack-project/project-report.json
             ${{ runner.temp }}/jstack-project/summary.md
+            ${{ runner.temp }}/jstack-project/partial-handoff.json
             ${{ runner.temp }}/jstack-project/aws-project.zip

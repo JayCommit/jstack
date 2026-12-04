@@ -1,1 +1,1 @@
-Run 1: validate the nine-stage AWS queue worker on main after the workflow lands.
+Run 2: try the pinned free OpenRouter model against the available quota without reserving the entire run.
