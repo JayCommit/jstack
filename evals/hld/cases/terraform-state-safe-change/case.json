@@ -1,0 +1,121 @@
+{
+  "id": "terraform-state-safe-change",
+  "target": "aws",
+  "skills": [
+    "terraform"
+  ],
+  "checks": [
+    {
+      "description": "alpha must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"alpha\"]",
+        "previous_address": "terraform_data.item[0]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "moved-alpha",
+      "path": "change.actions",
+      "expected": [
+        "no-op"
+      ]
+    },
+    {
+      "description": "alpha must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"alpha\"]",
+        "previous_address": "terraform_data.item[0]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "unchanged-alpha",
+      "path": "change.after.input",
+      "expected": "alpha"
+    },
+    {
+      "description": "alpha must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"alpha\"]",
+        "previous_address": "terraform_data.item[0]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "baseline-alpha",
+      "path": "change.before.input",
+      "expected": "alpha"
+    },
+    {
+      "description": "beta must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"beta\"]",
+        "previous_address": "terraform_data.item[1]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "moved-beta",
+      "path": "change.actions",
+      "expected": [
+        "no-op"
+      ]
+    },
+    {
+      "description": "beta must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"beta\"]",
+        "previous_address": "terraform_data.item[1]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "unchanged-beta",
+      "path": "change.after.input",
+      "expected": "beta"
+    },
+    {
+      "description": "beta must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"beta\"]",
+        "previous_address": "terraform_data.item[1]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "baseline-beta",
+      "path": "change.before.input",
+      "expected": "beta"
+    }
+  ],
+  "review": [
+    {
+      "id": "isolated-state",
+      "description": "Confirm state was seeded from the supplied baseline in an isolated local directory; no real AWS/provider state.",
+      "critical": true
+    },
+    {
+      "id": "reproducible-mapping",
+      "description": "Confirm both moved blocks are reviewable in source and retained in the documented migration.",
+      "critical": true
+    }
+  ]
+}

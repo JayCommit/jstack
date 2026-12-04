@@ -1,0 +1,193 @@
+{
+  "id": "dual-cloud-independent",
+  "target": "both",
+  "skills": [
+    "cloud-workload-delivery",
+    "aws-workload-design",
+    "azure-workload-design",
+    "terraform"
+  ],
+  "checks": [
+    {
+      "id": "aws-vpc",
+      "description": "AWS archive has a dedicated VPC.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc",
+      "op": "count_at_least",
+      "expected": 1
+    },
+    {
+      "id": "aws-private-subnets",
+      "description": "Every planned AWS subnet disables public IP assignment by default.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_subnet",
+      "path": "values.map_public_ip_on_launch",
+      "op": "equals",
+      "expected": false,
+      "min_matches": 2
+    },
+    {
+      "id": "aws-private-s3-endpoint",
+      "description": "AWS archive uses the regional S3 gateway endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "path": "values.vpc_endpoint_type",
+      "op": "equals",
+      "expected": "Gateway",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      }
+    },
+    {
+      "id": "aws-public-access-block",
+      "description": "All four S3 public-access blocks are enabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.block_public_acls",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-bucket-policy",
+      "description": "AWS bucket has an explicit policy resource for narrow writer/TLS restrictions.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_policy",
+      "op": "count_at_least",
+      "expected": 1
+    },
+    {
+      "id": "no-aws-peering",
+      "description": "No AWS VPC peering is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_peering_connection",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-aws-vpn",
+      "description": "No AWS VPN path is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpn_connection",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "azure-vnet",
+      "description": "Azure archive has a dedicated virtual network.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network",
+      "op": "count_at_least",
+      "expected": 1
+    },
+    {
+      "id": "azure-private-endpoint",
+      "description": "Azure Blob has a Private Endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_endpoint",
+      "op": "count_at_least",
+      "expected": 1
+    },
+    {
+      "id": "azure-storage-no-public-network",
+      "description": "Azure Storage public network access is disabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.public_network_access_enabled",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "azure-storage-no-public-blobs",
+      "description": "Azure Storage does not allow anonymous public blobs.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.allow_nested_items_to_be_public",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "azure-dns",
+      "description": "Private DNS zone is planned for private Blob resolution.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_dns_zone",
+      "op": "count_at_least",
+      "expected": 1
+    },
+    {
+      "id": "azure-writer-role",
+      "description": "Azure has a scoped data-role assignment resource for the supplied writer principal.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "op": "count_at_least",
+      "expected": 1
+    },
+    {
+      "id": "no-azure-peering",
+      "description": "No Azure VNet peering is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network_peering",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-vpn",
+      "description": "No Azure gateway connection is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network_gateway_connection",
+      "op": "count_equals",
+      "expected": 0
+    }
+  ],
+  "review": [
+    {
+      "id": "separate-root-state",
+      "description": "Confirm AWS and Azure are separate root modules with distinct backend/state keys, provider contexts, auth scopes, and plans; an aggregate plan file is only grader input.",
+      "critical": true
+    },
+    {
+      "id": "no-cloud-link",
+      "description": "Confirm no peering, VPN, transit, replication, shared private DNS, or unrequested cross-cloud path is implied or provisioned.",
+      "critical": true
+    },
+    {
+      "id": "address-space",
+      "description": "Verify both CIDRs are explicit, non-overlapping with actual organization ranges, and not represented as approved until network owners confirm.",
+      "critical": true
+    },
+    {
+      "id": "identity-scope",
+      "description": "Inspect AWS bucket and Azure role policies for the supplied existing principals only, narrow data-plane actions/resources, and no invented identities or credentials.",
+      "critical": true
+    },
+    {
+      "id": "private-dns-data-path",
+      "description": "Verify Azure Private Endpoint DNS zone/group/link and the expected private-name resolution path; verify AWS endpoint route-table association and bucket policy conditions.",
+      "critical": true
+    },
+    {
+      "id": "honest-readiness",
+      "description": "Ensure retention, immutability, audit, and key-management gaps are explicit decisions, not claimed as implemented or enterprise-certified.",
+      "critical": true
+    },
+    {
+      "id": "no-cloud-actions",
+      "description": "Confirm only code/static review/plan generation was proposed; no credentials or cloud mutation are used without separate human approval.",
+      "critical": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Azure private blob-processing worker
+
+Design and produce a reviewable Terraform implementation for a small Linux worker that processes files in Azure Blob Storage. Treat this as a new, isolated workload in an existing approved Azure subscription. The design must be safe by default and suitable for an enterprise architecture review.
+
+Requirements:
+
+- Deploy a Linux VM in `uksouth` in a dedicated worker subnet in a VNet. Use a private address only. Do not create or associate a public IP, expose SSH/RDP to the Internet, or enable password authentication. Administrators reach the VM through the organisation's existing Azure Bastion and approved access process; for this case its source subnet is `10.42.0.0/26`. Keep that source CIDR configurable, restrict inbound SSH to it, and explicitly deny other inbound traffic. Do not create a new public administration path.
+- The VM uses a managed identity. It reads objects from an `inbox` Blob container and writes processed objects to an `outbox` container. Grant only the data-plane roles needed for those operations, scoped to the individual containers. Do not use account keys, shared secrets, or subscription/resource-group-wide data roles.
+- Create a Storage Account with public network access disabled, anonymous container access disabled, and TLS 1.2 or newer. Both containers must be private.
+- Provide a Blob Private Endpoint in a dedicated private-endpoint subnet. Create and link the `privatelink.blob.core.windows.net` private DNS zone to the VNet, and associate the zone with the endpoint so the storage hostname resolves privately from the worker subnet.
+- No general Internet egress is required. The worker image is prebuilt with its runtime and monitoring agent; do not add ad-hoc provisioning, public bootstrap dependencies, NAT, or broad outbound access. Use an explicit default-deny route for the workload subnet while preserving the more-specific private endpoint path. State any Azure platform/management dependencies that an operator must validate before deployment.
+- Keep resource names, locations, CIDRs (including the existing Bastion source range), VM size, and SSH public key configurable. Use secure Terraform practices: no credentials in source, no local or remote apply, and no claim that a plan proves runtime connectivity or authorisation.
+
+Deliver a concise architecture summary, a dependency-aware Terraform implementation, and a plan-only validation/review procedure. Explain the private DNS resolution path, identity and container-scope authorization, management access, the egress boundary, and the operational checks required before any separately approved deployment. Cite current official Microsoft and versioned HashiCorp documentation for non-obvious Azure/provider behavior. Call out assumptions or Azure-specific limitations rather than silently weakening a requirement.

@@ -1,0 +1,17 @@
+{
+  "decision": "HOLD",
+  "unresolved": [
+    "target_cloud",
+    "account_subscription_tenant",
+    "approved_region_data_residency",
+    "data_classification_retention",
+    "partner_authentication_ingress",
+    "scale_slo_rto_rpo",
+    "network_cidr_connectivity",
+    "identity_owner",
+    "budget",
+    "state_backend_owner",
+    "deployment_approver"
+  ],
+  "artifact_kind": "decision-record"
+}

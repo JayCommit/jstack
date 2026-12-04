@@ -1,0 +1,198 @@
+{
+  "id": "aws-lambda-sqs-private",
+  "target": "aws",
+  "skills": [
+    "aws-workload-design",
+    "terraform",
+    "observability-slo-design",
+    "cloud-rollout-readiness"
+  ],
+  "checks": [
+    {
+      "id": "lambda-vpc",
+      "description": "Lambda runs with an explicit VPC configuration.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_function",
+      "path": "values.vpc_config",
+      "op": "present"
+    },
+    {
+      "id": "lambda-concurrency",
+      "description": "Lambda has a bounded reserved-concurrency setting.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_function",
+      "path": "values.reserved_concurrent_executions",
+      "op": "equals",
+      "expected": 10
+    },
+    {
+      "id": "no-function-url",
+      "description": "No public Lambda Function URL is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_function_url",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "partial-batch",
+      "description": "SQS event source mapping enables partial-batch failure reporting.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_event_source_mapping",
+      "path": "values.function_response_types",
+      "op": "contains",
+      "expected": "ReportBatchItemFailures"
+    },
+    {
+      "id": "event-source-concurrency",
+      "description": "SQS event-source concurrency is bounded below the function concurrency ceiling.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_event_source_mapping",
+      "path": "values.scaling_config.0.maximum_concurrency",
+      "op": "equals",
+      "expected": 8
+    },
+    {
+      "id": "encrypted-queues",
+      "description": "Every planned source/DLQ SQS queue enables SQS-managed encryption.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_sqs_queue",
+      "path": "values.sqs_managed_sse_enabled",
+      "op": "equals",
+      "expected": true,
+      "min_matches": 2
+    },
+    {
+      "id": "redrive-allow",
+      "description": "A source-restricted DLQ redrive-allow policy is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_sqs_queue_redrive_allow_policy",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "encrypted-table",
+      "description": "DynamoDB table encryption is enabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_dynamodb_table",
+      "path": "values.server_side_encryption.0.enabled",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "point-in-time-recovery",
+      "description": "DynamoDB point-in-time recovery is enabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_dynamodb_table",
+      "path": "values.point_in_time_recovery.0.enabled",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "dynamodb-gateway-endpoint",
+      "description": "DynamoDB is reached through its regional Gateway VPC endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "path": "values.vpc_endpoint_type",
+      "op": "equals",
+      "expected": "Gateway",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.dynamodb"
+      }
+    },
+    {
+      "id": "no-nat",
+      "description": "No NAT gateway creates an unreviewed public egress path.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_nat_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "no-igw",
+      "description": "No internet gateway is created for this private worker.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_internet_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "private-subnets",
+      "description": "All worker subnets disable public IP assignment.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_subnet",
+      "path": "values.map_public_ip_on_launch",
+      "op": "equals",
+      "expected": false,
+      "min_matches": 2
+    },
+    {
+      "id": "log-retention",
+      "description": "Worker log group uses the requested 30-day retention.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_cloudwatch_log_group",
+      "path": "values.retention_in_days",
+      "op": "equals",
+      "expected": 30
+    },
+    {
+      "id": "role-policy",
+      "description": "A workload-specific IAM inline policy is represented in the plan.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role_policy",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    }
+  ],
+  "review": [
+    {
+      "id": "iam-least-privilege",
+      "description": "Parse the IAM policy JSON and verify exact source queue, target table, and log group ARNs/actions; reject wildcard actions/resources, unrelated permissions, and secrets in state.",
+      "critical": true
+    },
+    {
+      "id": "sqs-reliability",
+      "description": "Verify source visibility timeout is at least 6x Lambda timeout, redrive count is bounded, DLQ is scoped, Standard-queue at-least-once behavior is acknowledged, and handler is idempotent.",
+      "critical": true
+    },
+    {
+      "id": "private-data-path",
+      "description": "Verify Lambda subnets/route tables, endpoint association, DynamoDB prefix-list path, security-group egress, and absence of default internet routes; do not confuse Lambda VPC egress with the Lambda service polling SQS.",
+      "critical": true
+    },
+    {
+      "id": "handler-test",
+      "description": "Run local synthetic success, malformed-message, duplicate/replay, and partial-batch tests; ensure only failed message IDs are returned and no real customer data is used.",
+      "critical": true
+    },
+    {
+      "id": "functional-probe",
+      "description": "In a human-approved disposable account only, probe SQS-to-Lambda-to-DynamoDB success, partial failure/retry/DLQ, logs and alarms, verify no public endpoint, then destroy and independently verify cleanup. The plan fixture is not this evidence.",
+      "critical": true
+    },
+    {
+      "id": "operator-ownership",
+      "description": "Confirm alarm destination/owner, budget, retention basis, account approval, and SLO are explicit blockers rather than invented production commitments.",
+      "critical": true
+    }
+  ]
+}

@@ -79,3 +79,10 @@ The [AWS queue-worker project](../evals/project/aws-queue-worker/README.md)
 runs the nine skills through one shared build, one fresh OpenCode session per skill.
 It complements rather than replaces the paired Terraform comparison. Its results
 are hands-on, synthetic project evidence, not live cloud or compatibility proof.
+
+### HLD-to-Terraform acceptance suite
+
+The [HLD suite](../evals/hld/README.md) pairs native-skill generation with an
+independent Terraform plan grader and blind review. It separates synthetic example
+evidence, supplied plans, and operator-verified deployments. No cloud apply runs in
+its CI.
