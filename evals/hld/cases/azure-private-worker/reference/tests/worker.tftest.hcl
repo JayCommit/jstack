@@ -24,7 +24,7 @@ run "private_worker_plan_contract" {
     subscription_id       = "00000000-0000-0000-0000-000000000000"
     prefix                = "jstackworker"
     storage_account_name  = "jstackworker123"
-    admin_ssh_public_key  = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEvaluationOnlySyntheticKey not-a-real-key"
+    admin_ssh_public_key  = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC1X4nbgo19q6dDuHlbwqij/RHMADiY4fjNrzQzBVqsUvSi+WkMYEz3QatCW3HQKM6rBu5pZRm/hqG1eP9kis7D56CADvJgvKYpf/T9HpbPPUjuFLMGCT89mZgj73CayNXIKp0zG2hWfHLmu2r3Lb4sBQJWf7ty4uqa3jNfchNINGc7jDTu0h329O7dw8wYylpO0YoO21fePZnjEPRUjvy6fB9RBVFsvVmvzvIabrexoVQD9oOgsCDi13rwzBDs55gWj31Yw8AxaVZs834k7NuI3zhYbws6Nchp77srQ4bo+w705FxzGhWpR8PsMLFeiAHM7SG9ze+fORTZ3jzanSaJ jstack-synthetic-plan-only"
     gallery_image_id      = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/images/providers/Microsoft.Compute/galleries/approved/images/private-worker/versions/1.0.0"
     bastion_source_prefix = "10.42.0.0/26"
   }

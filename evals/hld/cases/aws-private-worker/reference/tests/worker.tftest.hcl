@@ -81,7 +81,7 @@ run "private_worker_controls" {
   }
 
   assert {
-    condition     = aws_s3_bucket_server_side_encryption_configuration.worker.rule[0].apply_server_side_encryption_by_default[0].sse_algorithm == "AES256"
+    condition     = one(one(aws_s3_bucket_server_side_encryption_configuration.worker.rule).apply_server_side_encryption_by_default).sse_algorithm == "AES256"
     error_message = "The bucket must default to SSE-S3 encryption."
   }
 
