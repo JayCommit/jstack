@@ -13,6 +13,7 @@ This folder contains current authoring, evaluation, trust, compatibility, and re
 
 ## Evidence and release
 
+- [Test results](TEST-RESULTS.md) — observed checks, reproduction steps, and limits.
 - [Evaluation protocol](EVALUATION.md) — case design, paired runs, scoring, and release gates.
 - [Compatibility](COMPATIBILITY.md) — documented, experimental, verified, and unsupported surfaces.
 - [Trust and verification](TRUST.md) — what repository, archive, and product checks establish.
