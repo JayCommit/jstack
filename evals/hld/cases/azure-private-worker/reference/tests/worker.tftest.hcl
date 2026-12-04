@@ -3,10 +3,9 @@ mock_provider "azurerm" {
 
   mock_resource "azurerm_linux_virtual_machine" {
     defaults = {
-      identity = [{
-        type         = "SystemAssigned"
+      identity = {
         principal_id = "00000000-0000-0000-0000-000000000001"
-      }]
+      }
     }
   }
 
