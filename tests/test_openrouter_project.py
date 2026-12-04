@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -114,6 +115,38 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(checks, {})
             self.assertIn("not observed", stopped)
             self.assertFalse((out / "project").exists())
+
+    def test_live_execution_uses_price_gate_not_account_quota_preflight(self):
+        stage = project.load_stages()[0]
+        with patch.object(project.pilot, "get_openrouter", return_value={}) as api, \
+                patch.object(project.pilot, "require_free") as price, \
+                patch.object(project, "run_stage", return_value=("{}", 2)) as run:
+            execute = project.live_executor("opencode", "fake")
+            self.assertEqual(execute(stage, {}, {}), ("{}", 2))
+            api.assert_called_once_with("/models", "fake")
+            price.assert_called_once_with({})
+            run.assert_called_once_with("opencode", stage, {}, {}, "fake")
+            price.side_effect = project.SmokeError("Model is not free")
+            with self.assertRaises(project.SmokeError):
+                execute(stage, {}, {})
+            self.assertEqual(run.call_count, 1)
+
+    def test_partial_artifact_keeps_accepted_handoffs_only(self):
+        stages = project.load_stages()
+
+        def short_run(stage, _handoff, _checks):
+            if stage is not stages[0]:
+                raise project.SmokeError("Provider stopped")
+            return json.dumps(reply(stage)), 2
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            rows, _, stopped = project.run_pipeline(stages, out, short_run, self.fail)
+            self.assertEqual(stopped, "Provider stopped")
+            self.assertEqual(len(rows), 2)
+            data = json.loads((out / "partial-handoff.json").read_text())
+            self.assertEqual(list(data), [stages[0]["skill"]])
+            self.assertFalse((out / "aws-project.zip").exists())
 
     def test_worker_passes_valid_message_and_reports_only_bad_ids(self):
         spec = importlib.util.spec_from_file_location("fixture_handler", project.FIXTURE / "handler.py")

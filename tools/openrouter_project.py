@@ -270,10 +270,14 @@ def run_pipeline(stages, out, execute, validate):
             break
         finally:
             row["seconds"] = round(time.monotonic() - start, 2)
+    accepted = {row["skill"]: handoff[row["skill"]] for row in rows if row["status"] == "accepted"}
+    if stopped is not None and accepted:
+        (out / "partial-handoff.json").write_text(
+            json.dumps(accepted, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
     if stopped is None:
-        (out / "project" / "specialist-handoff.json").write_text(
-            json.dumps(handoff, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
         project = out / "project"
+        (project / "specialist-handoff.json").write_text(
+            json.dumps(accepted, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
         with zipfile.ZipFile(out / "aws-project.zip", "w", compression=zipfile.ZIP_DEFLATED) as bundle:
             for name in ("README.md", ".terraform.lock.hcl", "main.tf", "worker.tftest.hcl",
                          "handler.py", "worker.zip", "terraform.tfvars.json", "specialist-handoff.json"):
@@ -315,6 +319,17 @@ def write_report(out, revision, rows, checks, stopped, stages):
     print(summary, end="")
 
 
+def live_executor(exe, key):
+    """Try requests against the actual quota without reserving a whole run."""
+    def execute(stage, handoff, checks):
+        # The quota check was only predictive. The model and price restriction
+        # remain mandatory, and provider failures stop without fallback.
+        pilot.require_free(pilot.get_openrouter("/models", key))
+        return run_stage(exe, stage, handoff, checks, key)
+
+    return execute
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
@@ -349,14 +364,9 @@ def main():
                 raise SmokeError("Unexpected OpenCode CLI version")
             if json.loads(tf_version).get("terraform_version") != pilot.TERRAFORM_VERSION:
                 raise SmokeError("Unexpected Terraform version")
-        pilot.require_account(pilot.get_openrouter("/key", key), len(stages) * pilot.STEPS)
-
-        def execute(stage, handoff, checks):
-            pilot.require_account(pilot.get_openrouter("/key", key), pilot.STEPS)
-            pilot.require_free(pilot.get_openrouter("/models", key))
-            return run_stage(exe, stage, handoff, checks, key)
-
-        rows, checks, stopped = run_pipeline(stages, args.out, execute, lambda p: check_project(p, terraform))
+        rows, checks, stopped = run_pipeline(
+            stages, args.out, live_executor(exe, key), lambda p: check_project(p, terraform)
+        )
     except SmokeError as err:
         stopped = str(err)
     except (OSError, ValueError, subprocess.SubprocessError):

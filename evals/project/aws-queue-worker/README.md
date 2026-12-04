@@ -3,10 +3,11 @@
 Run **Sequential OpenRouter project build** on the default branch. Only intentional
 changes to the launch marker on main also trigger it automatically. Other changes
 do not spend project-pilot quota. Keep the repo Actions secret `OPENROUTER_API_KEY`
-on an unfunded free-tier account. The runner requires at least 27 free requests to
-start (nine stages × three model steps); the provider may count additional requests
-or throttle. The named model, no paid fallback, per-stage timeout and trace cost
-checks are inherited from the Terraform pilot. No cloud logins, OIDC token, shell
+for OpenRouter. The runner no longer requires a full-run quota reservation. It
+tries the live free endpoint and stops at the first provider failure, without retrying
+or changing models. The maximum is nine stages × three model steps; the provider
+may count additional requests or throttle. The model-price check, pinned free model,
+no paid fallback, per-stage timeout and trace cost checks remain mandatory. No cloud logins, OIDC token, shell
 tool, repo write token, or real infrastructure actions are exposed to OpenCode.
 
 One fresh session at a time loads exactly one native package and creates a stage
@@ -34,10 +35,10 @@ handler's partial-batch behavior locally. Evidence from these checks is passed t
 the rollout stage. AWS is the only implementation target; the other clouds and
 Kubernetes are design reviews, not builds or deployments.
 
-The run summary and the **jstack-sequential-project-results** artifact report
+The run summary and the **jstack-sequential-project-results-attempt-N** artifact report
 stage acceptance, native skill loads and the offline checks. A complete run
 also attaches `aws-project.zip` with the module, worker bundle, generated settings
-and structured handoff. The notes are model-generated and require review. The
+and structured handoff. A partial run attaches the accepted handoffs but does not publish a project bundle. The notes are model-generated and require review. The
 machine gates check schema and selected invariants, not all prose claims. No
 baseline, account deployment, measured SLO, or enterprise qualification is implied.
 
