@@ -72,3 +72,10 @@ The [OpenCode smoke workflow](../evals/smoke/opencode/README.md) defaults to a s
 ## Terraform paired pilot on OpenRouter
 
 A separate [OpenCode/OpenRouter pilot](../evals/smoke/openrouter/README.md) uses 16 isolated Terraform sessions, a fixed free model, and a narrow machine-readable rubric. It does not replace the qualification matrix or produce independently reviewed evidence.
+
+### Sequential project evaluation
+
+The [AWS queue-worker project](../evals/project/aws-queue-worker/README.md)
+runs the nine skills through one shared build, one fresh OpenCode session per skill.
+It complements rather than replaces the paired Terraform comparison. Its results
+are hands-on, synthetic project evidence, not live cloud or compatibility proof.

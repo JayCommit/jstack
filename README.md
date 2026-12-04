@@ -59,6 +59,8 @@ See the [test report](docs/TEST-RESULTS.md) for the tested revision, reproductio
 
 The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 177 case definitions are not executed evaluations.
 
+The [sequential AWS project evaluation](evals/project/aws-queue-worker/README.md) exercises all nine skills on one synthetic project. It checks native skill loads and offline Terraform evidence, not live deployment.
+
 For a small public demonstration on OpenCode, see the [manual smoke workflow](evals/smoke/opencode/README.md). It is intentionally preliminary and does not count as product qualification.
 
 ## Use jstack
