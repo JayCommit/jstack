@@ -16,6 +16,14 @@ mock_provider "azurerm" {
   }
 }
 
+override_resource {
+  target          = azurerm_subnet.workers
+  override_during = plan
+  values = {
+    id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Network/virtualNetworks/jstackworker-vnet/subnets/workers"
+  }
+}
+
 run "private_worker_plan_contract" {
   command = plan
 
