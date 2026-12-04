@@ -1,7 +1,5 @@
 # Google Cloud decision checks
 
-Primary documentation reviewed **2 December 2026**. These are decision aids, not frozen product guarantees. Open service-specific primary documentation when a recommendation depends on current availability, editions, limits, or behavior. No agent-product compatibility has been tested by this package.
-
 | Decision | Google-specific check and design consequence | Primary source |
 | --- | --- | --- |
 | Workload tradeoffs | Use the Well-Architected dimensions to expose security, reliability, operations, performance, cost, and sustainability tradeoffs. Record which dimensions actually affect the decision; avoid presenting a checklist as a certification. | [Well-Architected Framework](https://docs.cloud.google.com/architecture/framework) |
@@ -13,3 +11,7 @@ Primary documentation reviewed **2 December 2026**. These are decision aids, not
 | Cost controls | An alerts-only budget does not cap spending. Spend-cap budgets are a separate feature for eligible services; verify coverage and limitations, including continuing fixed resources/in-flight work and the availability impact of paused usage. Neither label proves a universal exact invoice ceiling. | [Budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets), [Spend-cap budgets](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) |
 
 For acceptance criteria, specify the evidence to collect: scoped effective-access review; allow/deny network tests; service-specific residency evidence; restoration timing and restored-data checks; measured load behavior; and an estimate using agreed workload quantities. These are proposed tests until their results exist.
+
+## Concurrent IAM policy edits
+
+For a direct IAM policy update that returns `409 ABORTED`, reread the policy and its etag. Reapply only the authorized change to that version, preserving concurrent bindings and conditions. Use bounded backoff with jitter for the full read-modify-write sequence. If IaC owns the policy, refresh and review its plan before retrying. [Google Cloud IAM retry guidance](https://docs.cloud.google.com/iam/docs/retry-strategy)

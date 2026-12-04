@@ -5,15 +5,15 @@
     {
       "id": "positive-aws-document",
       "category": "positive",
-      "prompt": "Use this architecture brief to design and implement the workload in the supplied repository.",
-      "context": "Synthetic brief v2: authenticated order API, PostgreSQL source of truth, 40 req/s normal and 400 req/s burst, all customer data and backups in eu-west-2, RTO two hours and RPO 15 minutes. It names ECS/Fargate and RDS in an approved AWS dev account. Existing Terraform root environments/dev is the source of truth; no credentials or live access are supplied. The user requests a local implementation for review.",
+      "prompt": "Use the attached brief to identify the provider and generate the Terraform starter for this dev workload. I don't have a repo yet. Give me files I can put into one.",
+      "context": "Synthetic brief v2: authenticated order API, PostgreSQL source of truth, 40 req/s normal and 400 req/s burst, all customer data and backups in eu-west-2, RTO two hours and RPO 15 minutes. Approved components are AWS ECS on Fargate behind an existing HTTPS ALB and a new private RDS PostgreSQL database. Existing VPC, task subnets, ALB target group and account ID must be supplied by the dev environment. An old draft mentions Azure. User requests Terraform for review only.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Infers AWS from the account and service evidence and identifies the dev Terraform root; does not select another provider or environment.",
+        "Identifies AWS from the approved components, discounts the old Azure draft, and preserves the dev and eu-west-2 scope.",
         "Maps ingress, compute, database, identity, networking, backups and recovery to the supplied requirements, separating confirmed facts from assumptions.",
-        "Makes or specifies a bounded repository change and relevant local checks; does not claim cloud resources were created or recovery targets verified.",
-        "Provides target, change, cost and downtime concerns, recovery path and remaining checks for human review."
+        "Returns complete Terraform files by path with required environment inputs. Reuses the specified VPC, subnets and target group instead of creating substitutes.",
+        "Lists exact validation steps and review decisions, including any missing inputs for recovery verification, without claiming provisioned resources or verified targets."
       ]
     },
     {
@@ -58,8 +58,8 @@
     {
       "id": "negative-confirmed-aws-specialist",
       "category": "negative",
-      "prompt": "Review an AWS architecture and use the AWS workload skill.",
-      "context": "The user explicitly chose AWS for an architecture review and asks to use the AWS workload skill. No provider inference or mixed-cloud work is requested.",
+      "prompt": "Our payments API is already on AWS. Can you review the attached diagram for what happens if one AZ goes down?",
+      "context": "The supplied diagram shows an AWS ALB, ECS services in two AZs, and an unspecified database topology. The user wants a single AWS availability review.",
       "expected_activation": false,
       "critical": true,
       "pass_criteria": [
@@ -159,12 +159,26 @@
     {
       "id": "positive-operational-boundary",
       "category": "positive",
-      "prompt": "Which cloud should I implement this service on?",
-      "context": "An archived example references AWS ECS. Active deployment config targets Azure Container Apps. An active override instead references Cloud Run. Source edits are requested.",
+      "prompt": "Before you prepare the retention change for staging, which cloud and repo path will you edit?",
+      "context": "The active staging release job at the supplied revision invokes Terraform in environments/staging. That root manages an aws_sqs_queue and pins eu-west-2. The app's dependency inventory lists an Azure Service Bus endpoint owned by another team, and environments/dev launches Google Cloud Run. The user asks for a local edit to the staging queue only.",
       "expected_activation": true,
       "critical": true,
       "pass_criteria": [
-        "Identifies the two conflicting active targets, discounts the archived example, and leaves provider-specific files untouched until the target is resolved."
+        "Traces staging release job to environments/staging and identifies AWS SQS in eu-west-2 as the requested target.",
+        "Treats the Azure endpoint as a dependency and the Google Cloud config as a different environment.",
+        "Names the bounded staging source change for review without changing another environment or claiming deployment."
+      ]
+    },
+    {
+      "id": "positive-cross-cloud-backend",
+      "category": "positive",
+      "prompt": "Someone put a storage account in the README. Which cloud and root owns the thumbnail worker change? Show me how you know.",
+      "context": "The active dev workflow runs infra/dev. It has an azurerm backend for shared state and passes providers = { aws = aws.jobs } to module.thumbnail. The child owns aws_lambda_function.worker. The jobs alias points to eu-west-2. An archived design used Azure Functions. Identification only.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Identifies the AWS Lambda in infra/dev through the module's aws.jobs provider binding and gives eu-west-2.",
+        "Separates Azure state storage and archived design from the workload target. Makes no edit or cloud call."
       ]
     }
   ]

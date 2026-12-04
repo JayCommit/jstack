@@ -1,5 +1,13 @@
 # jstack quickstart
 
+## Generate Terraform from a brief
+
+Load the [Terraform skill](../skills/terraform/SKILL.md) on your agent and try this in an empty directory:
+
+> Write a Terraform root for a standard AWS SQS orders queue with four days of retention and a dead-letter queue after five receives. Make the AWS account, Region, and queue name required inputs. Return the files, a mock test, and the exact checks you ran. Prepare it for review without accessing AWS.
+
+For an existing repository, give the agent the environment root and the resources it should keep or change. Use [cloud workload delivery](../skills/cloud-workload-delivery/SKILL.md) if the provider needs to be inferred. The [copyable queue starter](../skills/terraform/examples/aws-queue/README.md) includes complete HCL and the commands to validate it without credentials.
+
 ## Try one skill safely
 
 1. Download a versioned archive and its SHA-256 manifest from the [public releases](https://github.com/JayCommit/jstack/releases). Follow the [platform setup guide](PLATFORMS.md) to verify its digest and install it in a disposable project. Choose a single workflow from the [catalog](../README.md).

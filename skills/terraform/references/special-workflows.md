@@ -1,7 +1,4 @@
-# Terraform workflow reference
-
-Use this reference only for the relevant task. HashiCorp documentation links were reviewed **2 December 2026**. Terraform CLI, provider, Registry and HCP Terraform features are version-specific; confirm the selected versions and product edition before relying on syntax, options, limits or run behavior. This guide is operational orientation, not an authorization grant.
-
+# Terraform Stacks and legacy CDKTF
 
 ## Terraform Stacks
 

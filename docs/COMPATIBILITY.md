@@ -4,6 +4,7 @@
 
 | Product surface | Supported route | Evidence |
 | --- | --- | --- |
+| OpenCode CLI 2.2.6 on Linux | Project packages under `.opencode/skills` | Experimental. The local skill catalog returned all nine installed draft packages with matching paths and descriptions. Model activation and output quality remain unmeasured. |
 | Cursor IDE | Project skills under .agents/skills or the native .cursor/skills path | Official product documentation reviewed; no jstack runtime trial |
 | Grok Build, Agents Window | Project .agents/skills and .cursor/skills | Official product documentation reviewed; no jstack runtime trial |
 | Grok Build, Terminal UI | Project .grok/skills | Official product documentation reviewed; no jstack runtime trial |

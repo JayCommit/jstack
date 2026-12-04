@@ -42,6 +42,12 @@ Make costs traceable to quantities such as compute duration, storage growth, req
 
 Framework context: [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/).
 
+## Deployment preview
+
+For a change to an existing resource, edit its owning declaration. Incremental ARM deployments reapply the declared resource properties. Omitting a non-default property can reset it. Recover the full desired declaration before treating an excerpt as deployable. A Bicep `existing` declaration only references a resource. [Deployment modes](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes)
+
+Compile Bicep locally when supported. For authorized ARM what-if, use the intended artifact, scope, mode, and parameters. Inspect short-circuited evaluation and material `Ignore` or `Unsupported` entries. Compare noisy changes with the current property and evaluated inputs. After deployment, check the setting and the affected client path. [ARM what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if)
+
 ## Azure Container Apps private ACR image pulls
 
 Test three independent gates: Container Apps must select the intended attached identity in its registry configuration; ACR must authorize that identity in its configured role-assignment mode; the Container Apps environment must resolve and reach the private endpoints. An existing role assignment does not prove the other two.

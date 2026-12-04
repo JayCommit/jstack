@@ -1,7 +1,11 @@
-# Terraform workflow reference
+# Authoring and testing Terraform
 
-Use this reference only for the relevant task. HashiCorp documentation links were reviewed **2 December 2026**. Terraform CLI, provider, Registry and HCP Terraform features are version-specific; confirm the selected versions and product edition before relying on syntax, options, limits or run behavior. This guide is operational orientation, not an authorization grant.
+## From brief to HCL
 
+1. Identify the requested behavior and the target provider. In an existing repository, follow the owning root, CLI version, provider selections, modules, and naming conventions. Identify whether the request changes an already managed object before adding a new resource address.
+2. For a new workload, start with a root using local state for local validation. Extract a child module when the caller needs reuse. Give environment-specific values such as account, region, or resource name typed required inputs when they can be resolved later without changing the design. Resolve decisions such as public access, reuse versus creation, or retention before encoding behavior that affects those requirements.
+3. Deliver valid HCL in the repository or show complete contents by path. Declare compatible CLI and provider versions, typed inputs with relevant validation, and only the outputs a caller needs. Place environment/provider configuration in the root. Use native expressions and references for dependencies. Include either a synthetic input example or a short table of required values and where to obtain them. If a provider field or version is unresolved, flag that part specifically for schema verification.
+4. Run the smallest checks that prove something useful. Start with formatting and configuration validation using reviewed dependencies. For an offline check of generated behavior, use a supported mock provider and a focused plan assertion. Contrast the recorded output with the requested settings before handing it over. Return the changed files, exact commands and results, and the next review step.
 
 ## Configuration and reusable modules
 
@@ -17,7 +21,7 @@ Sources: [Configuration language](https://developer.hashicorp.com/terraform/lang
 
 1. Check the Terraform version file/CI/toolchain and `required_version`. Inspect root module, backend/cloud block, provider requirements, module sources and existing lock file before initialization.
 2. `terraform fmt -check` checks formatting; the write mode changes files. `terraform init` configures a working directory, may access a backend and downloads providers/modules. Preserve `.terraform.lock.hcl` unless an intentional reviewed dependency change updates it. `terraform validate` requires initialization and checks configuration consistency; it does not prove remote resource behavior.
-3. Use `terraform test` for configuration-level assertions where it fits. Test files can declare `command = plan` or `command = apply`; **apply is the default**. Real providers can create billable infrastructure. Mock-provider features require Terraform 1.7+ and validate assertions against fabricated computed values; mocks do not prove actual cloud behavior. Check cleanup and any failed cleanup before concluding.
+3. Review every selected `run` in a test file, including its setup and teardown dependencies, alternate modules, provider aliases and mappings. **An omitted command defaults to apply.** A plan-mode assertion can still read remote data or invoke configured external programs, and changing one run leaves other runs in the file eligible to apply. For offline assertions use supported provider mocks and review any unmapped aliases or remaining executable dependencies. For an authorized integration test use a dedicated target and verify cleanup separately. Mock results establish configuration assertions only.
 4. Add external formatter/linter/security/policy checks only when present in the project's toolchain or requested. Explain their separate versions and scope. A green tool does not replace a reviewed plan, provider-specific reasoning or test evidence.
 
 Sources: [init](https://developer.hashicorp.com/terraform/cli/commands/init), [format](https://developer.hashicorp.com/terraform/cli/commands/fmt), [validate](https://developer.hashicorp.com/terraform/cli/commands/validate), [tests](https://developer.hashicorp.com/terraform/language/tests), [test command and cleanup](https://developer.hashicorp.com/terraform/cli/commands/test), [provider mocks](https://developer.hashicorp.com/terraform/language/tests/mocking).

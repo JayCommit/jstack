@@ -6,6 +6,7 @@ Reviewed **3 December 2026**. These are diagnostic prompts, not a baseline to ap
 
 - Confirm the controller's selector matches the Pod-template labels. Treat changes to an established selector or StatefulSet identity as migration-sensitive; inspect the exact API restrictions and existing object before proposing a replacement.
 - For Deployment rollouts, inspect the desired replicas, readiness, `maxSurge`, `maxUnavailable`, progress deadline, and retained revision history together. Percentages round differently; a configured strategy is not evidence that capacity, disruption budgets, or downstream systems can tolerate it.
+- With zero unavailable replicas, demonstrate room for the first surge Pod under namespace quota and real placement constraints. A PDB constrains supported evictions. Deployment rolling updates follow their own strategy, and a PDB cannot prevent node failure or direct Pod deletion. Evaluate live serving endpoints separately from either setting. [Pod disruptions](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/)
 - A stalled progress condition is a signal to inspect Pod events, scheduling, image pulls, admission, startup and readiness. It does not identify the cause by itself, and the Deployment controller reports the stalled condition without automatically rolling back. A rollback changes the workload template; it does not reverse database writes, external side effects, or incompatible schema changes.
 
 ## Scheduled and finite workloads
@@ -25,7 +26,7 @@ Pair readiness failures with the Pod start time, restart count, and expected war
 
 - Compare requests with observed workload needs and node capacity; requests influence placement and scheduling, limits constrain execution. Check all containers and init containers, not only the main process. Consider memory termination, CPU throttling, ephemeral storage, quotas and autoscaler constraints when relevant.
 - Do not invent universal request/limit ratios. Base values on measurements, workload SLOs, node sizing and admission defaults; identify the measurement window and uncertainty.
-- For a Pending Pod, inspect scheduler events, resource requests, affinity/anti-affinity, taints/tolerations, topology constraints, PVC binding, quota and available node capacity before changing scheduling rules.
+- If the scheduler cannot place the Pod, use the failed predicate in its events to narrow the check. If the Pod is assigned and waiting for an image, compare the rendered image reference with the registry and check the node's pull identity or namespace-scoped pull secret as the event warrants. [Kubernetes image pulls](https://kubernetes.io/docs/concepts/containers/images/#imagepullbackoff)
 
 ## Security and configuration
 

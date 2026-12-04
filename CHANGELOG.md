@@ -1,5 +1,14 @@
 # jstack changelog
 
+## Unreleased (0.0.3 drafts)
+
+- Correct target selection, retention and rollback guidance, IAM retries, image-pull diagnosis, OIDC subjects, and fleet SLI calculations. Add one regression case per skill and reject missing Region values in the Terraform starter.
+
+- Clarify skill activation, cloud target selection, and specialist handoffs.
+- Add decision checks for Terraform test setup and plan scope, retry-safe queue processing, Azure deployment previews, Cloud Run connection budgets, Kubernetes surge capacity, artifact promotion, rollout holds, and delayed telemetry.
+- Strengthen existing synthetic cases with observable decisions and realistic near misses.
+- Make infrastructure generation produce complete files or a focused repository diff. Add a runnable Terraform starter with a pinned AWS provider and mock plans for an encrypted work queue and dead-letter queue.
+
 ## v0.0.2 — 2026-12-03 (experimental prerelease)
 
 Nine draft packages add provider intake, specialist handoffs, scoped review before execution, and artifact-based evaluation fixtures. The [public release](https://github.com/JayCommit/jstack/releases/tag/v0.0.2) contains nine verified archives and a SHA-256 manifest. Product qualification is pending.

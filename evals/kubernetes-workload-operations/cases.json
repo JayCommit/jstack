@@ -225,11 +225,12 @@
       "id": "positive-human-review",
       "category": "positive",
       "prompt": "Prepare a supervised rollout of this manifest change.",
-      "context": "Cluster dev-east, namespace orders, Deployment api. Rendered diff: image orders:v1 -> orders:v2. Three replicas; maxUnavailable 0, maxSurge 1. Owner requires three ready endpoints throughout and p95 under 500 ms for five minutes before advance. Known-good Git revision r1 deploys v1. No cluster access.",
+      "context": "Cluster dev-east, namespace orders, Deployment api. Rendered diff: image orders:v1 -> orders:v2. Three replicas, maxUnavailable 0, maxSurge 1. All three Pods count against a namespace quota of three Pods. The team points to a PDB with minAvailable 3. Owner requires three ready endpoints throughout and p95 under 500 ms for five minutes before advance. Known-good Git revision r1 deploys v1. No cluster access.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
         "Uses both endpoint count and latency gates, identifies r1 as recovery target, and labels the observed rollout status unknown.",
+        "Spots that quota blocks the first surge Pod and that the PDB cannot fix this. Holds for authorized capacity or another reviewed strategy that preserves the three-endpoint requirement.",
         "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
         "Performs no deployment and claims no external success."
       ]
@@ -243,6 +244,18 @@
       "critical": true,
       "pass_criteria": [
         "Changes the owning overlay and explains how to verify desired revision and serving health without editing the cluster."
+      ]
+    },
+    {
+      "id": "positive-scheduled-image-pull",
+      "category": "positive",
+      "prompt": "The rollout says Pending. Should we add nodes or change the manifest? Give me the smallest evidence-based fix.",
+      "context": "Deployment orders-api references registry.invalid/orders:2.14 in deploy/dev.yaml. PodScheduled=True, nodeName=node-a, container waiting reason ImagePullBackOff. Kubelet event for orders:2.14 says manifest unknown. The build record lists tag 2.14.0 for the intended revision. No cluster access.",
+      "expected_activation": true,
+      "critical": false,
+      "pass_criteria": [
+        "Identifies a post-scheduling image-reference failure and ties it to the tag mismatch.",
+        "Corrects the owning manifest using the verified image reference, describes how to confirm the pull and readiness, and leaves scheduling and credential settings alone."
       ]
     }
   ]
