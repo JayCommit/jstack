@@ -129,14 +129,15 @@ def read_matrix(matrix_dir):
         raise GenerateError("matrix.json must be UTF-8") from error
     if not isinstance(matrix, dict) or type(matrix.get("schema")) is not int or matrix.get("schema") != 1:
         raise GenerateError("Unsupported prepared matrix")
+    target = matrix.get("target")
     if (not isinstance(matrix.get("case"), str) or not CASE_ID.fullmatch(matrix["case"])
-            or matrix.get("target") not in {"aws", "azure", "both"}
+            or not isinstance(target, str) or target not in {"aws", "azure", "both"}
             or matrix.get("host") != "codex"):
         raise GenerateError("This adapter accepts only a valid Codex HLD matrix")
     model, effort = matrix.get("model"), matrix.get("effort")
     if not isinstance(model, str) or not MODEL_ID.fullmatch(model) or model.startswith("-"):
         raise GenerateError("Invalid Codex model in matrix")
-    if effort not in EFFORTS:
+    if not isinstance(effort, str) or effort not in EFFORTS:
         raise GenerateError("Invalid reasoning effort in matrix")
     sessions = matrix.get("planned_sessions")
     if type(sessions) is not int or sessions < 2 or sessions > 40 or sessions % 2:
@@ -308,9 +309,11 @@ def _native_read_from_event(event, expected_skills):
     event_name = event.get("type") or event.get("event_type")
     item = event.get("item") if isinstance(event.get("item"), dict) else event
     item_type = item.get("type")
-    explicit_read = event_name in {"skill_loaded", "skill_file_read", "file_read"} or item_type in {
-        "skill_loaded", "skill_file_read", "file_read"
-    }
+    explicit_read = (
+        isinstance(event_name, str) and event_name in {"skill_loaded", "skill_file_read", "file_read"}
+    ) or (
+        isinstance(item_type, str) and item_type in {"skill_loaded", "skill_file_read", "file_read"}
+    )
     if not explicit_read:
         return set()
     candidates = [item.get("skill"), item.get("name"), item.get("path"), item.get("file")]
@@ -353,7 +356,7 @@ def parse_events(events, expected_skills=()):
                 candidate = event["thread"].get("id")
             if isinstance(candidate, str) and re.fullmatch(r"[A-Za-z0-9_-]{8,128}", candidate):
                 thread_id = candidate
-        if name in {"turn.failed", "error"}:
+        if isinstance(name, str) and name in {"turn.failed", "error"}:
             turn_failed = True
         item = event.get("item") if isinstance(event.get("item"), dict) else event
         if item.get("type") == "agent_message" and isinstance(item.get("text"), str):
