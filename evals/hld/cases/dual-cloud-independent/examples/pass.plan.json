@@ -1,0 +1,155 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc.archive",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "cidr_block": "10.64.0.0/16",
+            "enable_dns_support": true,
+            "enable_dns_hostnames": true
+          }
+        },
+        {
+          "address": "aws_subnet.private_a",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "private_a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "cidr_block": "10.64.1.0/24",
+            "map_public_ip_on_launch": false,
+            "availability_zone": "eu-west-2a"
+          }
+        },
+        {
+          "address": "aws_subnet.private_b",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "private_b",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "cidr_block": "10.64.2.0/24",
+            "map_public_ip_on_launch": false,
+            "availability_zone": "eu-west-2b"
+          }
+        },
+        {
+          "address": "aws_vpc_endpoint.s3",
+          "mode": "managed",
+          "type": "aws_vpc_endpoint",
+          "name": "s3",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "service_name": "com.amazonaws.eu-west-2.s3",
+            "vpc_endpoint_type": "Gateway",
+            "route_table_ids": [
+              "rtb-private-a",
+              "rtb-private-b"
+            ]
+          }
+        },
+        {
+          "address": "aws_s3_bucket.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "bucket": "synthetic-evidence-archive"
+          }
+        },
+        {
+          "address": "aws_s3_bucket_public_access_block.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket_public_access_block",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "block_public_acls": true,
+            "ignore_public_acls": true,
+            "block_public_policy": true,
+            "restrict_public_buckets": true
+          }
+        },
+        {
+          "address": "aws_s3_bucket_policy.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket_policy",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "bucket": "synthetic-evidence-archive",
+            "policy": "<synthetic-policy-fixture>"
+          }
+        },
+        {
+          "address": "azurerm_virtual_network.archive",
+          "mode": "managed",
+          "type": "azurerm_virtual_network",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "synthetic-archive-vnet",
+            "location": "uksouth",
+            "address_space": [
+              "10.88.0.0/16"
+            ]
+          }
+        },
+        {
+          "address": "azurerm_private_endpoint.blob",
+          "mode": "managed",
+          "type": "azurerm_private_endpoint",
+          "name": "blob",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "synthetic-blob-private-endpoint",
+            "subnet_id": "subnet-private"
+          }
+        },
+        {
+          "address": "azurerm_storage_account.archive",
+          "mode": "managed",
+          "type": "azurerm_storage_account",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "syntheticevidence",
+            "public_network_access_enabled": false,
+            "allow_nested_items_to_be_public": false,
+            "location": "uksouth"
+          }
+        },
+        {
+          "address": "azurerm_private_dns_zone.blob",
+          "mode": "managed",
+          "type": "azurerm_private_dns_zone",
+          "name": "blob",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "privatelink.blob.core.windows.net"
+          }
+        },
+        {
+          "address": "azurerm_role_assignment.writer",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "writer",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "scope": "/subscriptions/example/resourceGroups/synthetic/providers/Microsoft.Storage/storageAccounts/syntheticevidence",
+            "role_definition_name": "Storage Blob Data Contributor",
+            "principal_id": "<existing-principal-id>"
+          }
+        }
+      ]
+    }
+  }
+}

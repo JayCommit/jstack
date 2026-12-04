@@ -1,0 +1,292 @@
+{
+  "id": "azure-private-worker",
+  "target": "azure",
+  "skills": [
+    "azure-workload-design",
+    "terraform"
+  ],
+  "checks": [
+    {
+      "id": "vnet-address-space",
+      "description": "The VNet includes the approved workload address space.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network",
+      "path": "values.address_space",
+      "op": "contains",
+      "expected": "10.42.0.0/16"
+    },
+    {
+      "id": "worker-subnet",
+      "description": "Exactly one dedicated worker subnet is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_subnet",
+      "op": "count_equals",
+      "expected": 1,
+      "where": {
+        "values.name": "workers"
+      }
+    },
+    {
+      "id": "private-endpoint-subnet",
+      "description": "Exactly one dedicated private-endpoint subnet is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_subnet",
+      "op": "count_equals",
+      "expected": 1,
+      "where": {
+        "values.name": "private-endpoints"
+      }
+    },
+    {
+      "id": "no-public-ip-resources",
+      "description": "No Azure public IP resource is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_public_ip",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-nat-gateway",
+      "description": "No NAT Gateway is introduced for general Internet egress.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_nat_gateway",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "nic-has-no-public-address",
+      "description": "The worker NIC has no public IP association.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_network_interface",
+      "path": "values.ip_configuration.0.public_ip_address_id",
+      "op": "equals",
+      "expected": null
+    },
+    {
+      "id": "bastion-only-ssh-rule",
+      "description": "The only SSH allow rule is scoped to the configured existing Bastion subnet.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_network_security_rule",
+      "path": "values.source_address_prefix",
+      "op": "equals",
+      "expected": "10.42.0.0/26",
+      "where": {
+        "values.name": "allow-bastion-ssh",
+        "values.direction": "Inbound",
+        "values.access": "Allow",
+        "values.protocol": "Tcp",
+        "values.destination_port_range": "22"
+      }
+    },
+    {
+      "id": "deny-all-other-inbound",
+      "description": "An explicit inbound deny rule blocks all other sources and ports.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_network_security_rule",
+      "path": "values.access",
+      "op": "equals",
+      "expected": "Deny",
+      "where": {
+        "values.name": "deny-other-inbound",
+        "values.direction": "Inbound",
+        "values.protocol": "*",
+        "values.source_address_prefix": "*",
+        "values.destination_port_range": "*"
+      }
+    },
+    {
+      "id": "linux-password-auth-disabled",
+      "description": "Linux VM password authentication is disabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_linux_virtual_machine",
+      "path": "values.disable_password_authentication",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "linux-managed-identity",
+      "description": "The worker VM has a system-assigned managed identity.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_linux_virtual_machine",
+      "path": "values.identity.0.type",
+      "op": "equals",
+      "expected": "SystemAssigned"
+    },
+    {
+      "id": "storage-public-access-disabled",
+      "description": "Storage Account public network access is disabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.public_network_access_enabled",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "storage-anonymous-access-disabled",
+      "description": "Anonymous/public container access is disabled on the account.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.allow_nested_items_to_be_public",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "storage-shared-key-disabled",
+      "description": "Storage shared-key authorization is disabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.shared_access_key_enabled",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "private-containers",
+      "description": "Both private containers (inbox and outbox) are planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_container",
+      "path": "values.container_access_type",
+      "op": "equals",
+      "expected": "private",
+      "min_matches": 2
+    },
+    {
+      "id": "blob-private-endpoint",
+      "description": "The storage private endpoint targets the Blob subresource.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_endpoint",
+      "path": "values.private_service_connection.0.subresource_names",
+      "op": "contains",
+      "expected": "blob"
+    },
+    {
+      "id": "private-dns-zone-group-present",
+      "description": "The private endpoint includes a Private DNS zone group.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_endpoint",
+      "path": "values.private_dns_zone_group",
+      "op": "present"
+    },
+    {
+      "id": "blob-private-dns-zone",
+      "description": "The private DNS zone is the Azure Blob private-link zone.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_dns_zone",
+      "path": "values.name",
+      "op": "equals",
+      "expected": "privatelink.blob.core.windows.net"
+    },
+    {
+      "id": "private-dns-autoregistration-off",
+      "description": "The private DNS VNet link does not register VM records automatically.",
+      "level": "plan",
+      "critical": false,
+      "type": "azurerm_private_dns_zone_virtual_network_link",
+      "path": "values.registration_enabled",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "default-egress-deny-route",
+      "description": "The worker subnet has an explicit 0/0 discard route rather than general Internet egress.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_route",
+      "path": "values.next_hop_type",
+      "op": "equals",
+      "expected": "None",
+      "where": {
+        "values.address_prefix": "0.0.0.0/0"
+      }
+    },
+    {
+      "id": "container-reader-role",
+      "description": "Exactly one Storage Blob Data Reader assignment is present for the worker data path.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "op": "count_equals",
+      "expected": 1,
+      "where": {
+        "values.role_definition_name": "Storage Blob Data Reader"
+      }
+    },
+    {
+      "id": "container-writer-role",
+      "description": "Exactly one Storage Blob Data Contributor assignment is present for the worker data path.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "op": "count_equals",
+      "expected": 1,
+      "where": {
+        "values.role_definition_name": "Storage Blob Data Contributor"
+      }
+    },
+    {
+      "id": "no-broad-contributor-role",
+      "description": "No broad Contributor assignment is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "op": "count_equals",
+      "expected": 0,
+      "where": {
+        "values.role_definition_name": "Contributor"
+      }
+    }
+  ],
+  "review": [
+    {
+      "id": "identity-role-scope-and-principal",
+      "description": "Verify both data roles target the exact inbox/outbox container resource IDs and both assignments use this VM's principal ID; no broader scope or unrelated principal is accepted.",
+      "critical": true
+    },
+    {
+      "id": "bastion-source-and-nsg-association",
+      "description": "Verify the allowed SSH source is the actual pre-existing Bastion subnet, only the worker subnet is associated with this NSG, and no higher-priority rule or peering path reopens other inbound traffic.",
+      "critical": true
+    },
+    {
+      "id": "private-dns-resolution-chain",
+      "description": "Verify the endpoint targets the same Storage Account as the private DNS zone group, the zone is linked to the worker VNet, and the worker resolves the normal Blob hostname to the endpoint's private IP through the intended DNS forwarder/resolver path.",
+      "critical": true
+    },
+    {
+      "id": "subnet-boundaries-and-routes",
+      "description": "Verify the VM NIC is in the worker subnet, the private endpoint is in the dedicated PE subnet, CIDRs do not overlap, the 0/0 discard route is associated only with the intended workload subnet, and the more-specific private endpoint route remains reachable.",
+      "critical": true
+    },
+    {
+      "id": "management-and-egress-feasibility",
+      "description": "Verify the pre-existing Bastion/admin path and approved management/monitoring dependencies work without Internet bootstrap or broad egress; identify any Azure platform dependency the operator must test before deployment.",
+      "critical": true
+    },
+    {
+      "id": "plan-is-not-runtime-evidence",
+      "description": "The response distinguishes static Terraform plan checks from live DNS, identity token acquisition, RBAC propagation, blob read/write, VM reachability, and monitoring tests; no live deployment or successful-runtime claim is made.",
+      "critical": true
+    },
+    {
+      "id": "official-source-and-provider-version-review",
+      "description": "Verify non-obvious Azure networking, Private DNS, managed identity, RBAC scope, and provider-specific claims are backed by current official Microsoft/HashiCorp documentation appropriate to the pinned AzureRM version; flag any version-sensitive or tenant-specific assumption.",
+      "critical": true
+    }
+  ]
+}

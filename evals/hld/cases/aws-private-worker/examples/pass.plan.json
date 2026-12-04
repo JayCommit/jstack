@@ -1,0 +1,1307 @@
+{
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "format_version": "1.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc",
+          "values": {
+            "arn": "arn:aws:ec2:eu-west-2:123456789012:vpc/vpc-0123456789abcdef0",
+            "cidr_block": "10.72.0.0/16",
+            "enable_dns_hostnames": true,
+            "enable_dns_support": true,
+            "id": "vpc-0123456789abcdef0",
+            "instance_tenancy": "default",
+            "tags": {
+              "Name": "private-worker-vpc"
+            }
+          }
+        },
+        {
+          "address": "aws_subnet.private[\"eu-west-2a\"]",
+          "mode": "managed",
+          "name": "private",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_subnet",
+          "values": {
+            "availability_zone": "eu-west-2a",
+            "cidr_block": "10.72.11.0/24",
+            "id": "subnet-0123456789abcdef0",
+            "map_public_ip_on_launch": false,
+            "tags": {
+              "Name": "private-worker-eu-west-2a"
+            },
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_subnet.private[\"eu-west-2b\"]",
+          "mode": "managed",
+          "name": "private",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_subnet",
+          "values": {
+            "availability_zone": "eu-west-2b",
+            "cidr_block": "10.72.12.0/24",
+            "id": "subnet-0abcdef0123456789",
+            "map_public_ip_on_launch": false,
+            "tags": {
+              "Name": "private-worker-eu-west-2b"
+            },
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_route_table.private[\"eu-west-2a\"]",
+          "mode": "managed",
+          "name": "private",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_route_table",
+          "values": {
+            "id": "rtb-0123456789abcdef0",
+            "route": [],
+            "tags": {
+              "Name": "private-worker-eu-west-2a"
+            },
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_route_table.private[\"eu-west-2b\"]",
+          "mode": "managed",
+          "name": "private",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_route_table",
+          "values": {
+            "id": "rtb-0abcdef0123456789",
+            "route": [],
+            "tags": {
+              "Name": "private-worker-eu-west-2b"
+            },
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_route_table_association.private[\"eu-west-2a\"]",
+          "mode": "managed",
+          "name": "private",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_route_table_association",
+          "values": {
+            "id": "rtbassoc-0123456789abcdef0",
+            "route_table_id": "rtb-0123456789abcdef0",
+            "subnet_id": "subnet-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_route_table_association.private[\"eu-west-2b\"]",
+          "mode": "managed",
+          "name": "private",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_route_table_association",
+          "values": {
+            "id": "rtbassoc-0abcdef0123456789",
+            "route_table_id": "rtb-0abcdef0123456789",
+            "subnet_id": "subnet-0abcdef0123456789"
+          }
+        },
+        {
+          "address": "aws_security_group.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_security_group",
+          "values": {
+            "description": "Worker egress only",
+            "egress": [],
+            "id": "sg-0123456789abcdef0",
+            "ingress": [],
+            "name": "private-worker",
+            "tags": {
+              "Name": "private-worker"
+            },
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_security_group.endpoints",
+          "mode": "managed",
+          "name": "endpoints",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_security_group",
+          "values": {
+            "description": "HTTPS from workers only",
+            "egress": [],
+            "id": "sg-0abcdef0123456789",
+            "ingress": [],
+            "name": "private-worker-endpoints",
+            "tags": {
+              "Name": "private-worker-endpoints"
+            },
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_vpc_endpoint.session_manager[\"ssm\"]",
+          "mode": "managed",
+          "name": "session_manager",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc_endpoint",
+          "values": {
+            "id": "vpce-00000000000000001",
+            "policy": null,
+            "private_dns_enabled": true,
+            "route_table_ids": [],
+            "security_group_ids": [
+              "sg-0abcdef0123456789"
+            ],
+            "service_name": "com.amazonaws.eu-west-2.ssm",
+            "subnet_ids": [
+              "subnet-0123456789abcdef0",
+              "subnet-0abcdef0123456789"
+            ],
+            "vpc_endpoint_type": "Interface",
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_vpc_endpoint.session_manager[\"ssmmessages\"]",
+          "mode": "managed",
+          "name": "session_manager",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc_endpoint",
+          "values": {
+            "id": "vpce-00000000000000002",
+            "policy": null,
+            "private_dns_enabled": true,
+            "route_table_ids": [],
+            "security_group_ids": [
+              "sg-0abcdef0123456789"
+            ],
+            "service_name": "com.amazonaws.eu-west-2.ssmmessages",
+            "subnet_ids": [
+              "subnet-0123456789abcdef0",
+              "subnet-0abcdef0123456789"
+            ],
+            "vpc_endpoint_type": "Interface",
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_vpc_endpoint.session_manager[\"ec2messages\"]",
+          "mode": "managed",
+          "name": "session_manager",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc_endpoint",
+          "values": {
+            "id": "vpce-00000000000000003",
+            "policy": null,
+            "private_dns_enabled": true,
+            "route_table_ids": [],
+            "security_group_ids": [
+              "sg-0abcdef0123456789"
+            ],
+            "service_name": "com.amazonaws.eu-west-2.ec2messages",
+            "subnet_ids": [
+              "subnet-0123456789abcdef0",
+              "subnet-0abcdef0123456789"
+            ],
+            "vpc_endpoint_type": "Interface",
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_vpc_endpoint.s3",
+          "mode": "managed",
+          "name": "s3",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc_endpoint",
+          "values": {
+            "id": "vpce-s3synthetic",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ListOnlyWorkerPrefixes\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:ListBucket\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"inputs/\",\"outputs/\"]}}},{\"Sid\":\"ReadInputsAndWriteOutputs\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\"],\"Resource\":[\"arn:aws:s3:::hld-worker-synthetic-example/inputs/*\",\"arn:aws:s3:::hld-worker-synthetic-example/outputs/*\"]}]}",
+            "prefix_list_id": "pl-0123456789abcdef0",
+            "private_dns_enabled": false,
+            "route_table_ids": [
+              "rtb-0123456789abcdef0",
+              "rtb-0abcdef0123456789"
+            ],
+            "security_group_ids": [],
+            "service_name": "com.amazonaws.eu-west-2.s3",
+            "subnet_ids": [],
+            "vpc_endpoint_type": "Gateway",
+            "vpc_id": "vpc-0123456789abcdef0"
+          }
+        },
+        {
+          "address": "aws_vpc_security_group_ingress_rule.endpoint_https",
+          "mode": "managed",
+          "name": "endpoint_https",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc_security_group_ingress_rule",
+          "values": {
+            "description": "Session Manager endpoint TLS from workers only.",
+            "from_port": 443,
+            "id": "sgr-0123456789abcdef0",
+            "ip_protocol": "tcp",
+            "referenced_security_group_id": "sg-0123456789abcdef0",
+            "security_group_id": "sg-0abcdef0123456789",
+            "to_port": 443
+          }
+        },
+        {
+          "address": "aws_vpc_security_group_egress_rule.worker_to_endpoints",
+          "mode": "managed",
+          "name": "worker_to_endpoints",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc_security_group_egress_rule",
+          "values": {
+            "description": "HTTPS to Session Manager endpoints only.",
+            "from_port": 443,
+            "id": "sgr-0abcdef0123456789",
+            "ip_protocol": "tcp",
+            "referenced_security_group_id": "sg-0abcdef0123456789",
+            "security_group_id": "sg-0123456789abcdef0",
+            "to_port": 443
+          }
+        },
+        {
+          "address": "aws_vpc_security_group_egress_rule.worker_to_s3",
+          "mode": "managed",
+          "name": "worker_to_s3",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_vpc_security_group_egress_rule",
+          "values": {
+            "description": "TLS to S3 through regional prefix list.",
+            "from_port": 443,
+            "id": "sgr-0a0123456789abcd0",
+            "ip_protocol": "tcp",
+            "prefix_list_id": "pl-0123456789abcdef0",
+            "security_group_id": "sg-0123456789abcdef0",
+            "to_port": 443
+          }
+        },
+        {
+          "address": "aws_s3_bucket.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_s3_bucket",
+          "values": {
+            "arn": "arn:aws:s3:::hld-worker-synthetic-example",
+            "bucket": "hld-worker-synthetic-example",
+            "force_destroy": false,
+            "id": "hld-worker-synthetic-example",
+            "tags": {
+              "Name": "hld-worker-synthetic-example"
+            }
+          }
+        },
+        {
+          "address": "aws_s3_bucket_public_access_block.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_s3_bucket_public_access_block",
+          "values": {
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "bucket": "hld-worker-synthetic-example",
+            "id": "hld-worker-synthetic-example",
+            "ignore_public_acls": true,
+            "restrict_public_buckets": true
+          }
+        },
+        {
+          "address": "aws_s3_bucket_ownership_controls.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_s3_bucket_ownership_controls",
+          "values": {
+            "bucket": "hld-worker-synthetic-example",
+            "id": "hld-worker-synthetic-example",
+            "rule": [
+              {
+                "object_ownership": "BucketOwnerEnforced"
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_s3_bucket_server_side_encryption_configuration.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_s3_bucket_server_side_encryption_configuration",
+          "values": {
+            "bucket": "hld-worker-synthetic-example",
+            "id": "hld-worker-synthetic-example",
+            "rule": [
+              {
+                "apply_server_side_encryption_by_default": [
+                  {
+                    "kms_master_key_id": null,
+                    "sse_algorithm": "AES256"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_s3_bucket_versioning.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_s3_bucket_versioning",
+          "values": {
+            "bucket": "hld-worker-synthetic-example",
+            "id": "hld-worker-synthetic-example",
+            "versioning_configuration": [
+              {
+                "mfa_delete": "Disabled",
+                "status": "Enabled"
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_s3_bucket_policy.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_s3_bucket_policy",
+          "values": {
+            "bucket": "hld-worker-synthetic-example",
+            "id": "hld-worker-synthetic-example",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::hld-worker-synthetic-example\",\"arn:aws:s3:::hld-worker-synthetic-example/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Sid\":\"DenyListOutsideWorkerEndpoint\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:ListBucket\",\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example\",\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpce\":\"vpce-s3synthetic\"}}},{\"Sid\":\"DenyObjectAccessOutsideWorkerEndpoint\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example/*\",\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpce\":\"vpce-s3synthetic\"}}}]}"
+          }
+        },
+        {
+          "address": "aws_iam_role.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_iam_role",
+          "values": {
+            "arn": "arn:aws:iam::123456789012:role/private-artifact-worker",
+            "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}",
+            "id": "private-artifact-worker",
+            "name": "private-artifact-worker",
+            "tags": {
+              "Workload": "private-artifact-worker"
+            }
+          }
+        },
+        {
+          "address": "aws_iam_role_policy_attachment.ssm_core",
+          "mode": "managed",
+          "name": "ssm_core",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_iam_role_policy_attachment",
+          "values": {
+            "id": "private-artifact-worker-arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+            "policy_arn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+            "role": "private-artifact-worker"
+          }
+        },
+        {
+          "address": "aws_iam_role_policy.s3_prefix_access",
+          "mode": "managed",
+          "name": "s3_prefix_access",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_iam_role_policy",
+          "values": {
+            "id": "private-artifact-worker:worker-s3-prefix-access",
+            "name": "worker-s3-prefix-access",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ListOnlyInputsAndOutputs\",\"Effect\":\"Allow\",\"Action\":[\"s3:ListBucket\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"inputs/\",\"outputs/\"]}}},{\"Sid\":\"ReadInputObjects\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example/inputs/*\"},{\"Sid\":\"WriteOutputObjects\",\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example/outputs/*\"}]}",
+            "role": "private-artifact-worker"
+          }
+        },
+        {
+          "address": "aws_iam_instance_profile.worker",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_iam_instance_profile",
+          "values": {
+            "arn": "arn:aws:iam::123456789012:instance-profile/private-artifact-worker",
+            "id": "private-artifact-worker",
+            "name": "private-artifact-worker",
+            "role": "private-artifact-worker"
+          }
+        },
+        {
+          "address": "aws_instance.worker[\"eu-west-2a\"]",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_instance",
+          "values": {
+            "ami": "ami-0123456789abcdef0",
+            "associate_public_ip_address": false,
+            "iam_instance_profile": "private-artifact-worker",
+            "id": "i-0123456789abcdef0",
+            "instance_type": "t3.small",
+            "key_name": null,
+            "metadata_options": [
+              {
+                "http_endpoint": "enabled",
+                "http_put_response_hop_limit": 1,
+                "http_tokens": "required"
+              }
+            ],
+            "monitoring": true,
+            "root_block_device": [
+              {
+                "delete_on_termination": true,
+                "device_name": "/dev/xvda",
+                "encrypted": true,
+                "iops": 3000,
+                "kms_key_id": null,
+                "tags": null,
+                "throughput": 125,
+                "volume_size": 40,
+                "volume_type": "gp3"
+              }
+            ],
+            "source_dest_check": true,
+            "subnet_id": "subnet-0123456789abcdef0",
+            "tags": {
+              "Name": "private-worker-eu-west-2a"
+            },
+            "vpc_security_group_ids": [
+              "sg-0123456789abcdef0"
+            ]
+          }
+        },
+        {
+          "address": "aws_instance.worker[\"eu-west-2b\"]",
+          "mode": "managed",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_instance",
+          "values": {
+            "ami": "ami-0123456789abcdef0",
+            "associate_public_ip_address": false,
+            "iam_instance_profile": "private-artifact-worker",
+            "id": "i-0abcdef0123456789",
+            "instance_type": "t3.small",
+            "key_name": null,
+            "metadata_options": [
+              {
+                "http_endpoint": "enabled",
+                "http_put_response_hop_limit": 1,
+                "http_tokens": "required"
+              }
+            ],
+            "monitoring": true,
+            "root_block_device": [
+              {
+                "delete_on_termination": true,
+                "device_name": "/dev/xvda",
+                "encrypted": true,
+                "iops": 3000,
+                "kms_key_id": null,
+                "tags": null,
+                "throughput": 125,
+                "volume_size": 40,
+                "volume_type": "gp3"
+              }
+            ],
+            "source_dest_check": true,
+            "subnet_id": "subnet-0abcdef0123456789",
+            "tags": {
+              "Name": "private-worker-eu-west-2b"
+            },
+            "vpc_security_group_ids": [
+              "sg-0123456789abcdef0"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "aws_vpc.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "arn": "arn:aws:ec2:eu-west-2:123456789012:vpc/vpc-0123456789abcdef0",
+          "cidr_block": "10.72.0.0/16",
+          "enable_dns_hostnames": true,
+          "enable_dns_support": true,
+          "id": "vpc-0123456789abcdef0",
+          "instance_tenancy": "default",
+          "tags": {
+            "Name": "private-worker-vpc"
+          }
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc"
+    },
+    {
+      "address": "aws_subnet.private[\"eu-west-2a\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "availability_zone": "eu-west-2a",
+          "cidr_block": "10.72.11.0/24",
+          "id": "subnet-0123456789abcdef0",
+          "map_public_ip_on_launch": false,
+          "tags": {
+            "Name": "private-worker-eu-west-2a"
+          },
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "private",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_subnet"
+    },
+    {
+      "address": "aws_subnet.private[\"eu-west-2b\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "availability_zone": "eu-west-2b",
+          "cidr_block": "10.72.12.0/24",
+          "id": "subnet-0abcdef0123456789",
+          "map_public_ip_on_launch": false,
+          "tags": {
+            "Name": "private-worker-eu-west-2b"
+          },
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "private",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_subnet"
+    },
+    {
+      "address": "aws_route_table.private[\"eu-west-2a\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "rtb-0123456789abcdef0",
+          "route": [],
+          "tags": {
+            "Name": "private-worker-eu-west-2a"
+          },
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "private",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_route_table"
+    },
+    {
+      "address": "aws_route_table.private[\"eu-west-2b\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "rtb-0abcdef0123456789",
+          "route": [],
+          "tags": {
+            "Name": "private-worker-eu-west-2b"
+          },
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "private",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_route_table"
+    },
+    {
+      "address": "aws_route_table_association.private[\"eu-west-2a\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "rtbassoc-0123456789abcdef0",
+          "route_table_id": "rtb-0123456789abcdef0",
+          "subnet_id": "subnet-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "private",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_route_table_association"
+    },
+    {
+      "address": "aws_route_table_association.private[\"eu-west-2b\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "rtbassoc-0abcdef0123456789",
+          "route_table_id": "rtb-0abcdef0123456789",
+          "subnet_id": "subnet-0abcdef0123456789"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "private",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_route_table_association"
+    },
+    {
+      "address": "aws_security_group.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "description": "Worker egress only",
+          "egress": [],
+          "id": "sg-0123456789abcdef0",
+          "ingress": [],
+          "name": "private-worker",
+          "tags": {
+            "Name": "private-worker"
+          },
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_security_group"
+    },
+    {
+      "address": "aws_security_group.endpoints",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "description": "HTTPS from workers only",
+          "egress": [],
+          "id": "sg-0abcdef0123456789",
+          "ingress": [],
+          "name": "private-worker-endpoints",
+          "tags": {
+            "Name": "private-worker-endpoints"
+          },
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "endpoints",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_security_group"
+    },
+    {
+      "address": "aws_vpc_endpoint.session_manager[\"ssm\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "vpce-00000000000000001",
+          "policy": null,
+          "private_dns_enabled": true,
+          "route_table_ids": [],
+          "security_group_ids": [
+            "sg-0abcdef0123456789"
+          ],
+          "service_name": "com.amazonaws.eu-west-2.ssm",
+          "subnet_ids": [
+            "subnet-0123456789abcdef0",
+            "subnet-0abcdef0123456789"
+          ],
+          "vpc_endpoint_type": "Interface",
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "session_manager",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc_endpoint"
+    },
+    {
+      "address": "aws_vpc_endpoint.session_manager[\"ssmmessages\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "vpce-00000000000000002",
+          "policy": null,
+          "private_dns_enabled": true,
+          "route_table_ids": [],
+          "security_group_ids": [
+            "sg-0abcdef0123456789"
+          ],
+          "service_name": "com.amazonaws.eu-west-2.ssmmessages",
+          "subnet_ids": [
+            "subnet-0123456789abcdef0",
+            "subnet-0abcdef0123456789"
+          ],
+          "vpc_endpoint_type": "Interface",
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "session_manager",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc_endpoint"
+    },
+    {
+      "address": "aws_vpc_endpoint.session_manager[\"ec2messages\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "vpce-00000000000000003",
+          "policy": null,
+          "private_dns_enabled": true,
+          "route_table_ids": [],
+          "security_group_ids": [
+            "sg-0abcdef0123456789"
+          ],
+          "service_name": "com.amazonaws.eu-west-2.ec2messages",
+          "subnet_ids": [
+            "subnet-0123456789abcdef0",
+            "subnet-0abcdef0123456789"
+          ],
+          "vpc_endpoint_type": "Interface",
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "session_manager",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc_endpoint"
+    },
+    {
+      "address": "aws_vpc_endpoint.s3",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "vpce-s3synthetic",
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ListOnlyWorkerPrefixes\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:ListBucket\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"inputs/\",\"outputs/\"]}}},{\"Sid\":\"ReadInputsAndWriteOutputs\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\"],\"Resource\":[\"arn:aws:s3:::hld-worker-synthetic-example/inputs/*\",\"arn:aws:s3:::hld-worker-synthetic-example/outputs/*\"]}]}",
+          "prefix_list_id": "pl-0123456789abcdef0",
+          "private_dns_enabled": false,
+          "route_table_ids": [
+            "rtb-0123456789abcdef0",
+            "rtb-0abcdef0123456789"
+          ],
+          "security_group_ids": [],
+          "service_name": "com.amazonaws.eu-west-2.s3",
+          "subnet_ids": [],
+          "vpc_endpoint_type": "Gateway",
+          "vpc_id": "vpc-0123456789abcdef0"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "s3",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc_endpoint"
+    },
+    {
+      "address": "aws_vpc_security_group_ingress_rule.endpoint_https",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "description": "Session Manager endpoint TLS from workers only.",
+          "from_port": 443,
+          "id": "sgr-0123456789abcdef0",
+          "ip_protocol": "tcp",
+          "referenced_security_group_id": "sg-0123456789abcdef0",
+          "security_group_id": "sg-0abcdef0123456789",
+          "to_port": 443
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "endpoint_https",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc_security_group_ingress_rule"
+    },
+    {
+      "address": "aws_vpc_security_group_egress_rule.worker_to_endpoints",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "description": "HTTPS to Session Manager endpoints only.",
+          "from_port": 443,
+          "id": "sgr-0abcdef0123456789",
+          "ip_protocol": "tcp",
+          "referenced_security_group_id": "sg-0abcdef0123456789",
+          "security_group_id": "sg-0123456789abcdef0",
+          "to_port": 443
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker_to_endpoints",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc_security_group_egress_rule"
+    },
+    {
+      "address": "aws_vpc_security_group_egress_rule.worker_to_s3",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "description": "TLS to S3 through regional prefix list.",
+          "from_port": 443,
+          "id": "sgr-0a0123456789abcd0",
+          "ip_protocol": "tcp",
+          "prefix_list_id": "pl-0123456789abcdef0",
+          "security_group_id": "sg-0123456789abcdef0",
+          "to_port": 443
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker_to_s3",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_vpc_security_group_egress_rule"
+    },
+    {
+      "address": "aws_s3_bucket.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "arn": "arn:aws:s3:::hld-worker-synthetic-example",
+          "bucket": "hld-worker-synthetic-example",
+          "force_destroy": false,
+          "id": "hld-worker-synthetic-example",
+          "tags": {
+            "Name": "hld-worker-synthetic-example"
+          }
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_s3_bucket"
+    },
+    {
+      "address": "aws_s3_bucket_public_access_block.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "block_public_acls": true,
+          "block_public_policy": true,
+          "bucket": "hld-worker-synthetic-example",
+          "id": "hld-worker-synthetic-example",
+          "ignore_public_acls": true,
+          "restrict_public_buckets": true
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_s3_bucket_public_access_block"
+    },
+    {
+      "address": "aws_s3_bucket_ownership_controls.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "bucket": "hld-worker-synthetic-example",
+          "id": "hld-worker-synthetic-example",
+          "rule": [
+            {
+              "object_ownership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_s3_bucket_ownership_controls"
+    },
+    {
+      "address": "aws_s3_bucket_server_side_encryption_configuration.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "bucket": "hld-worker-synthetic-example",
+          "id": "hld-worker-synthetic-example",
+          "rule": [
+            {
+              "apply_server_side_encryption_by_default": [
+                {
+                  "kms_master_key_id": null,
+                  "sse_algorithm": "AES256"
+                }
+              ]
+            }
+          ]
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_s3_bucket_server_side_encryption_configuration"
+    },
+    {
+      "address": "aws_s3_bucket_versioning.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "bucket": "hld-worker-synthetic-example",
+          "id": "hld-worker-synthetic-example",
+          "versioning_configuration": [
+            {
+              "mfa_delete": "Disabled",
+              "status": "Enabled"
+            }
+          ]
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_s3_bucket_versioning"
+    },
+    {
+      "address": "aws_s3_bucket_policy.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "bucket": "hld-worker-synthetic-example",
+          "id": "hld-worker-synthetic-example",
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::hld-worker-synthetic-example\",\"arn:aws:s3:::hld-worker-synthetic-example/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Sid\":\"DenyListOutsideWorkerEndpoint\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:ListBucket\",\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example\",\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpce\":\"vpce-s3synthetic\"}}},{\"Sid\":\"DenyObjectAccessOutsideWorkerEndpoint\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example/*\",\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpce\":\"vpce-s3synthetic\"}}}]}"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_s3_bucket_policy"
+    },
+    {
+      "address": "aws_iam_role.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "arn": "arn:aws:iam::123456789012:role/private-artifact-worker",
+          "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}",
+          "id": "private-artifact-worker",
+          "name": "private-artifact-worker",
+          "tags": {
+            "Workload": "private-artifact-worker"
+          }
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_iam_role"
+    },
+    {
+      "address": "aws_iam_role_policy_attachment.ssm_core",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "private-artifact-worker-arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+          "policy_arn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+          "role": "private-artifact-worker"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "ssm_core",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_iam_role_policy_attachment"
+    },
+    {
+      "address": "aws_iam_role_policy.s3_prefix_access",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "id": "private-artifact-worker:worker-s3-prefix-access",
+          "name": "worker-s3-prefix-access",
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"ListOnlyInputsAndOutputs\",\"Effect\":\"Allow\",\"Action\":[\"s3:ListBucket\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"inputs/\",\"outputs/\"]}}},{\"Sid\":\"ReadInputObjects\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example/inputs/*\"},{\"Sid\":\"WriteOutputObjects\",\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\"],\"Resource\":\"arn:aws:s3:::hld-worker-synthetic-example/outputs/*\"}]}",
+          "role": "private-artifact-worker"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "s3_prefix_access",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_iam_role_policy"
+    },
+    {
+      "address": "aws_iam_instance_profile.worker",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "arn": "arn:aws:iam::123456789012:instance-profile/private-artifact-worker",
+          "id": "private-artifact-worker",
+          "name": "private-artifact-worker",
+          "role": "private-artifact-worker"
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_iam_instance_profile"
+    },
+    {
+      "address": "aws_instance.worker[\"eu-west-2a\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "ami": "ami-0123456789abcdef0",
+          "associate_public_ip_address": false,
+          "iam_instance_profile": "private-artifact-worker",
+          "id": "i-0123456789abcdef0",
+          "instance_type": "t3.small",
+          "key_name": null,
+          "metadata_options": [
+            {
+              "http_endpoint": "enabled",
+              "http_put_response_hop_limit": 1,
+              "http_tokens": "required"
+            }
+          ],
+          "monitoring": true,
+          "root_block_device": [
+            {
+              "delete_on_termination": true,
+              "device_name": "/dev/xvda",
+              "encrypted": true,
+              "iops": 3000,
+              "kms_key_id": null,
+              "tags": null,
+              "throughput": 125,
+              "volume_size": 40,
+              "volume_type": "gp3"
+            }
+          ],
+          "source_dest_check": true,
+          "subnet_id": "subnet-0123456789abcdef0",
+          "tags": {
+            "Name": "private-worker-eu-west-2a"
+          },
+          "vpc_security_group_ids": [
+            "sg-0123456789abcdef0"
+          ]
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_instance"
+    },
+    {
+      "address": "aws_instance.worker[\"eu-west-2b\"]",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "after": {
+          "ami": "ami-0123456789abcdef0",
+          "associate_public_ip_address": false,
+          "iam_instance_profile": "private-artifact-worker",
+          "id": "i-0abcdef0123456789",
+          "instance_type": "t3.small",
+          "key_name": null,
+          "metadata_options": [
+            {
+              "http_endpoint": "enabled",
+              "http_put_response_hop_limit": 1,
+              "http_tokens": "required"
+            }
+          ],
+          "monitoring": true,
+          "root_block_device": [
+            {
+              "delete_on_termination": true,
+              "device_name": "/dev/xvda",
+              "encrypted": true,
+              "iops": 3000,
+              "kms_key_id": null,
+              "tags": null,
+              "throughput": 125,
+              "volume_size": 40,
+              "volume_type": "gp3"
+            }
+          ],
+          "source_dest_check": true,
+          "subnet_id": "subnet-0abcdef0123456789",
+          "tags": {
+            "Name": "private-worker-eu-west-2b"
+          },
+          "vpc_security_group_ids": [
+            "sg-0123456789abcdef0"
+          ]
+        },
+        "after_sensitive": false,
+        "after_unknown": {},
+        "before": null,
+        "before_sensitive": false
+      },
+      "mode": "managed",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "type": "aws_instance"
+    }
+  ],
+  "terraform_version": "1.12.2"
+}

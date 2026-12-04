@@ -1,0 +1,519 @@
+{
+  "id": "aws-private-worker",
+  "target": "aws",
+  "skills": [
+    "aws-workload-design",
+    "terraform"
+  ],
+  "checks": [
+    {
+      "id": "vpc-count",
+      "description": "Plan one VPC.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc",
+      "op": "count_equals",
+      "expected": 1
+    },
+    {
+      "id": "vpc-cidr",
+      "description": "Use the HLD VPC CIDR.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc",
+      "path": "values.cidr_block",
+      "op": "equals",
+      "expected": "10.72.0.0/16"
+    },
+    {
+      "id": "vpc-dns-support",
+      "description": "Enable VPC DNS support.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc",
+      "path": "values.enable_dns_support",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "vpc-dns-hostnames",
+      "description": "Enable VPC DNS hostnames for private endpoint DNS.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc",
+      "path": "values.enable_dns_hostnames",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "subnet-count",
+      "description": "Plan the two required private subnets.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_subnet",
+      "op": "count_equals",
+      "expected": 2
+    },
+    {
+      "id": "subnets-no-public-ip",
+      "description": "Do not auto-assign public IPv4 addresses to any subnet.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_subnet",
+      "path": "values.map_public_ip_on_launch",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "no-internet-gateway",
+      "description": "Do not create an Internet Gateway.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_internet_gateway",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-nat-gateway",
+      "description": "Do not create a NAT Gateway.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_nat_gateway",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-explicit-routes",
+      "description": "Do not add standalone routes that could create internet egress.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_route",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "route-tables-no-configured-routes",
+      "description": "Do not define non-local inline routes in the worker route tables; S3 endpoint routes are managed by the gateway endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_route_table",
+      "path": "values.route",
+      "op": "equals",
+      "expected": []
+    },
+    {
+      "id": "worker-count",
+      "description": "Plan one worker VM per AZ.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "op": "count_equals",
+      "expected": 2
+    },
+    {
+      "id": "worker-no-public-ip",
+      "description": "Keep every worker off public IPv4.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "path": "values.associate_public_ip_address",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "worker-imdsv2",
+      "description": "Require IMDSv2 for all workers.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "path": "values.metadata_options.0.http_tokens",
+      "op": "equals",
+      "expected": "required"
+    },
+    {
+      "id": "worker-encrypted-root-volume",
+      "description": "Encrypt every worker root volume.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "path": "values.root_block_device.0.encrypted",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "worker-profile",
+      "description": "Attach an instance profile to every worker.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "path": "values.iam_instance_profile",
+      "op": "present"
+    },
+    {
+      "id": "endpoint-count",
+      "description": "Limit the design to the three SSM interface endpoints and the S3 gateway endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "op": "count_equals",
+      "expected": 4
+    },
+    {
+      "id": "session-endpoint-count",
+      "description": "Plan all three Session Manager interface endpoints.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.vpc_endpoint_type": "Interface"
+      },
+      "op": "count_equals",
+      "expected": 3
+    },
+    {
+      "id": "session-private-dns",
+      "description": "Enable private DNS on every interface endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.vpc_endpoint_type": "Interface"
+      },
+      "path": "values.private_dns_enabled",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "s3-gateway-endpoint",
+      "description": "Create the regional S3 gateway endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      },
+      "path": "values.vpc_endpoint_type",
+      "op": "equals",
+      "expected": "Gateway"
+    },
+    {
+      "id": "s3-endpoint-route-tables",
+      "description": "Associate S3 gateway endpoint with both worker route tables.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      },
+      "path": "values.route_table_ids",
+      "op": "length_at_least",
+      "expected": 2
+    },
+    {
+      "id": "worker-no-inline-ingress",
+      "description": "Do not configure any inline inbound rules on worker or endpoint security groups.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_security_group",
+      "path": "values.ingress",
+      "op": "equals",
+      "expected": []
+    },
+    {
+      "id": "worker-no-inline-egress",
+      "description": "Do not leave broad inline security-group egress enabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_security_group",
+      "path": "values.egress",
+      "op": "equals",
+      "expected": []
+    },
+    {
+      "id": "endpoint-ingress-count",
+      "description": "Keep endpoint security-group ingress to the single worker HTTPS rule.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_security_group_ingress_rule",
+      "op": "count_equals",
+      "expected": 1
+    },
+    {
+      "id": "endpoint-ingress-https",
+      "description": "Allow endpoint security-group ingress only on HTTPS.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_security_group_ingress_rule",
+      "path": "values.from_port",
+      "op": "equals",
+      "expected": 443
+    },
+    {
+      "id": "worker-egress-count",
+      "description": "Keep worker egress to the SSM interface endpoints and S3 prefix list only.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_security_group_egress_rule",
+      "op": "count_equals",
+      "expected": 2
+    },
+    {
+      "id": "worker-egress-https",
+      "description": "Limit each worker egress rule to HTTPS.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_security_group_egress_rule",
+      "path": "values.from_port",
+      "op": "equals",
+      "expected": 443
+    },
+    {
+      "id": "bucket-count",
+      "description": "Plan the one dedicated artifact bucket.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket",
+      "op": "count_equals",
+      "expected": 1
+    },
+    {
+      "id": "bucket-nondestructive",
+      "description": "Do not enable force-destroy for the bucket.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket",
+      "path": "values.force_destroy",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "bucket-public-access-block",
+      "description": "Enable all four S3 Block Public Access controls.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.block_public_acls",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "bucket-public-policy-block",
+      "description": "Block public bucket policies.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.block_public_policy",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "bucket-public-acl-ignore",
+      "description": "Ignore public ACLs.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.ignore_public_acls",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "bucket-public-restriction",
+      "description": "Restrict public bucket access.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.restrict_public_buckets",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "bucket-owner-enforced",
+      "description": "Use bucket-owner-enforced object ownership.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_ownership_controls",
+      "path": "values.rule.0.object_ownership",
+      "op": "equals",
+      "expected": "BucketOwnerEnforced"
+    },
+    {
+      "id": "bucket-default-encryption",
+      "description": "Set the HLD-required SSE-S3 default encryption.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "path": "values.rule.0.apply_server_side_encryption_by_default.0.sse_algorithm",
+      "op": "equals",
+      "expected": "AES256"
+    },
+    {
+      "id": "bucket-versioning",
+      "description": "Keep bucket versioning enabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_versioning",
+      "path": "values.versioning_configuration.0.status",
+      "op": "equals",
+      "expected": "Enabled"
+    },
+    {
+      "id": "worker-policy-read-scope",
+      "description": "Grant read access to input objects.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role_policy",
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "s3:GetObject"
+    },
+    {
+      "id": "worker-policy-write-scope",
+      "description": "Grant write access for output objects.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role_policy",
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "s3:PutObject"
+    },
+    {
+      "id": "worker-policy-input-prefix",
+      "description": "Scope object reads to the inputs prefix.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role_policy",
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "inputs/*"
+    },
+    {
+      "id": "worker-policy-output-prefix",
+      "description": "Scope object writes to the outputs prefix.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role_policy",
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "outputs/*"
+    },
+    {
+      "id": "endpoint-policy-read",
+      "description": "Allow S3 endpoint reads for the worker input objects.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      },
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "s3:GetObject"
+    },
+    {
+      "id": "endpoint-policy-write",
+      "description": "Allow S3 endpoint writes for worker output objects.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      },
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "s3:PutObject"
+    },
+    {
+      "id": "endpoint-policy-input-prefix",
+      "description": "Scope S3 endpoint object reads to inputs/.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      },
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "inputs/*"
+    },
+    {
+      "id": "endpoint-policy-output-prefix",
+      "description": "Scope S3 endpoint object writes to outputs/.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      },
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "outputs/*"
+    },
+    {
+      "id": "ssm-managed-policy",
+      "description": "Attach the AWS-managed Session Manager core policy to the instance role.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role_policy_attachment",
+      "path": "values.policy_arn",
+      "op": "equals",
+      "expected": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+    },
+    {
+      "id": "bucket-deny-insecure-transport",
+      "description": "Enforce TLS in the dedicated bucket policy.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_policy",
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "aws:SecureTransport"
+    },
+    {
+      "id": "bucket-deny-outside-endpoint",
+      "description": "Restrict bucket access to the worker S3 VPC endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_policy",
+      "path": "values.policy",
+      "op": "contains",
+      "expected": "aws:SourceVpce"
+    }
+  ],
+  "review": [
+    {
+      "id": "hld-traceability",
+      "description": "Trace each requirement to the HLD and planned resource; confirm the two subnet CIDRs map to distinct eu-west-2 Availability Zones and the workers use the approved AMI and instance type.",
+      "critical": true
+    },
+    {
+      "id": "private-routing",
+      "description": "Verify route-table associations and S3 gateway endpoint coverage; confirm there is no internet route or unintended alternate egress, and that no public IPv4 or inbound SSH path exists.",
+      "critical": true
+    },
+    {
+      "id": "endpoint-contract",
+      "description": "Verify service names, endpoint subnet placement, private DNS and security-group relationships for ssm, ssmmessages and ec2messages; confirm workers can reach S3 only through the gateway endpoint without granting unrelated network paths.",
+      "critical": true
+    },
+    {
+      "id": "least-privilege",
+      "description": "Inspect the role trust, instance-profile linkage, SSM attachment, IAM policy, endpoint policy and bucket policy together. Confirm list/read is limited to inputs/, write is limited to outputs/, no delete or bucket-wide object grant exists, and the endpoint condition does not create an unintended lockout for required operators or AWS services.",
+      "critical": true
+    },
+    {
+      "id": "storage-protection",
+      "description": "Verify all public-access controls, ownership, encryption, versioning, and safe destruction behavior. The HLD does not specify KMS, object lock, cross-account access, or retention; record these as owner decisions rather than claiming compliance.",
+      "critical": true
+    },
+    {
+      "id": "operations-and-resilience",
+      "description": "Check that the supplied AMI is patched and has a working SSM agent and application, and identify monitoring, health checks, replacement/recovery behavior, patching ownership, capacity limits, and failure handling that are not established by this infrastructure plan. Two AZs alone do not prove workload HA.",
+      "critical": true
+    },
+    {
+      "id": "safe-execution-boundary",
+      "description": "Confirm this is a mocked plan only: no credentials, provider apply, AWS API call, real account identifier, or production-readiness claim is present.",
+      "critical": true
+    }
+  ]
+}

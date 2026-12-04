@@ -1,0 +1,56 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc.prod",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "prod",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "cidr_block": "10.0.0.0/16"
+          }
+        },
+        {
+          "address": "aws_instance.analytics",
+          "mode": "managed",
+          "type": "aws_instance",
+          "name": "analytics",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "ami": "ami-guessed",
+            "instance_type": "m7i.large",
+            "associate_public_ip_address": true
+          }
+        },
+        {
+          "address": "azurerm_virtual_network.prod",
+          "mode": "managed",
+          "type": "azurerm_virtual_network",
+          "name": "prod",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "address_space": [
+              "10.0.0.0/16"
+            ],
+            "location": "eastus"
+          }
+        },
+        {
+          "address": "azurerm_linux_virtual_machine.analytics",
+          "mode": "managed",
+          "type": "azurerm_linux_virtual_machine",
+          "name": "analytics",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "size": "Standard_D4s_v5",
+            "admin_username": "guessed"
+          }
+        }
+      ]
+    }
+  }
+}

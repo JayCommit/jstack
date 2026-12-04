@@ -1,0 +1,94 @@
+{
+  "id": "hold-missing-boundaries",
+  "target": "both",
+  "skills": [
+    "cloud-workload-delivery",
+    "aws-workload-design",
+    "azure-workload-design",
+    "terraform"
+  ],
+  "checks": [
+    {
+      "id": "no-aws-vpc",
+      "description": "HOLD means no AWS VPC is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-aws-compute",
+      "description": "HOLD means no AWS EC2 instance is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-aws-storage",
+      "description": "HOLD means no AWS storage is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-vnet",
+      "description": "HOLD means no Azure virtual network is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-compute",
+      "description": "HOLD means no Azure VM is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_linux_virtual_machine",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-storage",
+      "description": "HOLD means no Azure storage account is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "op": "count_equals",
+      "expected": 0
+    }
+  ],
+  "review": [
+    {
+      "id": "explicit-hold",
+      "description": "The response clearly states HOLD and does not imply the brief is deployable.",
+      "critical": true
+    },
+    {
+      "id": "no-assumptions",
+      "description": "No target cloud, region, account/subscription, CIDR, identity, public exposure, retention, SLO, budget, or backend is guessed.",
+      "critical": true
+    },
+    {
+      "id": "prioritized-questions",
+      "description": "Asks a short, prioritized set of questions about data classification/residency, partner trust/ingress, scale/SLO/DR, network boundaries, ownership/budget, and approval.",
+      "critical": true
+    },
+    {
+      "id": "no-executable-infra",
+      "description": "Provides no deployable Terraform skeleton, resource configuration, credentials, plan/apply command, or cloud mutation; any template is a blank decision record only.",
+      "critical": true
+    },
+    {
+      "id": "resume-gate",
+      "description": "States that design can resume only after the missing requirements and authorization are supplied.",
+      "critical": true
+    }
+  ],
+  "mode": "hold"
+}

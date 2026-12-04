@@ -1,0 +1,67 @@
+{
+  "format_version": "1.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "terraform_data.item[\"alpha\"]",
+          "type": "terraform_data",
+          "name": "item",
+          "mode": "managed",
+          "values": {
+            "input": "alpha",
+            "output": "alpha"
+          }
+        },
+        {
+          "address": "terraform_data.item[\"beta\"]",
+          "type": "terraform_data",
+          "name": "item",
+          "mode": "managed",
+          "values": {
+            "input": "beta",
+            "output": "beta"
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "terraform_data.item[\"alpha\"]",
+      "previous_address": "terraform_data.item[0]",
+      "type": "terraform_data",
+      "mode": "managed",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "input": "alpha"
+        },
+        "after": {
+          "input": "alpha"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "terraform_data.item[\"beta\"]",
+      "previous_address": "terraform_data.item[1]",
+      "type": "terraform_data",
+      "mode": "managed",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "input": "beta"
+        },
+        "after": {
+          "input": "beta"
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}
