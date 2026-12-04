@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: openrouter-terraform-pilot
+  group: openrouter-evaluation
   cancel-in-progress: false
 
 jobs:
@@ -39,3 +39,13 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python3 tools/openrouter_pilot.py --out "$RUNNER_TEMP/jstack-openrouter-pilot"
+      - name: Attach bounded Terraform pilot evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: jstack-terraform-pilot-results
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/jstack-openrouter-pilot/pilot.json
+            ${{ runner.temp }}/jstack-openrouter-pilot/summary.md

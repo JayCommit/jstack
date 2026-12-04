@@ -1,0 +1,72 @@
+name: Sequential OpenRouter project build
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/openrouter-project-build.yml
+      - tools/openrouter_project.py
+      - tools/openrouter_pilot.py
+      - tests/test_openrouter_project.py
+      - evals/project/aws-queue-worker/**
+      - skills/**
+  push:
+    branches: [main]
+    paths:
+      - evals/project/aws-queue-worker/launch.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('openrouter-project-check-{0}', github.event.number) || 'openrouter-evaluation' }}
+  cancel-in-progress: false
+
+jobs:
+  project:
+    if: github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned OpenCode CLI
+        run: npm install --global @opencode/cli@2.2.6
+      - name: Verify and install pinned Terraform
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --max-time 90 --output terraform.zip https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip
+          echo '1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437  terraform.zip' | sha256sum --check --strict
+          mkdir terraform-bin
+          unzip -q terraform.zip terraform -d terraform-bin
+          echo "$RUNNER_TEMP/terraform-bin" >> "$GITHUB_PATH"
+      - name: Check sequence without spending quota
+        run: |
+          python3 tools/openrouter_project.py --dry-run
+          python3 -m unittest discover -s tests -p test_openrouter_project.py -v
+        env:
+          JSTACK_TEST_TERRAFORM: ${{ runner.temp }}/terraform-bin/terraform
+      - name: Run the sequential project build
+        if: github.event_name != 'pull_request'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 tools/openrouter_project.py --out "$RUNNER_TEMP/jstack-project"
+      - name: Attach bounded project results
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: jstack-sequential-project-results
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/jstack-project/project-report.json
+            ${{ runner.temp }}/jstack-project/summary.md
+            ${{ runner.temp }}/jstack-project/aws-project.zip
