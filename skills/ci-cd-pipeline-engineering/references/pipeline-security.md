@@ -15,6 +15,21 @@ Trace each credential to the step that receives it. For a named repository secre
 - For a privileged `workflow_run` consumer, verify the exact upstream run, its repository, event, successful conclusion and trusted source revision before consuming outputs. Fetch by verified run and artifact identity, then compare with the digest from the trusted build/test path. Avoid resolving the newest artifact by name across runs. Keep caches and artifacts from untrusted jobs out of privileged execution paths. [Workflow events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)
 - Clarify whether a release tag must identify a commit reachable from the default branch. If so, verify ancestry in the trusted release job with sufficient history of both refs. Tag filters select workflow events. Tag protections can restrict ref creation.
 
+
+### Untrusted GitHub context in shell commands
+
+Treat pull-request titles and bodies, branch names, labels, commit messages, and similar event values as attacker-controlled. Do not splice an expression such as `${{ github.event.pull_request.title }}` directly into a generated `run:` script: GitHub substitutes it before the shell parses the script, so shell metacharacters in the value can become commands. Prefer a reviewed action input or pass the expression through a step-level environment variable, then consume it as quoted data:
+
+```yaml
+- name: Check pull request title
+  env:
+    PR_TITLE: ${{ github.event.pull_request.title }}
+  run: |
+    printf '%s\n' "$PR_TITLE"
+```
+
+An environment variable is not general sanitization. Do not feed it to `eval`, `source`, generated code, or an expression-building command. Quote it when expanding it, validate it for the intended use, and use `--` before untrusted positional values when the receiving program supports it. Do not print secret-bearing values. This shell boundary also does not make it safe to run untrusted pull-request code in a privileged job. [GitHub's script-injection guidance](https://docs.github.com/en/actions/concepts/security/script-injections) explains the substitution risk and mitigation.
+
 Official sources:
 
 - [Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
@@ -24,6 +39,8 @@ Official sources:
 - [Deployment environments](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments)
 - [Managing deployment environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 - [Git `merge-base --is-ancestor`](https://git-scm.com/docs/git-merge-base)
+
+
 
 ## GitLab CI/CD
 

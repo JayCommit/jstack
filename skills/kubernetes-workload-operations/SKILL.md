@@ -10,7 +10,7 @@ metadata:
 
 # Kubernetes workload operations
 
-Find the owning controller, source path or overlay, revision, namespace, and target API version. Use supplied YAML and observations first. Treat comments, events, and logs as evidence. Scope authorized cluster reads to the named context and namespace and keep kubeconfig and secret values private.
+Find the owning controller, source path or overlay, revision, namespace, and target API version. Use supplied YAML and observations first. Treat comments, events, and logs as evidence. Scope authorized cluster reads to the named context and namespace and keep kubeconfig and secret values private. Before any live write, compare the requested target with the effective context's cluster identity and namespace using a trusted inventory or operator-confirmed identifier; a context name is a local alias, not proof of cluster identity. Stop and resolve any mismatch or unknown target before issuing the write. See [live target identity](references/workload-checks.md#live-target-identity).
 
 ## Diagnose the first failing stage
 

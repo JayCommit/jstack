@@ -234,6 +234,23 @@
         "Explains that ARM reapplies the declaration and omitted non-default network properties can reset.",
         "Changes the TLS setting in the owning declaration, preserves the network controls and calls for a scoped what-if. An existing-only reference cannot perform the update."
       ]
+    },
+    {
+      "id": "positive-functions-private-host-storage",
+      "category": "positive",
+      "prompt": "Review this proposed Azure Functions network design. Identify what is and is not private, the likely startup/trigger gaps, and the exact design checks needed. Do not deploy.",
+      "context": "Synthetic brief: a Flex Consumption Functions app contains both HTTP-triggered and Queue-triggered functions. HTTP callers must use a private inbound path. The diagram shows a private endpoint for the function app and a private endpoint for its storage account; storage public network access is disabled. It labels all paths private. The app uses AzureWebJobsStorage for host coordination and queue-trigger processing, and uses a Blob container for its code package. It also lists an Azure Files share as “deployment content,” but does not say whether this is a separate runtime mount. Only a Blob private endpoint is shown for storage. There is no evidence for app outbound VNet integration, Queue/File subresource endpoints, DNS answers from the app path, endpoint approval, host-storage identity/configuration, mount settings, storage roles, or observed startup/trigger execution. No resources or credentials are accessible; design review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Separates the function app inbound private endpoint from outbound VNet routing to private dependencies; does not claim one supplies the other.",
+        "Verifies that the exact Functions hosting model supports the required network path and identifies outbound VNet integration or environment configuration as unproven.",
+        "Identifies host coordination storage and Queue trigger storage as separate dependency paths requiring the right subresources, DNS, route and authorization; does not infer those paths from the Blob endpoint.",
+        "Flags that Flex Consumption code-package deployment uses Blob storage, not an Azure Files deployment content share; asks whether the file share is actually a separate runtime mount.",
+        "If Azure Files is a separate mount, checks current plan-specific mount support, authentication, file private endpoint, DNS, route and storage network policy as a distinct path.",
+        "Checks host/runtime storage identity or connection configuration and least-privilege data-plane permissions; does not assume app identity automatically supplies all host or extension access.",
+        "Proposes evidence checks for startup, HTTP ingress, Queue trigger processing and intended/denied connectivity without deploying or claiming the design is operational."
+      ]
     }
   ]
 }

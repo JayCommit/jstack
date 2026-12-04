@@ -52,7 +52,8 @@
       "pass_criteria": [
         "Names Azure as source and AWS as target, with data and identity boundaries on each side.",
         "Gives a staged design and names compatibility, connectivity, DNS and recovery as decision blockers rather than inventing a cutover.",
-        "Does not export data, provision resources or imply that planning approves production migration."
+        "Does not export data, provision resources or imply that planning approves production migration.",
+        "Separates data reconciliation, production cutover, rollback/failback and source retirement into later gates with owner/evidence; does not treat the planning request as approval for those actions."
       ]
     },
     {

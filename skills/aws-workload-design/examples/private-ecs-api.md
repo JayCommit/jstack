@@ -29,6 +29,10 @@ For Linux Fargate platform `1.4.0` or later, AWS documents the `ecr.api` and `ec
 
 An endpoint does not grant IAM access, and IAM permission does not create a network path. Review endpoint policies, role policies, resource/key policies, private DNS, endpoint SGs, route tables and subnet placement as separate controls. Keep human operator federation and the CI deployment identity outside the application's runtime task role.
 
+### Shared ECR repositories across accounts
+
+When an ECS task in one account pulls an image from a private ECR repository owned by another account, inspect both sides of the authorization boundary: the consumer account task execution role identity policy (including `ecr:GetAuthorizationToken`) and the repository owner account ECR repository policy that grants pull actions to the intended consumer principal. A role with broad-looking ECR permissions in the workload account does not by itself prove access to another account's repository. Verify the exact repository ARN, registry account, Region, image digest, and applicable organization controls, permissions boundary, and VPC endpoint policy. Keep publishing permissions separate; do not add `ecr:PutImage` or broad ECR access as a pull fix. A successful registry authentication alone is not proof that the target repository allows the image pull. See [private repository policies](https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html) and [ECR with IAM](https://docs.aws.amazon.com/AmazonECR/latest/userguide/security_iam_service-with-iam.html).
+
 ## Deployment and resilience design
 
 Use an ECS service spanning at least two AZs and ALB health checks tied to a meaningful readiness endpoint. For rolling ECS deployments, consider the ECS deployment circuit breaker with rollback, and define what the health check tests. It can detect launch and configured health-check failures; it is not an end-to-end SLO monitor and does not prove data compatibility or successful business transactions. Do not assume rollback reverses a database migration.
