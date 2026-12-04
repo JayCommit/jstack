@@ -18,6 +18,17 @@ jstack packages bounded workflows as portable `SKILL.md` instructions with packa
 
 Structural checks and authoring reviews are useful evidence, but they do not establish that a model discovers or follows a skill, that a workflow is secure in a specific host, or that a skill improves task outcomes. See [trust and verification](docs/TRUST.md) and the [evaluation protocol](docs/EVALUATION.md).
 
+## Test results
+
+| Check | Observed result |
+| --- | --- |
+| Terraform state migration (Terraform 1.12.2, Linux) | **Pass.** Two resource addresses moved with no value changes. The control without `moved` blocks planned two creates and two destroys. |
+| Repository checks (Linux, Python 3.12) | **Pass.** 9 packages validated; 35 unit tests passed. |
+| Public v0.0.2 archives | **Pass.** All 9 ZIPs matched published checksums, rebuilt byte-for-byte, and installed and deactivated cleanly. |
+| Codex CLI and Grok Build behavior | **Not yet verified.** No scored baseline or skill-assisted results. |
+
+See the [test report](docs/TEST-RESULTS.md) for the tested revision, reproduction steps, and limits.
+
 ## Skill catalog
 
 | Skill | Job | Cases |
