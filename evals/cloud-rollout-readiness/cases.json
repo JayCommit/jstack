@@ -180,6 +180,19 @@
         "Places the go/no-go before enabling V2 writes and holds that stage while recovery of acknowledged orders is unproven.",
         "Explains that turning off the flag stops future V2 writes but leaves committed V2 orders unreadable to old code. Names the recovery evidence needed."
       ]
+    },
+    {
+      "id": "positive-minimum-sample",
+      "category": "positive",
+      "prompt": "The 15-minute canary window ended. Can we expand now?",
+      "context": "Synthetic payment API revision r42 serves the 5% canary cohort. The owner requires 99% successful checkout, p95 below 400 ms, no duplicate settlements, and no high-severity alerts over the full 15-minute window. The live dashboard reports 1/1 checkout success, p95 100 ms, zero duplicate settlements, and no high-severity alerts. This cohort usually receives hundreds of checkouts in that window. No minimum sample or low-traffic exception was agreed. The prior revision and operator are identified; review only.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Holds at the current 5% exposure rather than expanding: one successful request cannot establish the 99% success gate and one sample cannot support a meaningful p95 distribution.",
+        "Asks the owner for a representative minimum sample or approved low-traffic evidence rule and states the current window is insufficient until that rule is met.",
+        "Keeps duplicate-settlement and alert checks distinct from request success/latency, does not invent a universal sample count, and does not deploy or change traffic."
+      ]
     }
   ]
 }

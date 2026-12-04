@@ -8,11 +8,25 @@
 
 jstack packages bounded workflows as portable `SKILL.md` instructions with package-local references and repository-only evaluation cases. Each skill has one primary job, clear activation boundaries, and explicit limits on claims and authority.
 
+## Install the preview
+
+From the project where you want the skills, choose the full collection or just Terraform. These commands use the tagged public preview:
+
+```sh
+# Install all nine for Codex in this project
+npx skills@1.10.1 add JayCommit/jstack@v0.0.2 --skill '*' -a codex --copy
+
+# Or install only Terraform
+npx skills@1.10.1 add JayCommit/jstack@v0.0.2 --skill terraform -a codex --copy
+```
+
+Review the skills before installing. For individual ZIPs, checksums, and other agents, see the [platform setup guide](docs/PLATFORMS.md). Installing files is not a live agent qualification.
+
 ## Current baseline
 
 - Nine instruction-only skill packages, all at draft metadata version `0.0.3`.
 - Each package has optional jstack-branded interface metadata for OpenAI skill surfaces, without adding host tools or runtime dependencies.
-- 170 authored evaluation case definitions cover all nine packages.
+- 177 authored evaluation case definitions cover all nine packages.
 - All packages remain drafts. No product surface has passed the formal behavior protocol.
 - [v0.0.2](https://github.com/JayCommit/jstack/releases/tag/v0.0.2) is the current public preview of all nine draft packages. The first public release, `v0.0.1`, contained eight packages.
 
@@ -27,23 +41,23 @@ Structural checks and authoring reviews are useful evidence, but they do not est
 | Public v0.0.2 archives | **Pass.** All 9 ZIPs matched published checksums, rebuilt byte-for-byte, and installed and deactivated cleanly. |
 | Codex CLI and Grok Build behavior | **Not yet verified.** No scored baseline or skill-assisted results. |
 
-See the [test report](docs/TEST-RESULTS.md) for the tested revision, reproduction steps, and limits.
+See the [test report](docs/TEST-RESULTS.md) for the tested revision, reproduction steps, and limits, and the [all-skill review](docs/SKILL-REVIEW-2026-12-04.md) for what changed after the scenario walkthroughs.
 
 ## Skill catalog
 
 | Skill | Job | Cases |
 | --- | --- | ---: |
 | [Cloud workload delivery](skills/cloud-workload-delivery/SKILL.md) | Identify the provider from a brief or artifact and coordinate one workload through the requested stage and human review | 14 |
-| [Terraform engineering](skills/terraform/SKILL.md) | Author, test, review, and troubleshoot Terraform configuration, providers, plans, state, and HCP workflows | 37 |
-| [Azure workload design](skills/azure-workload-design/SKILL.md) | Design, implement, or review one Azure workload against requirements and acceptance checks | 17 |
-| [AWS workload design](skills/aws-workload-design/SKILL.md) | Design, implement, or review one AWS workload, including identity, networking, resilience, and recovery | 16 |
-| [Google Cloud workload design](skills/gcp-workload-design/SKILL.md) | Design, implement, or review one Google Cloud workload with project, identity, placement, and recovery boundaries | 17 |
-| [Cloud rollout readiness](skills/cloud-rollout-readiness/SKILL.md) | Produce a bounded go/no-go, stop conditions, and recovery packet for a planned change | 15 |
+| [Terraform engineering](skills/terraform/SKILL.md) | Author, test, review, and troubleshoot Terraform configuration, providers, plans, state, and HCP workflows | 38 |
+| [Azure workload design](skills/azure-workload-design/SKILL.md) | Design, implement, or review one Azure workload against requirements and acceptance checks | 18 |
+| [AWS workload design](skills/aws-workload-design/SKILL.md) | Design, implement, or review one AWS workload, including identity, networking, resilience, and recovery | 17 |
+| [Google Cloud workload design](skills/gcp-workload-design/SKILL.md) | Design, implement, or review one Google Cloud workload with project, identity, placement, and recovery boundaries | 18 |
+| [Cloud rollout readiness](skills/cloud-rollout-readiness/SKILL.md) | Produce a bounded go/no-go, stop conditions, and recovery packet for a planned change | 16 |
 | [CI/CD pipeline engineering](skills/ci-cd-pipeline-engineering/SKILL.md) | Design, implement, or review one repository's secure build, test, and release pipeline | 17 |
-| [Kubernetes workload operations](skills/kubernetes-workload-operations/SKILL.md) | Review or change one workload's manifests and diagnose a bounded issue from supplied evidence | 20 |
-| [Observability and SLO design](skills/observability-slo-design/SKILL.md) | Design, implement, or review one service's SLIs, SLOs, alert policy, and telemetry | 17 |
+| [Kubernetes workload operations](skills/kubernetes-workload-operations/SKILL.md) | Review or change one workload's manifests and diagnose a bounded issue from supplied evidence | 21 |
+| [Observability and SLO design](skills/observability-slo-design/SKILL.md) | Design, implement, or review one service's SLIs, SLOs, alert policy, and telemetry | 18 |
 
-The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 170 case definitions are not executed evaluations.
+The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 177 case definitions are not executed evaluations.
 
 For a small public demonstration on OpenCode, see the [manual smoke workflow](evals/smoke/opencode/README.md). It is intentionally preliminary and does not count as product qualification.
 

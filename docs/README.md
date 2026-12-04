@@ -14,6 +14,7 @@ This folder contains current authoring, evaluation, trust, compatibility, and re
 ## Evidence and release
 
 - [Test results](TEST-RESULTS.md) — observed checks, reproduction steps, and limits.
+- [All-skill review](SKILL-REVIEW-2026-12-04.md) — nine draft walkthroughs, improvements, and remaining verification.
 - [Evaluation protocol](EVALUATION.md) — case design, paired runs, scoring, and release gates.
 - [Compatibility](COMPATIBILITY.md) — documented, experimental, verified, and unsupported surfaces.
 - [Trust and verification](TRUST.md) — what repository, archive, and product checks establish.

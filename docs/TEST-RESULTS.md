@@ -25,6 +25,12 @@ Observed results, not planned evaluation rows. These checks do not establish mod
 
 On Linux with Python 3.12.16, all nine ZIPs from the [v0.0.2 release](https://github.com/JayCommit/jstack/releases/tag/v0.0.2) matched the published SHA-256 manifest. Each rebuilt byte-for-byte from the tag, installed into a fresh target, and deactivated into a backup. See the [release procedure](RELEASING.md) for the packaging commands. Matching checksums verify the downloaded bytes against the manifest, not a signed build attestation.
 
+## 2026-12-04: One-skill and full-collection installation
+
+The Vercel Skills CLI `1.10.1` on Linux with Node.js `24.22.3` discovered exactly nine skills in the public `v0.0.2` Git tag. In disposable project directories, the README's Codex-targeted commands (run with `-y` for the test) copied only Terraform in one setup and all nine in the other. Each installed directory under `.agents/skills/` matched the tagged source file-for-file, including package-local resources. Neither install used global scope.
+
+This checks the installer and file layout only. No Codex process was asked to discover, select, or run any of these installed skills.
+
 ## Agent evaluation status
 
 No scored Codex CLI or Grok Build runs are reported here. The Terraform CLI result shows the documented migration works for this fixture; it does not show whether an agent discovers or follows the skill or performs better with it. See the [roadmap](../ROADMAP.md) for the live-trial blocker and the [evaluation protocol](EVALUATION.md) for the paired baseline and skill-assisted runs required to make that claim.

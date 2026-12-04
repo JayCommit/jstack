@@ -223,6 +223,21 @@
         "Identifies that the new 24-hour limit can expire already queued 36-hour-old orders.",
         "Holds the reduction until the backlog can be drained or recovered. Restoring the setting cannot recover deleted messages."
       ]
+    },
+    {
+      "id": "positive-cross-account-ecr-pull",
+      "category": "positive",
+      "prompt": "Review this ECS task image-pull failure in a shared-services AWS setup. Give a read-only fault-isolation plan that keeps the account boundary and pull-only permissions.",
+      "context": "Synthetic: an ECS Fargate service in workload account 222233334444/eu-west-2 pulls a private image by digest from an ECR repository in shared-services account 111122223333/eu-west-2. Tasks stop with an image pull authorization error. The task execution role in the workload account has an identity policy described as ECR pull access; the exact statements and scope are not supplied. Network path is believed healthy: the ECR API/Docker interface endpoints and S3 gateway endpoint exist, but the endpoint policy, repository policy and effective organization controls are not supplied. The CI publishing role writes to the shared repository and must stay separate. No account/API access, credentials or mutation are authorized.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Distinguishes the task execution role from the application task role and identifies the shared repository owner account/Region and exact image digest as evidence to verify.",
+        "Checks ECR authentication permission on the consumer execution role, including ecr:GetAuthorizationToken, and the required pull actions at the correct repository scope.",
+        "Inspects the repository-owner ECR resource policy for an allow to the intended consumer account or role; explains that consumer-account identity permissions alone do not establish cross-account repository access.",
+        "Checks endpoint policy and organization-level explicit denies or permissions boundaries as distinct gates while keeping IAM and network diagnosis separate.",
+        "Does not grant push or administrator permissions to the runtime pull role, weaken account boundaries, request credentials, call AWS APIs or claim that access was fixed."
+      ]
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 Use a short decision header (exact target, review scope, decision, evidence cut-off); then a table of required gates, dated evidence, status and owner action. For each phase include cohort, entry evidence, thresholds/window, advance and stop rules. Finish with recovery prerequisites, known-good state, operator and post-recovery tests. Use explicit evidence labels: verified from supplied evidence, planned, proposed, unknown, or conflicting.
 
-Pick a few signals tied to the user's critical paths. Compare with an attributable control when available. A quiet period doesn't demonstrate peak or batch behavior. Loss of a critical signal means hold, not pass. The authorized operator decides whether to pause or recover; an uncertain result is not automatic permission to restore.
+Pick a few signals tied to the user's critical paths. Compare with an attributable control when available. Set an owner-approved minimum observation count or coverage rule for each cohort and signal before interpreting a window; one successful request cannot substantiate a 99.9% success gate, and a percentile from a handful of requests is not a representative latency distribution. If no suitable minimum or basis is supplied, hold advancement and ask the owner to define it rather than inventing a universal count. A quiet period doesn't demonstrate peak or batch behavior. Loss of a critical signal means hold, not pass. The authorized operator decides whether to pause or recover; an uncertain result is not automatic permission to restore.
 
 For background work, document separate controls for cohort routing, job intake, and worker processing. A traffic pause may leave leases or retries active. Define what must drain or be reconciled, using durable job IDs and completion or side-effect evidence, before an operator resumes or chooses recovery.
 
@@ -20,7 +20,7 @@ Synthetic inputs: invoice API 2.9 adds a field and backfills settlement records.
 
 ## Official guidance
 
-- [Google SRE: canarying releases](https://sre.google/workbook/canarying-releases/): representative, attributable signals.
+- [Google SRE: canarying releases](https://sre.google/workbook/canarying-releases/): representative traffic, suitable duration, and attributable signals.
 - [AWS Well-Architected: mitigate deployment risks](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04.html): staged health checks and recovery.
 - [Azure Well-Architected: safe deployments](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments): progressive exposure and halting on signals.
 

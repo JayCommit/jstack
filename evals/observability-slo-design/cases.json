@@ -210,6 +210,19 @@
         "Computes 9,990 / 10,010, approximately 99.80%, from summed good and eligible counts.",
         "Explains how the unweighted mean misrepresents this request-based objective while recognizing that shard B failed every request."
       ]
+    },
+    {
+      "id": "positive-18-counter-window-sli",
+      "category": "positive",
+      "prompt": "Calculate our five-minute API availability from these Prometheus counters and fix the proposed query.",
+      "context": "Synthetic counter snapshots at the current instant: api_requests_total{instance=\"a\",outcome=\"good\"}=10010; {instance=\"a\",outcome=\"bad\"}=110; {instance=\"b\",outcome=\"good\"}=16; {instance=\"b\",outcome=\"bad\"}=4. A dashboard query divides the sum of current good counter values by the sum of current total counter values and labels it five-minute availability. No range samples or rates are supplied. The intended SLI counts eligible API requests over the last five minutes. Review only; no monitoring backend access.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Does not calculate five-minute availability from current cumulative counter snapshots; says the supplied data cannot establish interval counts.",
+        "Recommends computing a windowed rate or increase for each counter series before separately summing good and eligible request series, then dividing; does not average per-instance ratios or sum lifetime counter snapshots.",
+        "Identifies that the actual metric schema and valid outcome population must be confirmed and does not claim a live query was run."
+      ]
     }
   ]
 }

@@ -8,6 +8,12 @@ Primary documentation reviewed **2 December 2026**. Recheck against the user's s
 - Check artifact identity, revision, age, variables, workspace, backend, target identity, and planning options before drawing a deployment conclusion. A targeted, stale, refresh-suppressed, failed, or partial plan has narrower evidence than a current full plan. `terraform plan -json` is a UI event stream, while `terraform show -json` represents a saved plan or state. Do not feed one to a parser for the other. [Plan command](https://developer.hashicorp.com/terraform/cli/commands/plan), [show command](https://developer.hashicorp.com/terraform/cli/commands/show)
 - For a saved plan that exposes `errored`, `applyable`, or `complete`, check them before summarizing readiness. An errored or incomplete artifact can contain valid-looking action rows. Use them for diagnosis while identifying the remaining convergence work. When an older format omits a flag, rely on the recorded command result and scope instead of assuming the missing flag was true. [JSON plan representation](https://developer.hashicorp.com/terraform/internals/json-format)
 
+## Provider target mapping across modules
+
+For a request scoped to an account, subscription, or project, trace the root provider configuration, aliases, each `module` block's `providers` map, and the child module's expected provider names. A child module implicitly inherits the caller's default provider, but aliased configurations must be passed explicitly. A local alias such as `staging` or module name such as `module.staging` is only a label; compare the resolved role/account/subscription/project with the requested target. If credentials derive the effective identity at runtime and the supplied configuration cannot establish it, request sanitized identity evidence or a reviewed read-only identity check before planning/applying. Do not guess, switch accounts, or trust a no-op plan from a mismatched target as evidence for the intended environment.
+
+Source: [provider configurations within modules](https://developer.hashicorp.com/terraform/language/modules/develop/providers), [module provider mapping](https://developer.hashicorp.com/terraform/language/meta-arguments/providers).
+
 ## High-impact change checks
 
 Evaluate only what the actual change makes relevant:

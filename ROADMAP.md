@@ -22,7 +22,7 @@ The public repository is [github.com/JayCommit/jstack](https://github.com/JayCom
 
 ## Evaluation capacity
 
-For a skill with `N` cases, the formal protocol uses `4 × N` fresh runs per product. The current draft has 37 Terraform cases and 20 Kubernetes cases, or 228 runs per product for the pair. The full 170-case catalog would require 680 runs per product and 1,360 across two. These are qualification estimates. The earlier plans cover the 161 cases bound to the published v0.0.2 artifacts.
+For a skill with `N` cases, the formal protocol uses `4 × N` fresh runs per product. The current draft has 38 Terraform cases and 21 Kubernetes cases, or 236 runs per product for the pair. The full 177-case catalog would require 708 runs per product and 1,416 across two. These are qualification estimates. The earlier plans cover the 161 cases bound to the published v0.0.2 artifacts.
 
 ## Scope control
 

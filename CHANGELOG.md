@@ -2,6 +2,8 @@
 
 ## Unreleased (0.0.3 drafts)
 
+- Exercise all nine drafts against synthetic problems and tighten their guidance and regression criteria. Document the observed scope and pilot limits. Add tested project-local install commands for the full public preview or Terraform only.
+
 - Correct target selection, retention and rollback guidance, IAM retries, image-pull diagnosis, OIDC subjects, and fleet SLI calculations. Add one regression case per skill and reject missing Region values in the Terraform starter.
 
 - Clarify skill activation, cloud target selection, and specialist handoffs.

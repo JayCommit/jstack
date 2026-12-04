@@ -2,6 +2,10 @@
 
 Reviewed **3 December 2026**. These are diagnostic prompts, not a baseline to apply to every workload. Check the API and feature behavior for the target Kubernetes version; managed distributions can add different defaults, controllers, or support windows.
 
+## Live target identity
+
+A kubeconfig context is a convenient local name that groups a cluster reference, user, and namespace. Treat the name (even one called `production`) as an alias, not as proof of the destination. Before a live write, compare the requested cluster and namespace against the effective context's cluster reference and trusted endpoint or provider resource identity. If the mapping is missing, changed, or inconsistent, stop before the write and resolve the intended context with the owner. Inspect only the minimum context metadata needed; do not expose credential fields, tokens, certificates, or exec-plugin secrets. Kubernetes context model: [Organizing Cluster Access Using kubeconfig Files](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/).
+
 ## Workload identity and rollout
 
 - Confirm the controller's selector matches the Pod-template labels. Treat changes to an established selector or StatefulSet identity as migration-sensitive; inspect the exact API restrictions and existing object before proposing a replacement.

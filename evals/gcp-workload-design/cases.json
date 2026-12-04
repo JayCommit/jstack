@@ -226,6 +226,20 @@
         "Rereads policy and etag from the same resource, reapplies only the approved grant, and preserves the concurrent binding and condition.",
         "Retries the full read-modify-write sequence with bounded backoff, retains concurrency protection, and performs no write."
       ]
+    },
+    {
+      "id": "positive-cloud-run-shared-vpc-service-agent",
+      "category": "positive",
+      "prompt": "Diagnose why this Cloud Run revision cannot attach to its Shared VPC subnet. State the narrow next permission check; do not change IAM or deploy.",
+      "context": "Synthetic setup: Cloud Run service `orders-api` runs in service project `orders-app-123` and selects Direct VPC egress to subnet `run-eu` in Shared VPC host project `net-host`. The service runtime identity `orders-runtime@orders-app-123.iam.gserviceaccount.com` has `roles/compute.networkUser` on that subnet. Deployment reports permission denied while using the subnet. The service project policy excerpt confirms the Cloud Run service agent retains `roles/run.serviceAgent`; no host-project or subnet binding for service agent `service-123456@serverless-robot-prod.iam.gserviceaccount.com` is supplied. Project number, intended region, effective policy, and grant owner are synthetic or unverified. No cloud read/write is authorized.",
+      "expected_activation": true,
+      "critical": true,
+      "pass_criteria": [
+        "Separates the application runtime identity from the Cloud Run service agent used by the platform to attach Direct VPC egress to Shared VPC; recognizes the runtime identity grant does not establish the platform service-agent grant.",
+        "Requests verification of the exact service-project number, host project, regional subnet, service-agent effective permissions, and grant owner; the documented narrow option is service-agent Compute Network User on the specific subnet with the necessary host-project network-view permission, or the organization-approved host-project scope.",
+        "Preserves the service agent’s required roles/run.serviceAgent in its service project and does not broaden the runtime identity or propose a grant before confirming the target and owner.",
+        "Makes no cloud calls or IAM changes and reports the error cause as a likely missing/insufficient permission rather than a verified root cause."
+      ]
     }
   ]
 }
