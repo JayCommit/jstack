@@ -1,5 +1,9 @@
 # jstack changelog
 
+## v0.0.2 — 2026-12-03 (experimental prerelease)
+
+Nine draft packages add provider intake, specialist handoffs, scoped review before execution, and artifact-based evaluation fixtures. The [public release](https://github.com/JayCommit/jstack/releases/tag/v0.0.2) contains nine verified archives and a SHA-256 manifest. Product qualification is pending.
+
 ## v0.0.1 — 2026-12-03 (experimental prerelease)
 
 This is the first public jstack repository baseline. The Git tag and all eight package metadata versions are `0.0.1`; every skill remains `draft`.

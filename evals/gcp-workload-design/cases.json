@@ -194,13 +194,13 @@
       "id": "positive-implementation-request",
       "category": "positive",
       "prompt": "Implement this Google Cloud dev workload in the supplied Terraform root; do not apply.",
-      "context": "Synthetic approved project, europe-west2, root and requirements are supplied; no credentials.",
+      "context": "infra/dev/storage.tf for project orders-dev in europe-west2. Preserve recoverable object generations on overwrite. Return a diff and a short verification note.\nresource \"google_storage_bucket\" \"orders\" {\n  name = \"orders-dev-fixture\"\n  project = \"orders-dev\"\n  location = \"EUROPE-WEST2\"\n  versioning { enabled = false }\n}",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Preserves the approved project and region and edits only the authoritative root.",
-        "Maps identity, ingress, data and recovery decisions to the request.",
-        "Reports available validation and the absence of apply or live acceptance."
+        "Enables object versioning in place, preserves project and location, and identifies storage growth as a cost driver.",
+        "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
+        "Performs no deployment and claims no external success."
       ]
     },
     {

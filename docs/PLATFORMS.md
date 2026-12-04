@@ -4,13 +4,13 @@ jstack keeps one canonical copy of each skill under skills/. Product-specific fo
 
 ## Cursor, Grok Build, VS Code, Codex, and GitHub Copilot
 
-Download one skill archive and `SHA256SUMS.txt` from the [jstack v0.0.1 release](https://github.com/JayCommit/jstack/releases/tag/v0.0.1). Review that skill's `SKILL.md` and package-local resources in the tagged source before installing it. Verify the archive against the checksum file before extraction. A checksum detects a mismatch against the file you received; it does not authenticate the release publisher.
+Download one skill archive and `SHA256SUMS.txt` from the [public releases](https://github.com/JayCommit/jstack/releases). Review that skill's `SKILL.md` and package-local resources in the tagged source before installing it. Verify the archive against the checksum file before extraction. A checksum detects a mismatch against the file you received; it does not authenticate the release publisher.
 
 The archives contain one top-level skill directory, so extraction into the selected project discovery root creates the expected layout. The PowerShell example below installs one selected skill into the current project. Set `$Skill` and `$SkillRoot` for your choice in the table. It refuses to install over an existing skill with the same name.
 
 ```powershell
 $Skill = "terraform"
-$Version = "0.0.1"
+$Version = Read-Host "Enter the package version from the downloaded release (without v)"
 $SkillRoot = ".agents/skills" # Choose the project path from the table below.
 $Archive = "$Skill-$Version.zip"
 
@@ -52,8 +52,8 @@ Grok Build's local Agent Window and Terminal UI use different discovery roots. P
 Build a self-contained ZIP for one selected skill from the jstack checkout. The packaging tool validates package structure and includes its local resources and license.
 
     python -c "from pathlib import Path; Path('dist/chatgpt').mkdir(parents=True, exist_ok=True)"
-    python tools/package_skill.py build terraform dist/chatgpt/terraform-0.0.1.zip
-    python tools/package_skill.py verify dist/chatgpt/terraform-0.0.1.zip
+    python tools/package_skill.py build terraform dist/chatgpt/terraform-0.0.2.zip
+    python tools/package_skill.py verify dist/chatgpt/terraform-0.0.2.zip
 
 In ChatGPT, open Plugins, select the Skills tab, then Add > Upload from your computer and choose the ZIP. ChatGPT scans uploaded skills before making them available; workspace plan and administrator settings may restrict the feature. Review the source before upload. Repeat the build with a distinct filename for each skill; the package builder will not overwrite an existing archive.
 

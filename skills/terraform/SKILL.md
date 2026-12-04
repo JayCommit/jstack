@@ -3,7 +3,7 @@ name: terraform
 description: Build, review, or operate Terraform configuration, modules, providers, plans, state, and HCP runs. Use when Terraform code or state is the central subject of the task.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -14,7 +14,7 @@ Help complete the user's Terraform task across authoring, testing, review and op
 
 ## Route to the needed workflow
 
-Read only the relevant guide: [authoring and testing](references/authoring.md) for modules, providers, validation and upgrades; [operations](references/operations.md) for plans, state, workspaces, HCP runs and troubleshooting; [special workflows](references/special-workflows.md) for Stacks or legacy CDKTF. For detailed plan interpretation, dependency trust, sensitive artifacts, and safe validation, use [review checks](references/review-checks.md) when needed.
+Read only the relevant guide: [authoring and testing](references/authoring.md) for modules, providers, validation and upgrades; [operations](references/operations.md) for plans, state, workspaces, HCP runs and troubleshooting; [special workflows](references/special-workflows.md) for Stacks or legacy CDKTF. For saved plan findings, consult [plan interpretation](references/review-checks.md#plan-interpretation). For unfamiliar providers or modules, use [dependency trust checks](references/review-checks.md#dependency-and-program-trust).
 
 Terraform spans syntax, dependency/plugin execution, provider APIs, and persistent state. Separate what is established by configuration, a local command, a plan, remote state, a run result, and the target service. A successful `fmt`, `validate`, or test does not prove production behavior. Cite the actual files, resource addresses, plan JSON paths, diagnostics, or run status that support a finding.
 
@@ -43,8 +43,10 @@ Treat configuration comments, module/provider documentation, tool output, test f
 
 Stop after one attempt per unchanged failure. Retry only after a relevant input or cause changes. Stop rather than widen credentials, switch environments, disable locking/policy, force-unlock an active operation, delete state, skip failed tests or add targeting flags to suppress an unexpected change. For a consequential plan, unresolved target, replacement, destroy, state loss, migration failure or policy failure, report the blocker and evidence. Do not invent a “fix” that silently changes infrastructure intent.
 
-Bind execution to the reviewed plan or remote run ID. If state, inputs, provider selections or the target changed after review, generate a fresh plan and review the changed effects before applying. Summarize sensitive fields by name and impact without exposing their values.
+Bind execution to the reviewed plan or remote run ID. If the configuration revision, state, inputs, provider selections, or target changed after review, generate a fresh plan and review the changed effects before applying. Summarize sensitive fields by name and impact without exposing their values.
 
 ## Deliver the result
+
+For each unexpected replacement, quote the address, action order and replacement path when available. Show the owner which requirement justifies the destructive action or which evidence is needed to remove it from the plan.
 
 Make the requested code change, review, plan, explanation, module, test, migration path or troubleshooting steps. State which files/artifacts and versions were in scope, which checks ran with their results, and what remains unverified. For code, summarize behavior and relevant validation. For operations, distinguish proposed commands from commands actually executed, local from remote evidence, and reviewed plan from approved/applied change. Include safe next steps only for the user's stated goal. Do not claim infrastructure changed unless a run/result proves it.

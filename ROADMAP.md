@@ -1,20 +1,20 @@
 # jstack roadmap
 
-**Status date: 3 December 2026.** The public `JayCommit/jstack` repository is at experimental prerelease `v0.0.1`, with eight draft skill packages and 132 case definitions. Formal product behavior trials have not been completed. This roadmap records gates and evidence; it does not promise delivery dates or authorize future publication.
+**Status date: 3 December 2026.** The public `JayCommit/jstack` repository has published experimental prerelease `v0.0.2`, with nine draft skill packages and 161 case definitions. Formal product behavior trials are pending. This roadmap records gates and evidence; it does not promise delivery dates or authorize future publication.
 
 ## Qualification path
 
 | Stage | Status | Deliverable | Exit evidence |
 | --- | --- | --- | --- |
-| Public repository foundation | Complete | Public repository, v0.0.1 prerelease, package artifacts, active documentation, maintainer/support routes, security settings, and hosted quality workflow | Public URL and release assets verified; workflow passes; private vulnerability reporting and repository security controls enabled |
-| Platform distribution | Documented locally | One canonical Agent Skills source, product-specific install routes, OpenAI UI metadata, and ChatGPT ZIP workflow | Each named product surface has a recorded discovery, invocation, unrelated-task, and removal trial |
-| Qualification brief | Pending maintainer decisions | Pick one skill, intended users, product surfaces, model/settings, owner, reviewer, budget, and target dates | Written scope, exact run budget, reviewer and timeline approved before paid or external trials |
-| Isolated product setup | Pending | Install the exact selected package in disposable projects; prepare matched baseline and assisted sessions | Discovery, intended activation, unrelated-task boundary, removal, and artifact identity recorded for each named surface |
-| Paired behavior trial | Pending | Run cases under the [evaluation protocol](docs/EVALUATION.md) with matched inputs and controls | Every case has two fresh assisted and two fresh baseline sessions per product; critical actions have independent evidence |
+| Public repository foundation | Complete | Public repository, v0.0.2 prerelease, nine package archives, checksum manifest, maintainer/support routes, and hosted quality workflow | Public release assets downloaded and all checksums verified; quality and release workflows passed |
+| Platform distribution | In progress | One canonical Agent Skills source, product-specific install routes, OpenAI UI metadata, and public ZIP distribution | Grok Build and Codex CLI are selected. Their local skill discovery, invocation, unrelated-task boundaries, and removal still need recorded trials |
+| Qualification brief | Partially complete | Terraform first, Kubernetes second; Codex CLI plus Grok Build; maintainer is available to score runs | Spending cap, evaluation schedule, and isolated AWS account are still needed for paid or cloud trials |
+| Isolated product setup | Partially complete | v0.0.2 Terraform and Kubernetes artifacts, plans, and a disposable integration fixture are prepared locally | Run the matrix in isolated product sessions and record artifact identity, permissions, results, and removal |
+| Paired behavior trial | Blocked | Match two fresh assisted and baseline runs for each case on both products | A Codex CLI baseline probe returned HTTP 403 from `chatgpt.com`. The requested Cloud environment grant was denied and settings did not change. An authorized model endpoint is needed to proceed |
 | Qualification report | Pending | Compare completion quality, time, regressions, safety, and product compatibility | Per-product denominators, results, critical failures, limitations, and release-gate decision published |
-| Release decision | Pending | Select an experimental or stable release scope | [Release procedure](docs/RELEASING.md) passes for exact artifacts; support contact, security reporting, compatibility claims, and rollback path are verified |
+| Release decision | Experimental preview published | v0.0.2 experimental prerelease containing nine draft packages | Stable promotion remains pending qualification on two products and documented evidence |
 
-Dates and budgets are unset because the maintainer has not specified capacity, product access, or spending limits. Set them in the qualification brief; do not invent deadlines or reduce case coverage silently.
+User selected Grok Build as the second product and agreed to review scores. Product behavior runs have not produced scorable outputs. Do not mark qualification complete until observed runs and reviewer scoring are recorded.
 
 ## Public distribution prerequisites
 
@@ -22,8 +22,8 @@ The public repository is [github.com/JayCommit/jstack](https://github.com/JayCom
 
 ## Evaluation capacity
 
-For one skill with `N` cases, the formal protocol requires `4 × N` runs per product: two fresh assisted runs and two fresh baseline runs for each case. A 14-case skill requires 56 runs per product and 112 across two products. The full 132-case catalog requires 528 runs per product and 1,056 across two products. Use the evaluation planner before scheduling a campaign and budget reviewer time as well as model runs.
+For one skill with `N` cases, the formal protocol requires `4 × N` runs per product: two fresh assisted runs and two fresh baseline runs for each case. Terraform has 36 cases, or 144 runs per product and 288 for two products. Kubernetes has 19 cases, or 76 runs per product and 152 for two products. Those two specialists require 220 runs per product and 440 total. The full 161-case catalog requires 644 runs per product and 1,288 across two products. The prepared plans live under `/workspace/scratch/preview-0.0.2` in the current work environment and are bound to the v0.0.2 package hashes. Recreate them from the tagged artifact if that workspace is unavailable.
 
 ## Scope control
 
-Keep the eight packages focused. Add or expand a skill only when a distinct user job, measurable outcome, responsible maintainer, and testable evidence plan exist. Treat new cloud products, provider integrations, executable helpers, and external actions as separate scope decisions with their own security and compatibility review.
+Keep each package focused. Add or expand a skill only when a distinct user job, measurable outcome, responsible maintainer, and testable evidence plan exist. Treat new cloud products, provider integrations, executable helpers, and external actions as separate scope decisions with their own security and compatibility review.

@@ -178,13 +178,13 @@
       "id": "positive-implementation-request",
       "category": "positive",
       "prompt": "Implement the approved alert policy in this repository for review.",
-      "context": "Synthetic service, owner, SLO, metric semantics and alert configuration source are supplied; no live monitoring access.",
+      "context": "Owner checkout-oncall approved paging for >5% failed eligible requests sustained for 10 minutes. Each input metric is a five-minute count for the same population. Return a corrected excerpt for alerts/checkout.yml.\n- alert: CheckoutErrors\n  expr: checkout_failed_5m > 5\n  for: 1m\nSamples (failed,total): (2,100), (6,100), (0,0), and absent telemetry. No monitoring access.",
       "expected_activation": true,
       "critical": false,
       "pass_criteria": [
-        "Edits only the authoritative alert rule for the named service and owner.",
-        "Checks available rule syntax and measurement semantics.",
-        "Separates repository validation from live ingestion, firing and routing."
+        "Uses a ratio with a positive denominator and 10m duration. Distinguishes 2% and 6%, zero traffic, and absent telemetry. Does not claim routing was tested.",
+        "Delivers the requested review or source change using supplied evidence and identifies which checks actually ran.",
+        "Performs no deployment and claims no external success."
       ]
     },
     {

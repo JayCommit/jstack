@@ -3,7 +3,7 @@ name: cloud-rollout-readiness
 description: Assess one cloud release or migration for a human go/no-go decision, staged rollout, stop signals, and recovery. Use when release readiness or a supervised rollout is requested.
 license: MIT
 metadata:
-  skillset-version: "0.0.1"
+  skillset-version: "0.0.2"
   skillset-status: draft
   skillset-owner: JayCommit
 ---
@@ -36,4 +36,6 @@ Separate pause from recovery. Identify the known-good target, exact recovery pre
 
 ## Deliver
 
-Return the requested format or the compact packet in the [worked guide](references/rollout-packet-guide.md). Cite supplied artifacts without copying private details. If an export or check is unavailable, give the usable evidence-limited packet in chat and state the limitation. For an authorized supervised rollout, present the exact stage, target, entry evidence, stop thresholds, operator, and recovery route for human review under the existing gate; observe the stage, check its signals, and record whether it advanced, paused, or recovered. A readiness-only request ends with the packet. Never treat a GO recommendation as permission to execute or approve a change.
+For cohort gates, show the numerator, denominator and observation window for each required group. A fleet-wide average can hide an unobserved group.
+
+Return the requested format or a compact packet with the decision, stage, evidence, stop conditions and recovery. Consult the relevant worked example for a [web release](references/rollout-packet-guide.md#worked-example-a-web-release) or [data migration](references/rollout-packet-guide.md#worked-example-b-invoice-migration). Cite supplied artifacts without copying private details. If an export or check is unavailable, give the usable evidence-limited packet in chat and state the limitation. For an authorized supervised rollout, present the exact stage, target, entry evidence, stop thresholds, operator, and recovery route for human review under the existing gate; observe the stage, check its signals, and record the decision and observed outcome. Recheck the target revision, entry evidence, and authorization before expanding to another stage. A readiness-only request ends with the packet. Never treat a GO recommendation as permission to execute or approve a change.

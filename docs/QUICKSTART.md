@@ -2,8 +2,8 @@
 
 ## Try one skill safely
 
-1. Choose a single workflow from the [catalog](../README.md).
-2. Read that package's `SKILL.md` and each referenced file under the same package.
+1. Download a versioned archive and its SHA-256 manifest from the [public releases](https://github.com/JayCommit/jstack/releases). Follow the [platform setup guide](PLATFORMS.md) to verify its digest and install it in a disposable project. Choose a single workflow from the [catalog](../README.md).
+2. Read that package's `SKILL.md` and the references relevant to your task.
 3. Use a synthetic or sanitized request in a disposable project. Do not provide cloud credentials for an offline review.
 4. Check whether the skill activates for the intended task, stays out of an unrelated task, and asks for missing inputs rather than inventing them.
 5. Compare the proposed output with the supplied evidence and run only checks you are authorized to run. Label unperformed checks clearly.
