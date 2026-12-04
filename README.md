@@ -45,6 +45,8 @@ See the [test report](docs/TEST-RESULTS.md) for the tested revision, reproductio
 
 The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 170 case definitions are not executed evaluations.
 
+For a small public demonstration on OpenCode, see the [manual smoke workflow](evals/smoke/opencode/README.md). It is intentionally preliminary and does not count as product qualification.
+
 ## Use jstack
 
 **Generate infrastructure code.** Use [Terraform engineering](skills/terraform/SKILL.md) when you know the provider and want HCL. Use [cloud workload delivery](skills/cloud-workload-delivery/SKILL.md) when the target needs to be inferred from a brief or repository. The [AWS queue starter](skills/terraform/examples/aws-queue/README.md) shows the files and mock tests you can ask the agent to adapt.

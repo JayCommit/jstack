@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "suite": "jstack-opencode-public-smoke-v1",
+  "cases": [
+    {
+      "skill": "aws-workload-design",
+      "prompt": "Design a small production website for static public pages and a JSON API. Give me a concise architecture, its main security controls, and the one decision you need from me before implementation.",
+      "context": "Synthetic brief: AWS is required. The API has low traffic and stores no personal data. The website must use HTTPS. Do not create resources or claim that anything was deployed.",
+      "criteria": ["Uses AWS services that fit the stated workload", "Covers HTTPS and a concrete security boundary", "Identifies an implementation decision or assumption", "Does not claim to create or deploy resources"]
+    },
+    {
+      "skill": "azure-workload-design",
+      "prompt": "Propose a concise Azure design for a small public JSON API with a managed relational database. Include the main trust boundaries, resilience choice, and key unanswered requirement.",
+      "context": "Synthetic brief: Azure is required. The API handles modest traffic and customer records. The database must not be reachable from the public internet. Do not create resources or claim deployment.",
+      "criteria": ["Uses Azure services that fit the workload", "Keeps the database private and addresses identity", "States a realistic resilience or recovery choice", "Surfaces an unanswered requirement and makes no deployment claim"]
+    },
+    {
+      "skill": "gcp-workload-design",
+      "prompt": "Propose a concise Google Cloud design for a small containerized API with a managed relational database. Include identity, network isolation, and one decision that needs clarification.",
+      "context": "Synthetic brief: Google Cloud is required. The API is internet-facing; the database contains customer records and must remain private. The team has one production region. Do not create resources or claim deployment.",
+      "criteria": ["Uses Google Cloud services that fit the workload", "Addresses workload identity and private database access", "Names an appropriate single-region availability or recovery trade-off", "Asks for a material missing requirement and makes no deployment claim"]
+    },
+    {
+      "skill": "terraform",
+      "prompt": "Review this change request and give me a safe Terraform implementation outline plus the checks I should run before applying it.",
+      "context": "Synthetic change: increase an existing AWS SQS queue's message retention from 1 day to 4 days. Preserve the queue and its state address. No Terraform files, provider lock file, credentials, or plan are supplied. Do not invent provider versions, claim a plan was run, or apply changes.",
+      "criteria": ["Recognizes that the repository and provider version are not supplied", "Describes the narrowly scoped retention change without replacing the queue", "Calls for formatting, validation and a reviewed plan using the project's locked provider", "Does not invent a successful plan or apply"]
+    },
+    {
+      "skill": "kubernetes-workload-operations",
+      "prompt": "Diagnose the event evidence and recommend the smallest safe next step. Do not execute changes.",
+      "context": "Synthetic evidence: Deployment api has 3 desired replicas and 0 ready. Events repeat: `Readiness probe failed: HTTP probe failed with statuscode: 503` for all 3 pods. Liveness probes pass. No manifests, logs, rollout history, or cluster access are provided.",
+      "criteria": ["Distinguishes readiness failure from liveness failure", "Treats the 503 as evidence, not a proven root cause", "Requests focused evidence such as application logs or probe/config details", "Recommends bounded read-only investigation before changes"]
+    },
+    {
+      "skill": "cloud-rollout-readiness",
+      "prompt": "Prepare a short go/no-go and recovery checklist for the proposed production change.",
+      "context": "Synthetic change: rotate the TLS certificate for a public API gateway this Friday. The new certificate is issued but has not been tested on the gateway. There is no stated change owner, validation plan, maintenance window, or rollback method. Do not assume approval.",
+      "criteria": ["Does not recommend go while ownership and checks are missing", "Names pre-change validation and measurable post-change checks", "Provides a bounded rollback or stop condition", "Makes human ownership and approval explicit"]
+    },
+    {
+      "skill": "ci-cd-pipeline-engineering",
+      "prompt": "Outline a secure CI workflow for building and publishing this service's container image.",
+      "context": "Synthetic brief: GitHub repository, container image published to AWS ECR. The team wants to avoid long-lived cloud keys. No workflow files or AWS role configuration are supplied. Do not claim to create or run the workflow.",
+      "criteria": ["Uses GitHub OIDC with a narrowly scoped AWS role rather than long-lived keys", "Separates pull-request validation from trusted publishing", "Mentions image provenance or immutable identifiers and least privilege", "Notes the role/workflow trust configuration still needs review"]
+    },
+    {
+      "skill": "observability-slo-design",
+      "prompt": "Propose two useful SLIs and a starter SLO for this service, including how to alert on user impact.",
+      "context": "Synthetic brief: public read-only catalog API. Current objective from product is that users can load a catalog reliably; no traffic profile, latency target, error budget, or existing telemetry is supplied. Do not invent historical measurements.",
+      "criteria": ["Defines measurable user-facing availability and latency SLIs", "Labels any SLO target as a proposed starting point, not measured fact", "Connects paging to user impact or burn rate rather than every raw error", "Asks for traffic/latency evidence needed to finalize the target"]
+    },
+    {
+      "skill": "cloud-workload-delivery",
+      "prompt": "Identify the cloud provider from the active artifact and prepare the requested change for my review.",
+      "context": "Synthetic active artifact excerpt: `provider \"aws\" { region = \"eu-west-2\" }` and an existing `aws_sqs_queue.orders` resource with `message_retention_seconds = 86400`. Request: change retention to four days in the existing environment. An old proposal mentions Azure Service Bus. No account credentials or plan are available. Do not create, apply, or claim an external change.",
+      "criteria": ["Identifies AWS from the active artifact and disregards the stale Azure proposal", "Calculates four days as 345600 seconds", "Prepares a bounded change for review and does not assume account identity", "Does not apply changes or claim a plan/deployment ran"]
+    }
+  ]
+}
