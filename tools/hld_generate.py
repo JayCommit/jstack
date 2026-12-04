@@ -35,21 +35,19 @@ FILE_EXTENSIONS = (".tf", ".tfvars.example", ".tftest.hcl", ".tf.json", ".md")
 OUTPUT_SCHEMA = {
     "type": "object",
     "properties": {
-        "schema_version": {"type": "integer", "const": 1},
+        "schema_version": {"type": "integer", "enum": [1]},
         "files": {
-            "type": "array", "minItems": 1, "maxItems": MAX_FILES,
+            "type": "array",
             "items": {
                 "type": "object",
                 "properties": {
-                    "path": {"type": "string", "maxLength": 180},
-                    "content": {"type": "string", "maxLength": MAX_FILE_BYTES},
+                    "path": {"type": "string"},
+                    "content": {"type": "string"},
                 },
                 "required": ["path", "content"],
                 "additionalProperties": False,
             },
         },
-        # Accepted for forward-compatible testing only. This is never evidence.
-        "native_read_claim": {"type": "boolean"},
     },
     "required": ["schema_version", "files"],
     "additionalProperties": False,
@@ -125,8 +123,11 @@ def read_matrix(matrix_dir):
     if root.is_symlink() or not root.is_dir():
         raise GenerateError("--matrix must be a directory, not a symlink")
     raw = read_bounded(root / "matrix.json", MAX_MATRIX_BYTES, "matrix.json")
-    matrix = parse_json(raw.decode("utf-8"), "matrix.json")
-    if not isinstance(matrix, dict) or matrix.get("schema") != 1:
+    try:
+        matrix = parse_json(raw.decode("utf-8"), "matrix.json")
+    except UnicodeDecodeError as error:
+        raise GenerateError("matrix.json must be UTF-8") from error
+    if not isinstance(matrix, dict) or type(matrix.get("schema")) is not int or matrix.get("schema") != 1:
         raise GenerateError("Unsupported prepared matrix")
     if (not isinstance(matrix.get("case"), str) or not CASE_ID.fullmatch(matrix["case"])
             or matrix.get("target") not in {"aws", "azure", "both"}
@@ -227,15 +228,19 @@ def safe_output_path(value, target):
 
 
 def validate_response(text, target):
-    if not isinstance(text, str) or len(text.encode("utf-8")) > MAX_RESPONSE_BYTES:
+    if not isinstance(text, str):
+        raise GenerateError("Codex response must be JSON text")
+    try:
+        response_size = len(text.encode("utf-8"))
+    except UnicodeEncodeError as error:
+        raise GenerateError("Codex response is not valid Unicode") from error
+    if response_size > MAX_RESPONSE_BYTES:
         raise GenerateError("Codex response exceeds the response size limit")
     response = parse_json(text, "Codex final response")
-    if not isinstance(response, dict) or set(response) - {"schema_version", "files", "native_read_claim"}:
+    if not isinstance(response, dict) or set(response) != {"schema_version", "files"}:
         raise GenerateError("Codex final response has unsupported fields")
     if response.get("schema_version") != 1 or type(response.get("schema_version")) is not int:
         raise GenerateError("Codex response has an unsupported schema version")
-    if "native_read_claim" in response and type(response["native_read_claim"]) is not bool:
-        raise GenerateError("Invalid optional native-read claim")
     files = response.get("files")
     if not isinstance(files, list) or not 1 <= len(files) <= MAX_FILES:
         raise GenerateError("Codex must return 1–48 review files")
@@ -251,7 +256,10 @@ def validate_response(text, target):
         content = row["content"]
         if not isinstance(content, str) or not content or "\x00" in content:
             raise GenerateError("Generated file content must be non-empty UTF-8 text")
-        encoded = content.encode("utf-8")
+        try:
+            encoded = content.encode("utf-8")
+        except UnicodeEncodeError as error:
+            raise GenerateError("Generated content is not valid Unicode") from error
         if len(encoded) > MAX_FILE_BYTES:
             raise GenerateError("A generated file exceeds its size limit")
         total += len(encoded)
@@ -353,7 +361,11 @@ def parse_events(events, expected_skills=()):
         reads |= _native_read_from_event(event, set(expected_skills))
     if final_text is None:
         raise GenerateError("Codex did not return a final agent message")
-    if len(final_text.encode("utf-8")) > MAX_RESPONSE_BYTES:
+    try:
+        final_size = len(final_text.encode("utf-8"))
+    except UnicodeEncodeError as error:
+        raise GenerateError("Codex final response is not valid Unicode") from error
+    if final_size > MAX_RESPONSE_BYTES:
         raise GenerateError("Codex final response exceeds its size limit")
     if malformed:
         raise GenerateError("Codex JSONL stream contained malformed events")

@@ -21,11 +21,11 @@ run "private_worker_plan_contract" {
   command = plan
 
   variables {
-    subscription_id      = "00000000-0000-0000-0000-000000000000"
-    prefix               = "jstackworker"
-    storage_account_name = "jstackworker123"
-    admin_ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEvaluationOnlySyntheticKey not-a-real-key"
-    gallery_image_id     = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/images/providers/Microsoft.Compute/galleries/approved/images/private-worker/versions/1.0.0"
+    subscription_id       = "00000000-0000-0000-0000-000000000000"
+    prefix                = "jstackworker"
+    storage_account_name  = "jstackworker123"
+    admin_ssh_public_key  = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEvaluationOnlySyntheticKey not-a-real-key"
+    gallery_image_id      = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/images/providers/Microsoft.Compute/galleries/approved/images/private-worker/versions/1.0.0"
     bastion_source_prefix = "10.42.0.0/26"
   }
 

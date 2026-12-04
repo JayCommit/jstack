@@ -11,9 +11,8 @@ The fixture pins AzureRM `4.9.0` and requires Terraform `1.7.0` or newer because
 Run from this directory after preparing a reviewed lock file:
 
 ```sh
-terraform init -backend=false
+terraform init -backend=false -lockfile=readonly
 terraform test
-terraform plan -refresh=false
 ```
 
-Never run `terraform apply` as part of this evaluation. The plan JSON examples alongside the case are synthetic, intended to exercise the grading contract, and are not Terraform CLI output from a live subscription.
+The mocked test needs no Azure credentials and makes no Azure API calls. A normal `terraform plan` uses the real provider and is intentionally not part of this offline evaluation; do not run it against a tenant as part of the case. Never run `terraform apply` as part of this evaluation. The plan JSON examples alongside the case are synthetic, intended to exercise the grading contract, and are not Terraform CLI output from a live subscription.
