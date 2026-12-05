@@ -12,6 +12,8 @@ independent probes live beside the actual app and Terraform code. They are
 fictional staging/reference code and do not constitute a cloud deployment,
 production approval, or a general benchmark result for the skills.
 
+[Read the recorded offline CI results](projects/VERIFICATION-RESULTS.md) for these exact projects.
+
 ## Run it
 
 1. **Inventory and independently review the exact tree.** Review the
