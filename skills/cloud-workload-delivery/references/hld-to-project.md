@@ -37,6 +37,32 @@ passed.
 - Make the artifacts traceable to the original HLD using stable requirement IDs in comments or a small matrix. Highlight requirements not implemented and why, assumptions, module/native decisions, owners, and acceptance checks in the README or a companion report.
 - Treat implementation as a proposal until review. Run dependency review and available local checks in each root; say exactly which roots and checks were run, blocked, failed, or passed. Formatting, mocked tests, and a speculative plan-shaped fixture do not prove provider behavior. Do not apply infrastructure unless the user explicitly requested execution and all target, preview, budget and recovery gates are met.
 
+## When the brief includes application delivery
+
+Do not mistake an image, VM or model resource for a working project. If the
+brief owns the workload, deliver its source, build definition, deployment
+configuration and a synthetic end-to-end entry point; if the application is
+existing, document the integration contract without replacing it. Trace the
+artifact from approved private build/publish to the digest consumed by the
+runtime. Do not require a production credential or a live registry/model just
+to build the local test harness.
+
+For queued work, define what is committed before acknowledgement, which
+operations are idempotent and what happens for duplicate, malformed and
+temporarily failed jobs. Test those cases with synthetic messages and a stub
+dependency. For AI inference, map identity, endpoint/DNS, allowed model and
+processing geography, expected error/throttle behavior and redacted telemetry.
+Treat model output as untrusted data: bound and validate it, never dispatch
+commands from it, and keep human decisions separate where the brief requires
+them. Credentialed route, quotas and actual model behavior need separate,
+approved sandbox evidence.
+
+For resources delivered in different owner roots, produce an observable
+handoff: the owning root's exact named output, receiving typed input,
+verification step and person who authorizes it. Do not assume that two
+independently supplied IDs refer to the same container, network or state.
+Avoid introducing cross-cloud state reads to make a handoff convenient.
+
 ## Review the build against the original brief before handoff
 
 Do a second pass from the source document, not from your first summary or

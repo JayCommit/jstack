@@ -42,6 +42,20 @@ Map client, administrator and service-to-service paths, including name resolutio
 
 Source: [Azure private endpoints](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview).
 
+## Private managed inference
+
+Verify the exact Azure resource kind and inference client. Foundry and Azure
+OpenAI resource kinds can use different private DNS zones; resolve the
+ordinary service name from the real workload path and confirm that it reaches
+the approved endpoint. Check the identity selected by the runtime and the
+role required by the inference operation, not an account key or a portal
+administrator role. When a suitable data role is only enforceable at account
+scope, explicitly isolate the workload in a dedicated account or HOLD the
+broader grant. Verify deployment type, processing geography, model version,
+quota and safeguards separately; local stubs do not establish any of them.
+[Foundry private networking](https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link),
+[Foundry Tools virtual network guidance](https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-virtual-networks).
+
 ## Region, availability and recovery
 
 Check the selected Azure cloud, exact service/tier, region and zone support together. Regions differ in resiliency options; do not infer replication, automatic failover, capacity or data-location compliance from a region pairing or service name. For data-location requirements, account for failover, backups, logs and service-specific data handling rather than selecting a primary region alone.

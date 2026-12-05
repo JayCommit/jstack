@@ -35,6 +35,31 @@ Sources: [S3 VPC endpoint bucket policies](https://docs.aws.amazon.com/AmazonS3/
 [IAM evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html).
 
 
+For a write-only report producer, design idempotency without adding a read
+permission as an implementation shortcut. S3 `HeadObject` requires
+`s3:GetObject`; metadata reads are not a separate narrower permission.
+Consider a deterministic, collision-resistant result key from trusted job
+inputs and conditional `PutObject` with `If-None-Match: *` on a general-purpose
+bucket. Only treat a 412 as an already committed result when the key is tied
+to the same immutable job and exclusive writer; a 409 means a conflict, not
+proof of a result, and must follow a bounded retry path. Keep acknowledgement
+after a durable result, and test authorization-denied reads as well as 412
+replay, 409 retry and true failure. [S3 conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html),
+[HeadObject permissions](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html).
+
+### Private managed inference
+
+Trace the application SDK to the specific inference API and privately resolved
+runtime endpoint, not the management endpoint. Confirm the selected model or
+inference profile and every allowed processing Region before using it; a
+caller Region alone does not prove residency. Check the runtime IAM actions
+and resource scope for the chosen API, network/endpoint permissions, and both
+successful and denied model requests. Treat image pulls, message queues,
+operator access and logging as separate private bootstrap/runtime paths.
+Keep prompts and outputs out of logs unless data owners approve the handling
+and retention. [Bedrock endpoint guidance](https://docs.aws.amazon.com/bedrock/latest/userguide/endpoints.html),
+[Bedrock private endpoints](https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html).
+
 ## Failure and data behavior
 
 
