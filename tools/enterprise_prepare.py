@@ -53,6 +53,139 @@ def paragraph(node):
     return text
 
 
+MAX_TEXT = 100_000
+UNSUPPORTED = {W + name for name in (
+    "drawing", "pict", "object", "altChunk", "ins", "del", "moveFrom", "moveTo",
+    "footnoteReference", "endnoteReference", "commentReference", "fldSimple",
+    "cellIns", "cellDel", "cellMerge",
+)}
+FIELDS = {W + name for name in ("fldChar", "instrText", "sdt")}
+ALTERNATE = "{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent"
+
+
+def reject_unreadable(node, where, allow_toc_fields=False):
+    for part in node.iter():
+        if (part.tag in UNSUPPORTED or part.tag == ALTERNATE
+                or (part.tag.startswith(W) and part.tag.endswith("PrChange"))
+                or part.tag == W + "tblGridChange"
+                or (not allow_toc_fields and part.tag in FIELDS)):
+            raise ValueError(f"{where}: unsupported Word {part.tag.rsplit('}', 1)[-1]}; "
+                             "accept tracked revisions and put material content in main prose")
+
+
+def skip_automatic_contents(node, where):
+    """Skip only recognized cached navigation; never evaluate a Word field."""
+    reject_unreadable(node, where, allow_toc_fields=True)
+    error = f"{where}: unsupported Word content control; expected a standard automatic table of contents"
+    properties = node.findall(W + "sdtPr")
+    contents = node.findall(W + "sdtContent")
+    gallery = node.findall(f"{W}sdtPr/{W}docPartObj/{W}docPartGallery")
+    if (len(properties) != 1 or len(contents) != 1
+            or any(child.tag not in {W + "sdtPr", W + "sdtEndPr", W + "sdtContent"} for child in node)
+            or len(gallery) != 1 or gallery[0].get(W + "val") != "Table of Contents"
+            or sum(1 for _ in node.iter(W + "sdt")) != 1
+            or any(part.tag in FIELDS for prop in node if prop is not contents[0] for part in prop.iter())):
+        raise ValueError(error)
+
+    stack = []
+    closed_toc = False
+    allowed = {W + name for name in (
+        "p", "pPr", "r", "rPr", "pStyle", "hyperlink", "fldChar", "instrText",
+        "t", "tab", "br", "bookmarkStart", "bookmarkEnd", "proofErr",
+    )}
+    for p in contents[0]:
+        if p.tag != W + "p":
+            raise ValueError(error)
+        style_node = p.find(f"{W}pPr/{W}pStyle")
+        style = style_node.get(W + "val", "") if style_node is not None else ""
+        visible = bool(paragraph(p))
+        heading = visible and style == "TOCHeading"
+        if visible and not (heading or re.fullmatch(r"TOC[1-9]", style)):
+            raise ValueError(error)
+        if heading and (stack or closed_toc or any(part.tag in FIELDS for part in p.iter())):
+            raise ValueError(error)
+        # Styling is not content, but unknown wrappers around cached runs are.
+        scan = [p]
+        while scan:
+            part = scan.pop()
+            if part.tag not in allowed:
+                raise ValueError(error)
+            if part.tag in (W + "pPr", W + "rPr"):
+                if any(desc.tag in FIELDS or desc.tag == W + "t" for desc in part.iter()):
+                    raise ValueError(error)
+                continue
+            scan.extend(reversed(list(part)))
+            if part.tag == W + "fldChar":
+                kind = part.get(W + "fldCharType")
+                if kind == "begin" and not closed_toc and len(stack) < 2 and (not stack or stack[-1][1]):
+                    stack.append(([], False))
+                elif kind == "separate" and stack and not stack[-1][1]:
+                    command = "".join(stack[-1][0]).lstrip().split(None, 1)
+                    if not command or command[0].upper() != ("TOC" if len(stack) == 1 else "PAGEREF"):
+                        raise ValueError(error)
+                    stack[-1] = ([], True)
+                elif kind == "end" and stack and stack[-1][1]:
+                    stack.pop()
+                    closed_toc = not stack
+                else:
+                    raise ValueError(error)
+            elif part.tag == W + "instrText":
+                if not stack or stack[-1][1]:
+                    raise ValueError(error)
+                stack[-1][0].append(part.text or "")
+            elif part.tag == W + "t" and (part.text or "").strip() and not heading:
+                if not stack or not stack[-1][1]:
+                    raise ValueError(error)
+    if stack or not closed_toc:
+        raise ValueError(error)
+
+
+def table_rows(table, where):
+    if any(child.tag not in {W + "tblPr", W + "tblGrid", W + "tr"} for child in table):
+        raise ValueError(f"{where}: unsupported Word table layout")
+    grid = table.findall(f"{W}tblGrid/{W}gridCol")
+    previous = {}
+    for n, row in enumerate(table.findall(W + "tr"), 1):
+        location = f"{where} row {n}"
+        if (any(child.tag not in {W + "trPr", W + "tc"} for child in row)
+                or row.find(f"{W}trPr/{W}gridBefore") is not None
+                or row.find(f"{W}trPr/{W}gridAfter") is not None):
+            raise ValueError(f"{location}: unsupported Word table row layout")
+        current, cells = {}, []
+        column = row_size = 0
+        for i, cell in enumerate(row.findall(W + "tc"), 1):
+            here = f"{location} cell {i}"
+            if any(child.tag not in {W + "tcPr", W + "p"} for child in cell):
+                raise ValueError(f"{here}: expected simple paragraphs in a Word table cell")
+            spans = cell.findall(f"{W}tcPr/{W}gridSpan")
+            merges = cell.findall(f"{W}tcPr/{W}vMerge")
+            span = spans[0].get(W + "val", "") if spans else "1"
+            if (len(spans) > 1 or len(merges) > 1 or not re.fullmatch(r"[1-9][0-9]{0,3}", span)
+                    or cell.find(f"{W}tcPr/{W}hMerge") is not None):
+                raise ValueError(f"{here}: unsupported Word table span or merge layout")
+            end = column + int(span)
+            if grid and end > len(grid):
+                raise ValueError(f"{here}: merged cell exceeds the Word table grid")
+            key = (column, end)
+            column = end
+            text = " ".join(filter(None, (paragraph(p) for p in cell.findall(W + "p"))))
+            if merges:
+                mode = merges[0].get(W + "val", "continue")
+                if mode == "continue" and not text and key in previous:
+                    text = previous[key]
+                elif mode != "restart":
+                    raise ValueError(f"{here}: ambiguous vertical merge (missing matching preceding cell or conflicting text)")
+                current[key] = text
+            row_size += len(text) + (3 if cells else 0)
+            if row_size > MAX_TEXT:
+                raise ValueError(f"{here}: extracted brief is oversized")
+            cells.append(text)
+        if grid and column != len(grid):
+            raise ValueError(f"{location}: Word row does not fill the table grid")
+        previous = current
+        yield " | ".join(cells)
+
+
 def extract(path):
     return extract_bytes(bounded_file(path, MAX_ARCHIVE))
 
@@ -74,27 +207,34 @@ def extract_bytes(raw):
     body = root.find(W + "body")
     if body is None or root.tag != W + "document":
         raise ValueError("Expected a main Word document")
-    blocked = {W + name for name in ("drawing", "pict", "object", "altChunk", "ins", "del",
-                                     "moveFrom", "moveTo", "footnoteReference", "endnoteReference",
-                                     "commentReference", "fldSimple", "fldChar", "instrText", "sdt")}
-    if any(item.tag in blocked for item in body.iter()):
-        raise ValueError("Accept revisions and move diagram/footnote/embedded or field content to main prose")
     texts = []
-    for item in body:
+    size = table = 0
+    for block, item in enumerate(body, 1):
+        where = f"body block {block}"
+        if item.tag == W + "sdt":
+            skip_automatic_contents(item, where)
+            continue
+        if item.tag == W + "tbl":
+            table += 1
+            where += f", table {table}"
+        reject_unreadable(item, where)
         if item.tag == W + "p":
-            texts.append(paragraph(item))
+            lines = (paragraph(item),)
         elif item.tag == W + "tbl":
-            if len(list(item.iter(W + "tbl"))) != 1:
-                raise ValueError("Nested Word table is unsupported")
-            for row in item.findall(W + "tr"):
-                cells = [" ".join(paragraph(p) for p in cell.findall(W + "p"))
-                         for cell in row.findall(W + "tc")]
-                texts.append(" | ".join(cells))
-        elif item.tag != W + "sectPr":
-            raise ValueError("Unsupported Word body element")
-    result = "\n\n".join(line for line in texts if line.strip()) + "\n"
-    if not result.strip() or len(result) > 100_000:
-        raise ValueError("Extracted brief is empty or oversized")
+            lines = table_rows(item, where)
+        elif item.tag == W + "sectPr":
+            continue
+        else:
+            raise ValueError(f"{where}: unsupported Word body element")
+        for line in lines:
+            if line.strip():
+                size += len(line) + (2 if texts else 1)
+                if size > MAX_TEXT:
+                    raise ValueError(f"{where}: extracted brief is oversized")
+                texts.append(line)
+    if not texts:
+        raise ValueError("Extracted brief is empty")
+    result = "\n\n".join(texts) + "\n"
     return result
 
 

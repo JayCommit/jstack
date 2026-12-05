@@ -15,6 +15,22 @@ This procedure distinguishes a public experiment from a stable release. Neither 
 
 The first public release of this repository is `v0.0.1`, matching the eight packages' `0.0.1` metadata. Keep the Git tag and package metadata versions aligned. This release is an experimental prerelease because none of the skills has completed formal product behavior evaluation. Validate the source, run the tooling suite, review the disclosure scope, verify deterministic archives and fresh-folder install/deactivation, and produce SHA-256 checksums for every package. Review for sensitive data and unintended external actions. Use GitHub's prerelease flag and label undocumented, untested, and unverified capabilities clearly. A public prerelease does not waive any stable gate. Confirm the release URL, tag target, and downloadable assets after publishing.
 
+## Build a candidate from one exact revision
+
+```bash
+python tools/release_candidate.py --revision FULL_REVIEWED_COMMIT_SHA --version 0.0.3 --out candidate
+```
+
+The command packages the named commit, not dirty working-tree edits. It
+rebuilds each archive, verifies its hash and package contents, and tests a
+fresh install and deactivation outside normal skill discovery. Keep
+`CANDIDATE.json` with the archives: it ties each installable digest to the Git
+commit and tree and explicitly marks the checks this command did not run.
+Build twice and compare receipts for reproduction. Do not treat the receipt
+as a signature, external release, proof of native model activation, or
+rollback to a previous release. For a release, keep the independently
+approved evidence and signer identity with the exact promoted bundle.
+
 ## Build and check a local artifact
 
 From the repository root, using the same Python environment as the validator:

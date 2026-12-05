@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!app
+!app/worker.py
+!app/publisher.py
+!app/requirements.txt

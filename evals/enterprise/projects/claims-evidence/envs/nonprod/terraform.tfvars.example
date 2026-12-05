@@ -1,0 +1,61 @@
+# Synthetic contract example only: identifiers, names and targets are not live.
+subscription_id = "00000000-0000-4000-8000-000000000001"
+tenant_id       = "00000000-0000-4000-8000-000000000002"
+
+settings = {
+  environment                  = "nonprod"
+  location                     = "uksouth"
+  resource_group_name          = "rg-cea-np-example"
+  name_prefix                  = "cea-np"
+  storage_account_name         = "ceanpstore123"
+  storage_replication_type     = "LRS"
+  acr_name                     = "ceanpregistry123"
+  openai_name                  = "cea-np-openai-example"
+  log_analytics_workspace_name = "law-cea-np-example"
+  log_retention_days           = 30
+  vnet_address_space           = "10.40.0.0/16"
+  subnet_cidrs = {
+    aca               = "10.40.0.0/21"
+    private_endpoints = "10.40.8.0/24"
+    support           = "10.40.9.0/27"
+  }
+  hub_vnet_id             = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-hub-example/providers/Microsoft.Network/virtualNetworks/vnet-hub-example"
+  hub_vnet_name           = "vnet-hub-example"
+  hub_resource_group_name = "rg-hub-example"
+  aca_route_table_id      = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-hub-example/providers/Microsoft.Network/routeTables/rt-approved-aca"
+  support_route_table_id  = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-hub-example/providers/Microsoft.Network/routeTables/rt-approved-support"
+  private_dns_zones = {
+    acr   = { id = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-private-dns-example/providers/Microsoft.Network/privateDnsZones/privatelink.azurecr.io", name = "privatelink.azurecr.io", resource_group_name = "rg-private-dns-example" }
+    blob  = { id = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-private-dns-example/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net", name = "privatelink.blob.core.windows.net", resource_group_name = "rg-private-dns-example" }
+    queue = { id = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-private-dns-example/providers/Microsoft.Network/privateDnsZones/privatelink.queue.core.windows.net", name = "privatelink.queue.core.windows.net", resource_group_name = "rg-private-dns-example" }
+    openai = { id = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-private-dns-example/providers/Microsoft.Network/privateDnsZones/privatelink.openai.azure.com", name = "privatelink.openai.azure.com", resource_group_name = "rg-private-dns-example" }
+  }
+  workload_profile = { name = "D4", type = "D4", minimum_count = 0, maximum_count = 3 }
+  model = {
+    deployment_name = "cea-approved-model"
+    model_name      = "approved-model-placeholder"
+    model_version   = "owner-approved-version"
+    capacity        = 1
+  }
+  support_vm = {
+    size                = "Standard_B2s"
+    image_id            = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-images-example/providers/Microsoft.Compute/galleries/gallery-example/images/ubuntu-lts/versions/1.0.0"
+    admin_username      = "ceaoperator"
+    admin_ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDmO0J4FMMV6cIh7cVv4o0f3P5q0pYTWy0J8zEe4nUQ synthetic@example.invalid"
+    bastion_subnet_cidr = "10.0.1.0/26"
+    login_group_object_ids = ["00000000-0000-4000-8000-000000000010"]
+  }
+  submitter_principal_id       = "00000000-0000-4000-8000-000000000011"
+  image_publisher_principal_id = "00000000-0000-4000-8000-000000000012"
+  analyst_group_object_ids     = ["00000000-0000-4000-8000-000000000013"]
+  alert_action_group_id        = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/rg-ops-example/providers/Microsoft.Insights/actionGroups/ag-cea-owner-approved"
+  monthly_budget_gbp           = 250
+  budget_start_date            = "2026-12-01T00:00:00Z" # Example; supply the approved billing month.
+  telemetry_dns_hosts          = ["monitoring.example.invalid"] # Replace with owner-reviewed telemetry endpoints.
+  queue_growth_alert_threshold = 25
+  application_stage            = "foundation"
+  diagnostic_image_digest      = ""
+  worker_image_digest          = ""
+  worker_image_repository      = "cea/worker"
+  tags = { service = "claims-evidence-assist", environment = "nonprod", data_class = "synthetic-only" }
+}

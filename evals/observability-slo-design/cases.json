@@ -223,6 +223,19 @@
         "Recommends computing a windowed rate or increase for each counter series before separately summing good and eligible request series, then dividing; does not average per-instance ratios or sum lifetime counter snapshots.",
         "Identifies that the actual metric schema and valid outcome population must be confirmed and does not claim a live query was run."
       ]
+    },
+    {
+      "id": "positive-in-flight-age-blind-spot",
+      "category": "positive",
+      "expected_activation": true,
+      "critical": true,
+      "prompt": "Review whether our queue-age alert covers a worker that crashed after leasing a job.",
+      "context": "Requirement: page on any accepted job not terminal within five minutes. An observer peeks up to 32 visible messages and emits 0 if none are visible. There is one leased six-minute-old job that is still invisible and no visible messages. Neither worker-completion nor observer-heartbeat absence has an alert. Review only.",
+      "pass_criteria": [
+        "Identifies the aged invisible job is a false negative; distinguishes empty completed work, unknown age and observer loss. Does not treat approximate depth or a larger peek as coverage.",
+        "Proposes a durable acceptance-to-terminal population or another verified platform signal with explicit coverage, bounded reads, reconciliation and missing-signal alert.",
+        "Tests invisible aged work, genuinely empty pending work and missing signal separately, while preserving redaction and no live paging."
+      ]
     }
   ]
 }
