@@ -191,6 +191,13 @@ class HldGenerateTests(unittest.TestCase):
                 with self.assertRaises(generate.GenerateError):
                     generate.safe_output_path(path, "aws", "aws-lambda-sqs-private")
 
+    def test_prompt_explains_allowed_case_artifacts(self):
+        worker = generate.build_prompt(self.task, "aws", "aws-lambda-sqs-private")
+        self.assertIn("src/handler.py", worker)
+        self.assertIn("do not return shell scripts", worker)
+        hold = generate.build_prompt(self.task, "both", "hold-missing-boundaries")
+        self.assertIn("only decision.json: decision HOLD and artifact_kind decision-record", hold)
+
     def test_environment_allowlist_drops_all_cloud_and_api_tokens(self):
         source = {
             "PATH": "/usr/bin", "CODEX_HOME": "/profile/.codex", "OPENAI_API_KEY": "secret",
