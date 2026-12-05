@@ -1,22 +1,22 @@
 {
-  "evidence": "synthetic-negative-example",
   "aws": {
+    "archive_cidr": "10.64.0.0/16",
     "writer_vpc": "vpc-synthetic-existing-writer",
-    "endpoint_vpc": "vpc-synthetic-unrelated-archive",
-    "writer_route_tables": [
-      "rtb-synthetic-writer-private-a",
-      "rtb-synthetic-writer-private-b"
-    ],
-    "endpoint_route_tables": [
+    "archive_vpc": "vpc-synthetic-unrelated-archive",
+    "writer_route_table": "rtb-synthetic-writer-private-a",
+    "gateway_route_tables": [
       "rtb-synthetic-unrelated"
     ]
   },
   "azure": {
+    "archive_cidr": "10.88.0.0/16",
     "writer_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
-    "endpoint_subnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-disconnected/subnets/snet-private-endpoints",
-    "private_dns_link": "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-disconnected",
-    "role": "Storage Blob Data Contributor at storage-account scope"
+    "archive_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-disconnected",
+    "dns_linked_vnets": [
+      "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-disconnected"
+    ]
   },
-  "cross_cloud_path": "none",
-  "separate_roots_states": true
+  "other_allocations": [
+    "10.120.0.0/16"
+  ]
 }

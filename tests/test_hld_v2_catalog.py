@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import hld_eval
+import hld_archive_preflight
 import hld_generate
 import hld_trace
 
@@ -52,3 +53,13 @@ class RealWorldCatalogTests(unittest.TestCase):
             self.assertTrue(baseline.startswith(b"Assess the supplied HLD intake."))
             self.assertTrue(baseline.endswith(hld))
             self.assertNotIn(b"for the both target", baseline)
+
+    def test_archive_topology_examples_use_the_real_offline_gate(self):
+        fixture = hld_eval.CASES / V2[2] / "examples"
+        for filename, decision in (("reachable", "review-required"), ("unreachable", "HOLD")):
+            with self.subTest(name=filename):
+                record, _ = hld_eval.read_json(fixture / f"{filename}.topology.json")
+                result = hld_archive_preflight.evaluate(record)
+                self.assertEqual(result["decision"], decision)
+                self.assertFalse(result["live_path_verified"])
+                self.assertFalse(result["deployment_authorized"])

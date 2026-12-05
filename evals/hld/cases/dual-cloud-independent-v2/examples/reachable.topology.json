@@ -1,21 +1,23 @@
 {
-  "evidence": "synthetic-example",
   "aws": {
+    "archive_cidr": "10.64.0.0/16",
     "writer_vpc": "vpc-synthetic-existing-writer",
-    "writer_route_tables": [
+    "archive_vpc": "vpc-synthetic-existing-writer",
+    "writer_route_table": "rtb-synthetic-writer-private-a",
+    "gateway_route_tables": [
       "rtb-synthetic-writer-private-a",
       "rtb-synthetic-writer-private-b"
-    ],
-    "gateway_endpoint": "attached to both writer route tables",
-    "bucket_policy": "exact writer role + vpce + TLS + release-evidence prefix"
+    ]
   },
   "azure": {
+    "archive_cidr": "10.88.0.0/16",
     "writer_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
-    "endpoint_subnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer/subnets/snet-private-endpoints",
-    "private_dns_link": "same writer VNet",
-    "writer_role_scope": "release-evidence container only",
-    "writer_data_action": "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action (new blob only; unique path/If-None-Match: *)"
+    "archive_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
+    "dns_linked_vnets": [
+      "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer"
+    ]
   },
-  "cross_cloud_path": "none",
-  "separate_roots_states": true
+  "other_allocations": [
+    "10.120.0.0/16"
+  ]
 }
