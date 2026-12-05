@@ -18,6 +18,8 @@ Use [the authoring workflow](references/authoring.md#from-brief-to-hcl) for code
 
 Use the [AWS queue starter](examples/aws-queue/README.md) for a runnable root with mock tests. Read [validation and test checks](references/authoring.md#initialization-formatting-validation-and-tests) before running them. Init can download dependencies and write files. Plan and test can run provider or external code. An omitted test command defaults to apply, including setup runs.
 
+When a validation, precondition, or mock-test assertion spans lines, parenthesize the full boolean expression rather than ending a bare assignment line with `&&` or `||`. If safe to run, check the entire candidate tree with `terraform fmt -check -recursive` (including test files), then separately check provider schema and plan behavior. In quoted regex patterns use HCL-compatible escaping (for literal dots, a character class such as `[.]` avoids an invalid quoted escape). If tools are unavailable, do not claim the HCL parsed.
+
 ## Review plans or operate state
 
 - Start offline with the supplied artifact and [plan interpretation](references/review-checks.md#plan-interpretation). Identify its format, revision, options, completeness, and target. If missing, incompatible, or undecodable, request a matching sanitized export. For replacement, cite the address, action order, and replacement paths if present. Treat unknown or omitted effects as unresolved. When modules or aliased providers are involved, trace each module's `providers` mapping to the requested account/project/subscription; an alias or module name is not identity evidence. If the mapping or effective target cannot be verified, block execution and request sanitized identity evidence.

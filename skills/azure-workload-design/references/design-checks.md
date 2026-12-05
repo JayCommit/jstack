@@ -16,6 +16,8 @@ Prefer the narrow role and scope that satisfy the operation. Azure resource RBAC
 
 Sources: [Managed identities overview](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview), [Azure RBAC best practices](https://learn.microsoft.com/en-us/azure/role-based-access-control/best-practices), [Azure and Entra role boundaries](https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles).
 
+For a container-scoped Blob identity, match the actual data actions to the contract. Storage Blob Data Contributor includes read and delete, so a write-only requirement needs narrower rights or an explicit approved exception. For Terraform, verify container management attributes and the exact ARM scope with the selected AzureRM schema before pinning the version. Keep authorized read/write and intentionally denied data-plane probes separate from static role declarations. [Azure Storage built-in roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage).
+
 ## Network and data boundaries
 
 Map client, administrator and service-to-service paths, including name resolution and outbound traffic. A private endpoint supplies private connectivity to a supported resource; it does not prove that public access is disabled, that the client resolves the intended endpoint, or that application authorization is correct. Check the service's public-access settings, DNS integration, connection approval and permitted subresources when that design is needed. Validate from an allowed client and an intentionally disallowed path.
