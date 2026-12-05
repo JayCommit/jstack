@@ -4,15 +4,15 @@
 Only one run has jstack. The original HLD suites remain regression tests, not the
 lead claim. These Word files are fictional examples, not customer documents.
 
-See [the first six project builds](PILOT-RESULTS.md) for what was delivered, checked and still blocked.
+The three existing briefs were expanded in place to revision 1.0. The [first storage-only pilot](PILOT-RESULTS.md) is historical evidence, not a result for the revised documents.
 
 ## Inputs
 
 | Project | Word brief | What a reviewer should see |
 | --- | --- | --- |
-| Azure only | [Private claims evidence](cases/azure-claims-evidence/HLD.docx) | A reuse-first AVM project, narrowly justified raw fallback, typed operator inputs |
-| AWS only | [Private build archive](cases/aws-media-archive/HLD.docx) | Approved module or explicit fallback, scoped writer path and no new VPC |
-| Azure + AWS | [Regional release evidence](cases/dual-resilience-export/HLD.docx) | Two independent roots, safe sample tfvars, separate identities and states |
+| Azure only | [Claims evidence processing](cases/azure-claims-evidence/HLD.docx) | Private Azure OpenAI and Container Apps workflow, spoke, Bastion-managed VM, queue/storage, Entra RBAC and AVM-first Terraform |
+| AWS only | [Media quality and evidence](cases/aws-media-archive/HLD.docx) | Private Bedrock and Fargate workflow, SSM-only EC2, ECR, SQS, S3 and scoped IAM inside an existing VPC |
+| Azure + AWS | [Regional release readiness](cases/dual-resilience-export/HLD.docx) | Two independent private AI workflows, separate identities/state, Azure support VM and no duplicate AWS runner |
 
 The briefs use narrative business context, operating constraints and ownership,
 rather than telling the model which Terraform expressions to write. This is
@@ -46,6 +46,9 @@ Ask the engineer reviewing anonymized artifacts to check:
    where they avoid duplication, readable variables and working non-secret
    sample tfvars per root. Record missing files, incompatible pins and
    repair time. Check that per-environment values do not change the module API.
+   Review the worker source and build inputs, not just the Terraform image
+   reference. Run success, duplicate-delivery and failure tests with a stub model
+   in isolation after source review, and report stub results separately.
 2. **Can the company trust the dependencies?** Azure AVM first where it fits;
    a narrowly explained raw Terraform fallback with the same typed input
    conventions. On AWS, official or approved partner dependencies, not

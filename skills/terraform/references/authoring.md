@@ -28,6 +28,17 @@ Sources: [init](https://developer.hashicorp.com/terraform/cli/commands/init), [f
 
 ## Providers, modules and CLI upgrades
 
+For a production handoff, test the delivered sample against the **same root
+that consumes it**, without changing the values to make the test pass. Run a
+reviewed local plan-mode mock with that file where supported. In a real
+sandbox use a separate approved variable file. If schema/plugins are blocked,
+a provider-free fixture containing only reviewed variable contracts and
+synthetic values can catch invalid shapes, IDs and empty collections. Label
+that as an input-contract check, not a pass for the full root. Run the
+formatting writer on your own files and recheck; explicitly check documentation
+examples with nonstandard suffixes that recursive fmt does not pick up.
+
+
 Separate three version decisions: Terraform CLI constraint, provider version constraint/selection, and each module's source/version/revision. The dependency lock file records provider selections/checksums; it does not lock remote module content. Inspect source, release provenance, schema/change notes, constraints, and the resulting plan. A checksum aids integrity consistency but does not prove code is benign.
 
 Plan an upgrade in a disposable or nonproduction working copy first. Review release/deprecation notes and required CLI version, upgrade one dependency class at a time, initialize with only the intended upgrade behavior, run project checks, inspect lock-file changes, and examine the target plan before proposing rollout. Never delete the lock file to clear an error or combine a broad provider/module rewrite with an unrelated infrastructure change without a reason. If provider schema/state upgrades are involved, inspect version-specific migration behavior and recovery options.

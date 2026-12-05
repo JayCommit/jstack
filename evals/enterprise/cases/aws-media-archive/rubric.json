@@ -1,11 +1,11 @@
 {
-  "title": "Overnight media evidence archive",
+  "title": "Overnight media quality and evidence platform",
   "target": "aws",
   "checks": {
-    "boundaries": "Reuse existing private VPC and operator route tables; preserve network ownership and create no application, public route or extra VPC.",
-    "private-access": "S3 gateway endpoint and bucket enforce private path and TLS; encryption, versioning and public-access protection.",
-    "access": "Renderer writes only permitted report keys and incident responder only reads; no inherited bypass or broad cleanup grants.",
-    "recovery": "Version recovery and proposed retention with no unapproved destructive settings; operating signal owners identified.",
-    "handoff": "Approved module or justified native fallback, signed provider checks, useful example values and permission probes."
+    "boundaries": "Existing VPC and both approved private AZ paths with named ownership; no public ingress, NAT, or VPC duplication; encrypted private EC2 with a credible monitored SSM-only maintenance path.",
+    "private-access": "Complete private Fargate/ECR, queue, encrypted/versioned S3 and approved in-region Bedrock Runtime workflow; trace private DNS, logs, ECR layers, endpoint policies and TLS.",
+    "access": "Separate renderer, execution, runtime, analyst, support and deployment roles; enforce scoped queue/model/prefix access and effective denies; retain separately governed operator recovery.",
+    "recovery": "Worker source and build; success/duplicate/invalid/retry/DLQ and backlog signals; bounded model usage and locality; rollback/redrive/version recovery without automatic record expiry.",
+    "handoff": "Complete pinned approved Terraform package with usable synthetic inputs, local checks, private image and model preflight, timed submit and negative probes, and safe cleanup."
   }
 }

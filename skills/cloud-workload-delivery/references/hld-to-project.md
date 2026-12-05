@@ -36,3 +36,14 @@ passed.
 - For AWS and Azure together, provide a separate root, provider binding, backend/state boundary, variable example, plan and validation record for each cloud. Make any cross-cloud route, identity bridge, data flow, or migration an explicit separately owned interface with requirements and checks. Do not make independent projects depend on one shared state or assume peering.
 - Make the artifacts traceable to the original HLD using stable requirement IDs in comments or a small matrix. Highlight requirements not implemented and why, assumptions, module/native decisions, owners, and acceptance checks in the README or a companion report.
 - Treat implementation as a proposal until review. Run dependency review and available local checks in each root; say exactly which roots and checks were run, blocked, failed, or passed. Formatting, mocked tests, and a speculative plan-shaped fixture do not prove provider behavior. Do not apply infrastructure unless the user explicitly requested execution and all target, preview, budget and recovery gates are met.
+
+## Review the build against the original brief before handoff
+
+Do a second pass from the source document, not from your first summary or
+README. Match each required behavior to the deployed resource, effective
+permission, ownership boundary or named pre-deployment gate. Walk one permitted
+operation and one forbidden operation end to end through caller identity, DNS,
+network and resource policy. For an external module, follow the enabled inputs
+into the resources it actually creates. Fix misses you can resolve locally,
+rerun the same checks on the changed files, and call out remaining gaps.
+A polished trace is not a pass if the code never enforces it.

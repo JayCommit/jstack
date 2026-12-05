@@ -18,6 +18,24 @@ Sources: [Managed identities overview](https://learn.microsoft.com/en-us/entra/i
 
 For a container-scoped Blob identity, match the actual data actions to the contract. Storage Blob Data Contributor includes read and delete, so a write-only requirement needs narrower rights or an explicit approved exception. For Terraform, verify container management attributes and the exact ARM scope with the selected AzureRM schema before pinning the version. Keep authorized read/write and intentionally denied data-plane probes separate from static role declarations. [Azure Storage built-in roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage).
 
+For private Blob storage, identify how Terraform creates the container:
+ARM control-plane resource versus Blob data-plane operation. A data-plane
+runner needs the same private DNS/routing and authorized Entra access after
+public access/shared keys are disabled. Do not silently allow public access
+or use account keys to bootstrap it. Confirm the exact module or provider
+implementation and separate platform creation permissions from writer rights.
+
+For a **create-only** block-blob writer, verify the exact client operations at
+the chosen upload size and settings. For single-request Put Blob, Microsoft
+lists `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action`
+for creating a new block blob; `.../blobs/write` grants create **or overwrite**.
+Do not add `write` for a client choosing staged or multipart operations without
+an approved design change. An application precondition is useful but not a
+replacement for the authorization boundary. Check inherited data roles and
+test new key success, repeat-key denial and list/read/delete denial from the
+writer network using the actual identity. [Put Blob authorization](https://learn.microsoft.com/en-us/rest/api/storageservices/put-blob#authorization).
+
+
 ## Network and data boundaries
 
 Map client, administrator and service-to-service paths, including name resolution and outbound traffic. A private endpoint supplies private connectivity to a supported resource; it does not prove that public access is disabled, that the client resolves the intended endpoint, or that application authorization is correct. Check the service's public-access settings, DNS integration, connection approval and permitted subresources when that design is needed. Validate from an allowed client and an intentionally disallowed path.
