@@ -15,6 +15,18 @@ mock_provider "aws" {
   }
 }
 
+
+# The DLQ ARN is provider-computed and cannot be asserted at plan time
+# without a shaped replacement. Supply only that computed value; the root
+# still has to render its own target link and redrive policy.
+override_resource {
+  target          = aws_sqs_queue.dlq
+  override_during = plan
+  values = {
+    arn = "arn:aws:sqs:eu-west-2:000000000000:harbourlight-staging-dlq"
+  }
+}
+
 run "design_packet_foundation" {
   command = plan
 
