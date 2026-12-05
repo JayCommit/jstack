@@ -43,7 +43,7 @@
   `values.identity.0.type`. Field checks apply to **every** selected resource
   and fail if too few are found. Computed/unknown fields cannot prove a check.
 - Use `count_at_least`, `count_equals`, or `absent` for resource counts; use
-  `length_at_least` or `length_equals` for a list field. `contains` checks
+  `length_at_least` or `length_equals` for a list field. Use `number_at_least` for a minimum integer field. `contains` checks
   a string substring or exact list member; it is not a full IAM policy proof.
 - Add `"source":"changes"` to inspect change records instead of final resource
   values (for example `previous_address` and `change.actions`). Grade against

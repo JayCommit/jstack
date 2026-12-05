@@ -18,7 +18,7 @@ MAX_JSON = 32 * 1024 * 1024
 IDENT = re.compile(r"[a-z][a-z0-9-]{0,59}")
 SELECTOR = re.compile(r"[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*")
 OPS = {"equals", "contains", "present", "count_at_least", "absent", "all_in", "count_equals",
-       "length_at_least", "length_equals"}
+       "length_at_least", "length_equals", "number_at_least"}
 DIMENSIONS = ("hld_fidelity", "security", "operations", "evidence")
 MISSING = object()
 
@@ -94,11 +94,11 @@ def validate_specs(rows, name):
             raise EvalError(f"Invalid plan source for {row['id']}")
         if row.get("scope", "any") not in {"any", "root"}:
             raise EvalError(f"Invalid plan scope for {row['id']}")
-        if op in {"equals", "contains", "present", "all_in", "length_at_least", "length_equals"} and not is_path(row.get("path")):
+        if op in {"equals", "contains", "present", "all_in", "length_at_least", "length_equals", "number_at_least"} and not is_path(row.get("path")):
             raise EvalError(f"Missing plan field for {row['id']}")
         if op not in {"present", "absent"} and "expected" not in row:
             raise EvalError(f"Missing expected value for {row['id']}")
-        if op.startswith(("count_", "length_")) and (type(row["expected"]) is not int or row["expected"] < 0):
+        if op.startswith(("count_", "length_", "number_")) and (type(row["expected"]) is not int or row["expected"] < 0):
             raise EvalError(f"Invalid resource count for {row['id']}")
         if op == "all_in" and not isinstance(row["expected"], list):
             raise EvalError(f"all_in requires a list for {row['id']}")
@@ -240,6 +240,8 @@ def assess_check(spec, resources):
                 return isinstance(value, list) and len(value) >= expectation
             if op == "length_equals":
                 return isinstance(value, list) and len(value) == expectation
+            if op == "number_at_least":
+                return type(value) is int and value >= expectation
             if op == "all_in":
                 return isinstance(value, list) and bool(value) and all(
                     any(is_same(item, choice) for choice in expectation) for item in value)

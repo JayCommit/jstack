@@ -195,6 +195,12 @@ class HldEvalTests(unittest.TestCase):
             with self.assertRaises(tool.EvalError):
                 tool.compare(manifest, attempts, base)
 
+    def test_integer_minimum_accepts_alternatives_and_rejects_booleans(self):
+        spec = dict(CHECK, op="number_at_least", path="values.concurrency", expected=2)
+        for value, expected in ((4, True), (2, True), (1, False), (True, False), ("3", False)):
+            with self.subTest(value=value):
+                self.assertEqual(tool.assess_check(spec, [(row(concurrency=value), True)])["passed"], expected)
+
     def test_azure_plan_does_not_require_the_blob_contributor_role_name(self):
         case_id = "azure-private-worker"
         folder = tool.CASES / case_id
