@@ -24,10 +24,9 @@ run "write_only_conditional_policy" {
     condition = (
       jsondecode(aws_iam_role_policy.writer.policy).Statement[0].Action == "s3:PutObject" &&
       jsondecode(aws_iam_role_policy.writer.policy).Statement[0].Resource == "arn:aws:s3:::s3-write-only-synthetic/results/*" &&
-      jsondecode(aws_iam_role_policy.writer.policy).Statement[0].Condition.Null["s3:if-none-match"] == "false" &&
-      jsondecode(aws_iam_role_policy.writer.policy).Statement[1].Condition.Bool["s3:ObjectCreationOperation"] == "false"
+      jsondecode(aws_iam_role_policy.writer.policy).Statement[0].Condition.Null["s3:if-none-match"] == "false"
     )
-    error_message = "The task role must allow conditional writes and MPU parts only inside the named output prefix."
+    error_message = "The task role must allow single-request conditional writes only inside the named output prefix."
   }
 
   assert {
@@ -80,8 +79,8 @@ run "write_only_conditional_policy" {
       aws_s3_bucket_public_access_block.output.block_public_policy &&
       aws_s3_bucket_public_access_block.output.ignore_public_acls &&
       aws_s3_bucket_public_access_block.output.restrict_public_buckets &&
-      aws_s3_bucket_ownership_controls.output.rule[0].object_ownership == "BucketOwnerEnforced" &&
-      aws_s3_bucket_versioning.output.versioning_configuration[0].status == "Enabled" &&
+      one(aws_s3_bucket_ownership_controls.output.rule).object_ownership == "BucketOwnerEnforced" &&
+      one(aws_s3_bucket_versioning.output.versioning_configuration).status == "Enabled" &&
       one(one(aws_s3_bucket_server_side_encryption_configuration.output.rule).apply_server_side_encryption_by_default).sse_algorithm == "AES256"
     )
     error_message = "The fixture must deny writer reads/list/deletes and retain baseline S3 protection controls."

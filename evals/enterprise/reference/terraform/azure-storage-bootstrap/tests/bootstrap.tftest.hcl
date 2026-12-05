@@ -10,6 +10,22 @@ mock_provider "azurerm" {
   mock_resource "azurerm_private_dns_zone" {
     defaults = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-synthetic-workload/providers/Microsoft.Network/privateDnsZones/synthetic" }
   }
+
+  override_resource {
+    target          = azurerm_private_dns_zone.blob
+    override_during = plan
+    values = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-synthetic-workload/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net"
+    }
+  }
+
+  override_resource {
+    target          = azurerm_private_dns_zone.queue
+    override_during = plan
+    values = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-synthetic-workload/providers/Microsoft.Network/privateDnsZones/privatelink.queue.core.windows.net"
+    }
+  }
 }
 
 mock_provider "azapi" {
