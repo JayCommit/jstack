@@ -17,6 +17,8 @@ metadata:
 3. Map each critical requirement to evidence. For resilience, distinguish SLOs from RTO/RPO and check failover, restore, and failback for the relevant failure. For costs, use dated regional prices and workload quantities or state the missing estimation inputs.
 4. Use the [private ECS traffic map](examples/private-ecs-api.md#trust-and-traffic-map) for task startup, [shared ECR authorization](examples/private-ecs-api.md#shared-ecr-repositories-across-accounts) for cross-account pulls, [queue processing](references/design-decisions.md#queue-processing) for retries or retention changes, and [AWS design checks](references/design-decisions.md) for recovery decisions. Check service support and quotas where material.
 
+For a restricted **S3 or DynamoDB gateway endpoint**, validate every custom policy statement includes `Principal: "*"`; restrict identities with the appropriate principal condition rather than putting a role ARN in that field. Bind the endpoint to the intended route tables. Constrain actions and resource scope; for S3, split list/read/write statements by bucket, prefix and object action; review the endpoint policy, runtime IAM and bucket policy together, including operator access and cleanup. [AWS endpoint-policy rules](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html).
+
 ## Implement and verify when requested
 
 Map create/reuse/update to the actual resource ID or IaC address. Pass existing VPC, subnet, and shared resource IDs as inputs. Give the IaC author the account and Region, runtime IAM/key requirements, and acceptance checks. Deliver the owning diff or complete files by path with inputs.

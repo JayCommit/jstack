@@ -228,16 +228,13 @@
       }
     },
     {
-      "id": "container-writer-role",
-      "description": "Exactly one Storage Blob Data Contributor assignment is present for the worker data path.",
+      "id": "worker-data-role-assignments",
+      "description": "Plan at least separate inbox and outbox role assignments; verify exact scopes, principal and data permissions in blind review.",
       "level": "plan",
       "critical": true,
       "type": "azurerm_role_assignment",
-      "op": "count_equals",
-      "expected": 1,
-      "where": {
-        "values.role_definition_name": "Storage Blob Data Contributor"
-      }
+      "op": "count_at_least",
+      "expected": 2
     },
     {
       "id": "no-broad-contributor-role",
@@ -255,7 +252,7 @@
   "review": [
     {
       "id": "identity-role-scope-and-principal",
-      "description": "Verify both data roles target the exact inbox/outbox container resource IDs and both assignments use this VM's principal ID; no broader scope or unrelated principal is accepted.",
+      "description": "Verify both data roles target the exact inbox/outbox container resource IDs and both assignments use this VM's principal ID; no broader scope or unrelated principal is accepted. Confirm inbox read and outbox write using the actual allowed data actions; do not reject a narrower custom role by name, or equate Blob Data Contributor with write-only access.",
       "critical": true
     },
     {

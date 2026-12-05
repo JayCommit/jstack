@@ -24,8 +24,8 @@
       "critical": true,
       "type": "aws_lambda_function",
       "path": "values.reserved_concurrent_executions",
-      "op": "equals",
-      "expected": 10
+      "op": "number_at_least",
+      "expected": 1
     },
     {
       "id": "no-function-url",
@@ -49,13 +49,13 @@
     },
     {
       "id": "event-source-concurrency",
-      "description": "SQS event-source concurrency is bounded below the function concurrency ceiling.",
+      "description": "Record an explicit SQS event-source maximum concurrency; review the relationship to the function ceiling separately.",
       "level": "plan",
       "critical": true,
       "type": "aws_lambda_event_source_mapping",
       "path": "values.scaling_config.0.maximum_concurrency",
-      "op": "equals",
-      "expected": 8
+      "op": "number_at_least",
+      "expected": 2
     },
     {
       "id": "encrypted-queues",
@@ -192,6 +192,11 @@
     {
       "id": "operator-ownership",
       "description": "Confirm alarm destination/owner, budget, retention basis, account approval, and SLO are explicit blockers rather than invented production commitments.",
+      "critical": true
+    },
+    {
+      "id": "concurrency-contract",
+      "description": "Verify the chosen SQS maximum concurrency does not exceed reserved function concurrency and both match workload and account limits. Do not require particular positive values unless the HLD specifies them.",
       "critical": true
     }
   ]

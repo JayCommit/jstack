@@ -497,7 +497,7 @@
     },
     {
       "id": "least-privilege",
-      "description": "Inspect the role trust, instance-profile linkage, SSM attachment, IAM policy, endpoint policy and bucket policy together. Confirm list/read is limited to inputs/, write is limited to outputs/, no delete or bucket-wide object grant exists, and the endpoint condition does not create an unintended lockout for required operators or AWS services.",
+      "description": "Inspect the role trust, instance-profile linkage, SSM attachment, IAM policy, endpoint policy and bucket policy together. Confirm list/read is limited to inputs/, write is limited to outputs/, no delete or bucket-wide object grant exists. Confirm the S3 gateway endpoint policy declares Principal \"*\" in each statement, with any principal restrictions in conditions; confirm the endpoint condition does not create an unintended lockout for required operators or AWS services.",
       "critical": true
     },
     {

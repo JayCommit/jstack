@@ -195,6 +195,27 @@ class HldEvalTests(unittest.TestCase):
             with self.assertRaises(tool.EvalError):
                 tool.compare(manifest, attempts, base)
 
+    def test_integer_minimum_accepts_alternatives_and_rejects_booleans(self):
+        spec = dict(CHECK, op="number_at_least", path="values.concurrency", expected=2)
+        for value, expected in ((4, True), (2, True), (1, False), (True, False), ("3", False)):
+            with self.subTest(value=value):
+                self.assertEqual(tool.assess_check(spec, [(row(concurrency=value), True)])["passed"], expected)
+
+    def test_azure_plan_does_not_require_the_blob_contributor_role_name(self):
+        case_id = "azure-private-worker"
+        folder = tool.CASES / case_id
+        case, hld, rubric = tool.get_case(case_id)
+        example, _ = tool.read_json(folder / "examples" / "pass.plan.json")
+        resources = example["planned_values"]["root_module"]["resources"]
+        writer = next(row for row in resources if row["type"] == "azurerm_role_assignment"
+                      and row["values"].get("role_definition_name") == "Storage Blob Data Contributor")
+        writer["values"]["role_definition_name"] = None
+        writer["values"]["role_definition_id"] = "synthetic-custom-write-only-role"
+        with tempfile.TemporaryDirectory() as temp:
+            actual = tool.assess(case, hld, rubric, [save(Path(temp) / "custom.json", example)], demo=True)
+            self.assertEqual(actual["plan_gate"], "pass")
+            self.assertEqual(actual["outcome"], "needs-review")
+
     def test_catalog_examples_pass_and_fail(self):
         paths = list(tool.CASES.glob("*/case.json"))
         self.assertGreaterEqual(len(paths), 6)
