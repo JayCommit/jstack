@@ -9,6 +9,12 @@ mock_provider "azurerm" {
     }
   }
 
+  mock_resource "azurerm_role_definition" {
+    defaults = {
+      role_definition_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000002"
+    }
+  }
+
   mock_resource "azurerm_storage_container" {
     defaults = {
       resource_manager_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/mock"
@@ -102,7 +108,16 @@ run "private_worker_plan_contract" {
   }
 
   assert {
-    condition     = azurerm_role_assignment.outbox_writer.role_definition_name == "Storage Blob Data Contributor" && azurerm_role_assignment.outbox_writer.scope == azurerm_storage_container.outbox.resource_manager_id && azurerm_role_assignment.outbox_writer.principal_id == azurerm_linux_virtual_machine.worker.identity[0].principal_id
+    condition = (
+      toset(one(azurerm_role_definition.outbox_blob_writer.permissions).data_actions) ==
+      toset(["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"]) &&
+      length(one(azurerm_role_definition.outbox_blob_writer.permissions).actions) == 0
+    )
+    error_message = "The custom outbox role must grant only blob write, with no management actions."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.outbox_writer.role_definition_id == azurerm_role_definition.outbox_blob_writer.role_definition_resource_id && azurerm_role_assignment.outbox_writer.scope == azurerm_storage_container.outbox.resource_manager_id && azurerm_role_assignment.outbox_writer.principal_id == azurerm_linux_virtual_machine.worker.identity[0].principal_id
     error_message = "Outbox write permissions must be scoped to the outbox container and assigned to the VM identity."
   }
 }

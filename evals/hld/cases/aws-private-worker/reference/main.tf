@@ -1,6 +1,5 @@
 locals {
-  object_prefixes = ["inputs/", "outputs/"]
-  ssm_services    = toset(["ssm", "ssmmessages", "ec2messages"])
+  ssm_services = toset(["ssm", "ssmmessages", "ec2messages"])
   tags = {
     ManagedBy   = "Terraform"
     Environment = "synthetic-hld-evaluation"
@@ -143,19 +142,26 @@ resource "aws_vpc_endpoint" "s3" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid       = "ListOnlyWorkerPrefixes"
+        Sid       = "ListOnlyInputs"
         Effect    = "Allow"
         Principal = "*"
         Action    = ["s3:ListBucket"]
         Resource  = aws_s3_bucket.worker.arn
-        Condition = { StringLike = { "s3:prefix" = local.object_prefixes } }
+        Condition = { StringLike = { "s3:prefix" = ["inputs/*"] } }
       },
       {
-        Sid       = "ReadInputsAndWriteOutputs"
+        Sid       = "ReadInputs"
         Effect    = "Allow"
         Principal = "*"
-        Action    = ["s3:GetObject", "s3:PutObject"]
-        Resource  = [for prefix in local.object_prefixes : "${aws_s3_bucket.worker.arn}/${prefix}*"]
+        Action    = ["s3:GetObject"]
+        Resource  = "${aws_s3_bucket.worker.arn}/inputs/*"
+      },
+      {
+        Sid       = "WriteOutputs"
+        Effect    = "Allow"
+        Principal = "*"
+        Action    = ["s3:PutObject"]
+        Resource  = "${aws_s3_bucket.worker.arn}/outputs/*"
       }
     ]
   })
@@ -231,12 +237,12 @@ resource "aws_iam_role_policy" "s3_prefix_access" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "ListOnlyInputsAndOutputs"
+        Sid      = "ListOnlyInputs"
         Effect   = "Allow"
         Action   = ["s3:ListBucket"]
         Resource = aws_s3_bucket.worker.arn
         Condition = {
-          StringLike = { "s3:prefix" = local.object_prefixes }
+          StringLike = { "s3:prefix" = ["inputs/*"] }
         }
       },
       {

@@ -61,6 +61,28 @@ run "private_worker_controls" {
   }
 
   assert {
+    condition = alltrue([
+      for statement in jsondecode(aws_vpc_endpoint.s3.policy).Statement :
+      statement.Principal == "*" && statement.Effect == "Allow"
+    ])
+    error_message = "Every S3 gateway endpoint statement needs a wildcard Principal and an explicit allow."
+  }
+
+  assert {
+    condition = (
+      length(jsondecode(aws_vpc_endpoint.s3.policy).Statement) == 3 &&
+      jsondecode(aws_vpc_endpoint.s3.policy).Statement[0].Action[0] == "s3:ListBucket" &&
+      jsondecode(aws_vpc_endpoint.s3.policy).Statement[0].Resource == aws_s3_bucket.worker.arn &&
+      jsondecode(aws_vpc_endpoint.s3.policy).Statement[0].Condition.StringLike["s3:prefix"][0] == "inputs/*" &&
+      jsondecode(aws_vpc_endpoint.s3.policy).Statement[1].Action[0] == "s3:GetObject" &&
+      jsondecode(aws_vpc_endpoint.s3.policy).Statement[1].Resource == "${aws_s3_bucket.worker.arn}/inputs/*" &&
+      jsondecode(aws_vpc_endpoint.s3.policy).Statement[2].Action[0] == "s3:PutObject" &&
+      jsondecode(aws_vpc_endpoint.s3.policy).Statement[2].Resource == "${aws_s3_bucket.worker.arn}/outputs/*"
+    )
+    error_message = "The gateway policy must distinguish input list/read and output write scopes."
+  }
+
+  assert {
     condition     = length(aws_route_table.private) == 2 && alltrue([for route_table in values(aws_route_table.private) : length(route_table.route) == 0])
     error_message = "Private route tables must not define internet/default routes."
   }

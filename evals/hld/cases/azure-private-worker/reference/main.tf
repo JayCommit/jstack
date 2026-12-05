@@ -274,9 +274,20 @@ resource "azurerm_role_assignment" "inbox_reader" {
   principal_type       = "ServicePrincipal"
 }
 
+resource "azurerm_role_definition" "outbox_blob_writer" {
+  name              = "${var.storage_account_name}-private-worker-blob-write"
+  scope             = azurerm_resource_group.workload.id
+  assignable_scopes = [azurerm_resource_group.workload.id]
+  description       = "Writes block blobs without read, delete or container management access."
+
+  permissions {
+    data_actions = ["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"]
+  }
+}
+
 resource "azurerm_role_assignment" "outbox_writer" {
-  scope                = azurerm_storage_container.outbox.resource_manager_id
-  role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = azurerm_linux_virtual_machine.worker.identity[0].principal_id
-  principal_type       = "ServicePrincipal"
+  scope              = azurerm_storage_container.outbox.resource_manager_id
+  role_definition_id = azurerm_role_definition.outbox_blob_writer.role_definition_resource_id
+  principal_id       = azurerm_linux_virtual_machine.worker.identity[0].principal_id
+  principal_type     = "ServicePrincipal"
 }
