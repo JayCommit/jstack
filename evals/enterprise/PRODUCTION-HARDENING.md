@@ -74,3 +74,43 @@ timing. Azure’s [retry policy](https://learn.microsoft.com/en-us/azure/storage
 and [receipt rules](https://learn.microsoft.com/en-us/rest/api/storageservices/delete-message2)
 do not make send/delete atomic. Verify real rollout, queue visibility, alert
 delivery, and timed recovery only under an approved sandbox change.
+
+## Word HLD plus LLD worked build
+
+The acceptance target is **real production-intended code from one or
+more Word HLDs/LLDs**, not a design recap or plausible snippets. The
+[packet workflow](README.md#start-with-your-own-word-hld-and-lld) retains
+the source bytes, numbered extract, skill package digests and exact
+revision. The project verifier consumes the delivered code, not the
+author's claim that it followed the documents.
+
+On [`a35374f`](https://github.com/JayCommit/jstack/commit/a35374f10262642373431f48af01bd4439f935d1),
+the prepared HLD and synthetic staging LLD drove a targeted implementation
+in the **existing** complete Harbourlight project. The LLD selected
+a 720-second work lease, five-day work retention and ten-day DLQ retention.
+The HLD still governs no public worker IP, five receives, encryption,
+scoped redrive and the five-minute queue age alarm.
+
+1. The checks rejected the former configuration and each stale field
+   independently. Setting public IP in a disposable source mutation also
+   failed. The project tree verified was
+   `1d3170ebc7fb0f41ac6cc79664a872404ac7fc5107f4d107d3c869241639eabd`.
+2. [Whole-project CI](https://github.com/JayCommit/jstack/actions/runs/47523431123)
+   passed the actual AWS and Azure Terraform root validation and both image
+   checks. The AWS root also passed two network-disabled provider-mocked
+   Terraform plan tests: foundation with the worker off, and workload
+   preview preserving private placement and alarm. The probe supplies
+   only needed mocked values, not substitute queue configuration. Earlier
+   attempts exposed malformed mock IAM output and a not-yet-known computed
+   DLQ ARN; the fixtures were shaped without relaxing the assertions.
+3. Local checks were 26 AWS tests and 162 repository tests passing (two
+   repository skips), including rejected stale/tampered input packets.
+   The Word sources and outputs can be compared separately from build checks.
+
+A reduced queue retention value may expire old messages on an existing
+deployment. Review actual backlog age, downstream consumers and records
+requirements before an approved migration. No live state, plan, apply,
+cloud API, or production change was exercised here. The offline build
+does not establish effective IAM, recovery or production approval. It is one
+existing-project Word-overlay case, not proof of fresh native generation
+or general multi-cloud qualification.
