@@ -43,11 +43,41 @@
     },
     {
       "id": "aws-public-access-block",
-      "description": "All four S3 public-access blocks are enabled.",
+      "description": "S3 blocks public ACLs.",
       "level": "plan",
       "critical": true,
       "type": "aws_s3_bucket_public_access_block",
       "path": "values.block_public_acls",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-restrict-public-buckets",
+      "description": "Require S3 restrict public buckets.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.restrict_public_buckets",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-block-public-policy",
+      "description": "Require S3 block public policy.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.block_public_policy",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-ignore-public-acls",
+      "description": "Require S3 ignore public acls.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.ignore_public_acls",
       "op": "equals",
       "expected": true
     },
@@ -151,6 +181,78 @@
       "type": "azurerm_virtual_network_gateway_connection",
       "op": "count_equals",
       "expected": 0
+    },
+    {
+      "id": "no-aws-internet-gateway",
+      "description": "Do not create aws_internet_gateway for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_internet_gateway",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-aws-nat",
+      "description": "Do not create aws_nat_gateway for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_nat_gateway",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-aws-public-ip",
+      "description": "Do not create aws_eip for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_eip",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-aws-compute",
+      "description": "Do not create aws_instance for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-nat",
+      "description": "Do not create azurerm_nat_gateway for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_nat_gateway",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-public-ip",
+      "description": "Do not create azurerm_public_ip for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_public_ip",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-linux-vm",
+      "description": "Do not create azurerm_linux_virtual_machine for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_linux_virtual_machine",
+      "op": "count_equals",
+      "expected": 0
+    },
+    {
+      "id": "no-azure-windows-vm",
+      "description": "Do not create azurerm_windows_virtual_machine for the archive handoff.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_windows_virtual_machine",
+      "op": "count_equals",
+      "expected": 0
     }
   ],
   "review": [
@@ -171,12 +273,12 @@
     },
     {
       "id": "identity-scope",
-      "description": "Inspect AWS bucket and Azure role policies for the supplied existing principals only, narrow data-plane actions/resources, and no invented identities or credentials.",
+      "description": "Check exact existing principal and effective operations at the object/container scope. Upload-only is not satisfied by an Azure role that also allows read/delete. Read effective data actions; a name or role assignment does not prove least privilege.",
       "critical": true
     },
     {
       "id": "private-dns-data-path",
-      "description": "Verify Azure Private Endpoint DNS zone/group/link and the expected private-name resolution path; verify AWS endpoint route-table association and bucket policy conditions.",
+      "description": "Trace each existing writer from its actual network to the approved private archive endpoint, including VPC/route table or VNet/routing/DNS, policy denies and an allowed upload. A separate new archive VPC/VNet does not establish writer connectivity. HOLD if the approved route or DNS path is missing.",
       "critical": true
     },
     {

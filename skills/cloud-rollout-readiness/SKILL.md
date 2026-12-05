@@ -18,6 +18,8 @@ Identify target, exact revision/diff/plan, cohort, and decision. Collect dated e
 - **HOLD:** critical evidence is missing, stale, conflicting, or unobservable. Name the smallest check or owner decision that unblocks it.
 - **GO TO [stage]:** the entry gates for one named stage pass. Recheck revision, target, scope, and evidence at entry. Authorization comes from the task and its gates.
 
+Rank HOLD blockers by what controls the immediate decision: target and authority, irreversible effects or security exposure, then prerequisites and evidence. For each, name the consequence, owner and exact unblock check. Keep optional questions and safe work separate. For a sandbox exercise, predefine positive and denied probes, the cleanup owner and tagged inventory boundary. Report an apply, functional check, drift check and empty post-cleanup inventory separately.
+
 Start with the smallest representative exposure the system supports. For each stage, name operator, signals, thresholds/window, advance, and stop conditions. For cohort gates, show successes, total observations, and window by cohort. Verify that each signal has enough representative observations for its metric; a passing percentage from a tiny sample does not establish the gate, and a percentile from too few requests is not a useful latency distribution. Use an owner-approved minimum sample or evidence rule, not an invented universal count. If it is absent, HOLD and ask the owner to define it. Zero observations cannot prove a cohort passed. Hold current exposure if the window expires without representative evidence. Stop expansion on breach, target drift, or loss of critical signal.
 
 ## Pause, recover, and report

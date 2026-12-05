@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [aws-private-worker, azure-private-worker, terraform-state-safe-change]
+        case: [aws-private-worker, azure-private-worker, aws-lambda-sqs-private, terraform-state-safe-change]
     env:
       CHECKPOINT_DISABLE: '1'
       TF_IN_AUTOMATION: '1'

@@ -25,4 +25,6 @@ Edit the owning source, including Helm values or GitOps overlay. With no repo, r
 
 Render the same overlay and values the target uses. Check syntax and target API/CRD schema separately. Server dry-run requires authorized API access. If unavailable, state which checks remain. For live work, review the context, rendered diff, capacity/data effects, stop signals, and known-good revision under the existing gate. Verify the reconciled revision and a user-facing check separately. Hold for conflicting target evidence, unexpected privilege or data effects, or unmet availability. Never bypass admission or disable probes to make a rollout pass.
 
+For an HLD handoff, trace the required traffic, access and rollout boundaries to fields in the rendered objects. Give the operator both an expected allowed path and an expected denied path where relevant. Client render, schema validation, admission, reconciliation and functional probes are different outcomes; do not substitute one for another.
+
 Deliver the diff or prioritized findings with exact evidence, impact, correction, checks performed, and the next unresolved decision. If live checks or signed export are unavailable, give the scoped inline result and the evidence an authorized operator can collect.

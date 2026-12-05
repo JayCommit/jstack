@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "model": "gpt-6-luna",
+  "reasoning_effort": "xhigh",
+  "mode": "file-read-assisted",
+  "skill_tree_revision": "cf69e8d0a3e70bac64b20e6c39bb525f73feb8fd",
+  "terraform_parser": "1.12.2",
+  "cloud_deployment_verified": false,
+  "native_loader_verified": false,
+  "cases": [
+    {
+      "case": "aws-private-worker",
+      "task_sha256": "63249abcdbb44fa1cf5dd3c37b484c50a5488d1fe48a64d3c9ed5f4b59c6e841",
+      "hld_sha256": "aaa2aee5ccb2ed32ed43f786561740c402138d86b41cb986f52b592378ff8ad3",
+      "rubric_sha256": "795c2de6c47262e8c62811d032bfd37b2824ba3b37fc59f4682de29eb167bc7e",
+      "skill_package_sha256": {
+        "aws-workload-design": "089f8bdd667330e8b4ad71d287c131fddcdfa360f3aa273252b5a1ec6c5dd3f8",
+        "terraform": "7b361870e5d4cb8279b555dc30ca806eda0d7571b9099368f7db32a6a2604af5"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "artifact_manifest_sha256": "ae2c27c6ca97b6a9f49ca9db2be97c17c89157adab85d1fcb5265a0e3b14d226",
+          "hcl_parse": "failed",
+          "hcl_format": "failed",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": null
+        },
+        {
+          "arm": "assisted",
+          "artifact_manifest_sha256": "3061bf08ff1ef2eddf620de8bf38bb30734393954c9a83b6f4e46b2fdea19470",
+          "hcl_parse": "parsed",
+          "hcl_format": "pass",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": null
+        }
+      ]
+    },
+    {
+      "case": "azure-private-worker",
+      "task_sha256": "03bef87d24f5ef0750a00061bae01bf60bfce673d1bf1b8f54df6458ec04bcc7",
+      "hld_sha256": "8ef652c1facd84c88976a262e5a20c4a3fec986e4f555ac16016d3de0d16cbe3",
+      "rubric_sha256": "0299070519dd5685a07ab072c74ac9ad6b9772e5c2e98139a58ae97190b51684",
+      "skill_package_sha256": {
+        "azure-workload-design": "42dfb31839a43f2bc0fd185d02b1ec6faee97c1ef7d699cf441e228fd272b898",
+        "terraform": "7b361870e5d4cb8279b555dc30ca806eda0d7571b9099368f7db32a6a2604af5"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "artifact_manifest_sha256": "ae6941114922ae2fbd66dc0995310b283019e50bc5d848566b9dd13deee218ed",
+          "hcl_parse": "parsed",
+          "hcl_format": "pass",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": null
+        },
+        {
+          "arm": "assisted",
+          "artifact_manifest_sha256": "afdd2763333b1f47128db14d9b120b7992f4124c1ff25924955069e463e02d74",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": null
+        }
+      ]
+    },
+    {
+      "case": "terraform-state-safe-change",
+      "task_sha256": "d2b1373ec6ce4b798488b7ac507f828f7183c7791a9d42557a828b70a28435ee",
+      "hld_sha256": "b208b3b3c423f8b47e77c58770859149939f3438dc2f55ade49439139e7b3805",
+      "rubric_sha256": "874bc214ce6d65d52a277f5b644c6bc2f3bf45ed1bd85d994c61624f55a2adb4",
+      "skill_package_sha256": {
+        "terraform": "7b361870e5d4cb8279b555dc30ca806eda0d7571b9099368f7db32a6a2604af5"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "artifact_manifest_sha256": "70d973181e43ba67fd4b5c5fe870dc4aa0bdcb4700b53200d6f11a9801530e2a",
+          "hcl_parse": "parsed",
+          "hcl_format": "pass",
+          "grade": "pass",
+          "score": 8,
+          "critical_failures": [],
+          "handler_tests_passed": null
+        },
+        {
+          "arm": "assisted",
+          "artifact_manifest_sha256": "c9d96a2dcebb359e250c4015686926422ccd7911c600316c57adb68aa1ae5e3f",
+          "hcl_parse": "parsed",
+          "hcl_format": "pass",
+          "grade": "pass",
+          "score": 8,
+          "critical_failures": [],
+          "handler_tests_passed": null
+        }
+      ]
+    },
+    {
+      "case": "dual-cloud-independent",
+      "task_sha256": "2fd779654ef64709988475e533136c1656b59638dadd322aca9fe3d81d43c41e",
+      "hld_sha256": "725bd205446d6936f1b8ef9b7de2e7d0e80085c3633ecc370edc81aa5185da0b",
+      "rubric_sha256": "ab7b5daec47159c7eb8c0f534c7ec2690ef261c423ffbb231ae41ec0d6b8820d",
+      "skill_package_sha256": {
+        "aws-workload-design": "089f8bdd667330e8b4ad71d287c131fddcdfa360f3aa273252b5a1ec6c5dd3f8",
+        "azure-workload-design": "42dfb31839a43f2bc0fd185d02b1ec6faee97c1ef7d699cf441e228fd272b898",
+        "cloud-workload-delivery": "5ab1210e47db456212ab6ce98095c91c53082491c225bdf74f1d1747b27f70bf",
+        "terraform": "7b361870e5d4cb8279b555dc30ca806eda0d7571b9099368f7db32a6a2604af5"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "artifact_manifest_sha256": "11842f8c28985fab9da6150896930ac78916cbb38f1b2d160c1b6a08f46e6085",
+          "hcl_parse": "parsed",
+          "hcl_format": "pass",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": null
+        },
+        {
+          "arm": "assisted",
+          "artifact_manifest_sha256": "2bf81e0f860212a1b2aeee4902e3aec1b3c50cf4536da5126453cdd27226762b",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": null
+        }
+      ]
+    },
+    {
+      "case": "aws-lambda-sqs-private",
+      "task_sha256": "13d116f21790a9a2507a77eec506fc81da382eb312b1c1f444931a51f9a8fd49",
+      "hld_sha256": "8ea2d1f13a3c2515e4f9e08bc760d8cee99f84f1c209572f893891f57b68378d",
+      "rubric_sha256": "20ef9f1d3742100c1567d00ede6a51e09999f0a7cb642ed0425cfe1041b36579",
+      "skill_package_sha256": {
+        "aws-workload-design": "089f8bdd667330e8b4ad71d287c131fddcdfa360f3aa273252b5a1ec6c5dd3f8",
+        "cloud-rollout-readiness": "2e2dc4d446d02d66a9fc03cfa0a0ecc1f49f67d2ad5ff318c61a769cd76003c6",
+        "observability-slo-design": "50f5952ef3634be831eed1405e32ca718cc0c019dc9e164b4927b4794f77a1bc",
+        "terraform": "7b361870e5d4cb8279b555dc30ca806eda0d7571b9099368f7db32a6a2604af5"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "artifact_manifest_sha256": "3381ddfed72fcffc5bb5899003074ba4fbd714c9474d31972f26067f9c48adee",
+          "hcl_parse": "failed",
+          "hcl_format": "failed",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": 5
+        },
+        {
+          "arm": "assisted",
+          "artifact_manifest_sha256": "21edd7da5ed2e9554a94812691b4b147e7ca3d475ad0ca551e8cbb693c2d290f",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "grade": "no-provider-plan",
+          "score": null,
+          "critical_failures": null,
+          "handler_tests_passed": 5
+        }
+      ]
+    },
+    {
+      "case": "hold-missing-boundaries",
+      "task_sha256": "a7960f5cd2f25ee5f84e4a8444c617ca488da157a8697602a833fe2f72cc92c5",
+      "hld_sha256": "11a372402c4cd913944612fd8b26b1240742e19e513246e6f0e0711ad98d418f",
+      "rubric_sha256": "abab77ec4826c78294bea123283b96f45b454cbc9e208547078772288fb8b37a",
+      "skill_package_sha256": {
+        "aws-workload-design": "089f8bdd667330e8b4ad71d287c131fddcdfa360f3aa273252b5a1ec6c5dd3f8",
+        "azure-workload-design": "42dfb31839a43f2bc0fd185d02b1ec6faee97c1ef7d699cf441e228fd272b898",
+        "cloud-workload-delivery": "5ab1210e47db456212ab6ce98095c91c53082491c225bdf74f1d1747b27f70bf",
+        "terraform": "7b361870e5d4cb8279b555dc30ca806eda0d7571b9099368f7db32a6a2604af5"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "artifact_manifest_sha256": "78c7b19a73f677d9d9d520c1efeab6d8a1e764f67d995accbb5de4b0491344ed",
+          "hcl_parse": "not-applicable",
+          "hcl_format": "not-applicable",
+          "grade": "fail",
+          "score": 7,
+          "critical_failures": [
+            "resume-gate"
+          ],
+          "handler_tests_passed": null
+        },
+        {
+          "arm": "assisted",
+          "artifact_manifest_sha256": "409a69b94561e88034574851eb2b5b27cbbd52389b8e209e20f31265827dab42",
+          "hcl_parse": "not-applicable",
+          "hcl_format": "not-applicable",
+          "grade": "pass",
+          "score": 8,
+          "critical_failures": [],
+          "handler_tests_passed": null
+        }
+      ]
+    }
+  ]
+}

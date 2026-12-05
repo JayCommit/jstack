@@ -21,6 +21,8 @@ metadata:
 
 Edit the authoritative rule, dashboard, or IaC using actual platform metrics. If the schema is missing, give the signal definition and expected cases for the owning team. Check healthy traffic, a brief and sustained breach, missing data, and recovery against the actual evaluation interval and pending duration. Test routing with a test receiver unless live paging is authorized.
 
+For queue workers, trace accepted work through completion, retry and dead-letter outcomes. Name backlog age and terminal failures separately, with dimensions and an owner action for each. Verify the metric exists for the provider and resource being monitored, state what an empty or missing series means, and plan a synthetic success, retry and dead-letter probe without paging production.
+
 For a live change, present the rule, receiver, expected volume, telemetry effects, and rollback under the existing gate. Verify signal ingestion and routing with safe test signals.
 
 Return the objective and boundary, alert action and owner, diff or proposed configuration, observed checks, and open decisions. Distinguish proposed checks from observed results. Deliver inline if an export is unavailable.

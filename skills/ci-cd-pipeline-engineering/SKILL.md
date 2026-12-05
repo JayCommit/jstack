@@ -23,4 +23,6 @@ Start with the existing provider, required checks, build commands, and release p
 
 Edit the owning workflow or return a complete file with actual repo commands and named prerequisites. For Terraform, start with format and configuration checks on isolated, credential-free PR runners using reviewed dependency sources. Put remote plans and credentials on the trusted path and protect saved plans.
 
+Report parse/format, pinned-provider configuration validation, offline behavioral tests and authorized target plan as separate checks. Do not treat runner, dependency or quota errors as passing candidate gates. Publish minimal redacted summaries, not raw state or plan values; preserve the immutable revision and tool versions that produced the result.
+
 For live work, give the reviewer the workflow diff, trigger, target, permissions, gate, artifact identity, and rollback. Verify the authorized run by event, revision, target and observed gate and job outcomes. For offline work, return the diff or prioritized findings, the checks run, and the exact platform checks still needed, such as GitLab CI Lint for the resolved job graph.

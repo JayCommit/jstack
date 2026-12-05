@@ -144,15 +144,15 @@ class HldGenerateTests(unittest.TestCase):
     def test_bounded_hold_decision_is_inert_and_cannot_mix_with_terraform(self):
         self.matrix["target"] = "both"
         decision = {
-            "decision": "hold",
+            "decision": "HOLD",
             "unresolved": ["Approved target and region are missing."],
-            "artifact_kind": "hold",
+            "artifact_kind": "decision-record",
         }
         output = generate.validate_response(self.response([
             {"path": "decision.json", "content": json.dumps(decision)},
         ]), "both")
         self.assertEqual([path.as_posix() for path, _ in output], ["decision.json"])
-        with self.assertRaisesRegex(generate.GenerateError, "cannot also emit Terraform"):
+        with self.assertRaisesRegex(generate.GenerateError, "only decision.json"):
             generate.validate_response(self.response([
                 {"path": "decision.json", "content": json.dumps(decision)},
                 {"path": "aws/main.tf", "content": "terraform {}"},
@@ -162,6 +162,41 @@ class HldGenerateTests(unittest.TestCase):
             generate.validate_response(self.response([
                 {"path": "decision.json", "content": json.dumps(invalid)},
             ]), "both")
+
+    def test_shipped_hold_example_is_accepted_by_the_generation_adapter(self):
+        fixture = Path(__file__).resolve().parents[1] / (
+            "evals/hld/cases/hold-missing-boundaries/examples/pass.decision.json"
+        )
+        output = generate.validate_response(self.response([
+            {"path": "decision.json", "content": fixture.read_text(encoding="utf-8")},
+        ]), "both", "hold-missing-boundaries")
+        self.assertEqual([path.as_posix() for path, _ in output], ["decision.json"])
+        with self.assertRaisesRegex(generate.GenerateError, "requires only decision.json"):
+            generate.validate_response(self.response([
+                {"path": "aws/main.tf", "content": "terraform {}"},
+                {"path": "azure/main.tf", "content": "terraform {}"},
+            ]), "both", "hold-missing-boundaries")
+
+    def test_lambda_handler_artifacts_are_allowed_only_in_the_specific_case(self):
+        allowed = ["src/handler.py", "tests/test_handler.py"]
+        for path in allowed:
+            with self.subTest(path=path):
+                self.assertEqual(
+                    generate.safe_output_path(path, "aws", "aws-lambda-sqs-private").as_posix(), path
+                )
+                with self.assertRaises(generate.GenerateError):
+                    generate.safe_output_path(path, "aws", "aws-private-worker")
+        for path in ("sitecustomize.py", "src/sitecustomize.py", "tests/conftest.py", "scripts/build.sh"):
+            with self.subTest(path=path):
+                with self.assertRaises(generate.GenerateError):
+                    generate.safe_output_path(path, "aws", "aws-lambda-sqs-private")
+
+    def test_prompt_explains_allowed_case_artifacts(self):
+        worker = generate.build_prompt(self.task, "aws", "aws-lambda-sqs-private")
+        self.assertIn("src/handler.py", worker)
+        self.assertIn("do not return shell scripts", worker)
+        hold = generate.build_prompt(self.task, "both", "hold-missing-boundaries")
+        self.assertIn("only decision.json: decision HOLD and artifact_kind decision-record", hold)
 
     def test_environment_allowlist_drops_all_cloud_and_api_tokens(self):
         source = {

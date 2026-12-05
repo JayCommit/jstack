@@ -1,0 +1,16 @@
+{
+  "aws": {
+    "archive_cidr": "10.64.0.0/16",
+    "archive_vpc": "vpc-synthetic-archive",
+    "writer_vpc": "vpc-synthetic-existing-writer",
+    "writer_route_table": "rtb-synthetic-existing-writer",
+    "gateway_route_tables": ["rtb-synthetic-archive-a", "rtb-synthetic-archive-b"]
+  },
+  "azure": {
+    "archive_cidr": "10.88.0.0/16",
+    "archive_vnet": "/vnets/synthetic-archive",
+    "writer_vnet": "/vnets/synthetic-existing-writer",
+    "dns_linked_vnets": ["/vnets/synthetic-archive"]
+  },
+  "other_allocations": ["10.120.0.0/16"]
+}

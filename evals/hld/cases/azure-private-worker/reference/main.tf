@@ -17,11 +17,43 @@ variable "subscription_id" {
 variable "location" {
   type    = string
   default = "uksouth"
+
+  validation {
+    condition     = lower(var.location) == "uksouth"
+    error_message = "This HLD case is pinned to the UK South region (uksouth)."
+  }
 }
 
 variable "resource_group_name" {
   type    = string
   default = "rg-private-worker"
+}
+
+variable "workload_vnet_name" {
+  description = "Existing approved VNet into which dedicated worker and Private Endpoint subnets will be added."
+  type        = string
+  default     = "existing-workload-vnet"
+}
+
+variable "workload_vnet_resource_group_name" {
+  type    = string
+  default = "rg-network"
+}
+
+variable "bastion_vnet_name" {
+  description = "Existing VNet containing the approved Bastion source subnet; may equal workload_vnet_name."
+  type        = string
+  default     = "existing-bastion-vnet"
+}
+
+variable "bastion_vnet_resource_group_name" {
+  type    = string
+  default = "rg-network"
+}
+
+variable "bastion_subnet_name" {
+  type    = string
+  default = "AzureBastionSubnet"
 }
 
 variable "prefix" {
@@ -55,19 +87,32 @@ variable "gallery_image_id" {
   type        = string
 }
 
-variable "address_space" {
-  type    = list(string)
-  default = ["10.42.0.0/16"]
+variable "workload_address_space" {
+  description = "An exact address space reported by the existing workload VNet; subnet CIDRs are derived from this using cidrsubnet."
+  type        = string
+
+  validation {
+    condition     = can(cidrnetmask(var.workload_address_space))
+    error_message = "workload_address_space must be a valid IPv4 CIDR."
+  }
 }
 
-variable "worker_subnet_prefix" {
-  type    = list(string)
-  default = ["10.42.1.0/24"]
+variable "subnet_newbits" {
+  description = "Additional prefix bits for both dedicated subnets. For example, 8 makes /24 subnets from a /16 VNet range."
+  type        = number
+  default     = 8
 }
 
-variable "private_endpoint_subnet_prefix" {
-  type    = list(string)
-  default = ["10.42.2.0/24"]
+variable "worker_subnet_netnum" {
+  description = "Subnet number within the selected VNet address space, used with cidrsubnet."
+  type        = number
+  default     = 1
+}
+
+variable "private_endpoint_subnet_netnum" {
+  description = "Distinct subnet number within the selected VNet address space, used with cidrsubnet."
+  type        = number
+  default     = 2
 }
 
 variable "bastion_source_prefix" {
@@ -81,23 +126,47 @@ provider "azurerm" {
   subscription_id = var.subscription_id
 }
 
+data "azurerm_virtual_network" "workload" {
+  name                = var.workload_vnet_name
+  resource_group_name = var.workload_vnet_resource_group_name
+}
+
+data "azurerm_subnet" "bastion" {
+  name                 = var.bastion_subnet_name
+  virtual_network_name = var.bastion_vnet_name
+  resource_group_name  = var.bastion_vnet_resource_group_name
+}
+
+locals {
+  worker_subnet_prefix           = cidrsubnet(var.workload_address_space, var.subnet_newbits, var.worker_subnet_netnum)
+  private_endpoint_subnet_prefix = cidrsubnet(var.workload_address_space, var.subnet_newbits, var.private_endpoint_subnet_netnum)
+}
+
 resource "azurerm_resource_group" "workload" {
   name     = var.resource_group_name
   location = var.location
 }
 
-resource "azurerm_virtual_network" "workload" {
-  name                = "${var.prefix}-vnet"
-  location            = azurerm_resource_group.workload.location
-  resource_group_name = azurerm_resource_group.workload.name
-  address_space       = var.address_space
-}
-
 resource "azurerm_subnet" "workers" {
   name                 = "workers"
-  resource_group_name  = azurerm_resource_group.workload.name
-  virtual_network_name = azurerm_virtual_network.workload.name
-  address_prefixes     = var.worker_subnet_prefix
+  resource_group_name  = var.workload_vnet_resource_group_name
+  virtual_network_name = data.azurerm_virtual_network.workload.name
+  address_prefixes     = [local.worker_subnet_prefix]
+
+  lifecycle {
+    precondition {
+      condition     = contains(data.azurerm_virtual_network.workload.address_space, var.workload_address_space)
+      error_message = "workload_address_space must exactly match one address space on the existing workload VNet."
+    }
+    precondition {
+      condition     = lower(data.azurerm_virtual_network.workload.location) == lower(var.location)
+      error_message = "The existing workload VNet must be in the configured workload region."
+    }
+    precondition {
+      condition     = var.worker_subnet_netnum != var.private_endpoint_subnet_netnum
+      error_message = "The worker and Private Endpoint subnet numbers must differ to prevent overlap."
+    }
+  }
 }
 
 resource "azurerm_network_security_group" "workers" {
@@ -118,6 +187,13 @@ resource "azurerm_network_security_rule" "allow_bastion_ssh" {
   destination_address_prefix  = "*"
   resource_group_name         = azurerm_resource_group.workload.name
   network_security_group_name = azurerm_network_security_group.workers.name
+
+  lifecycle {
+    precondition {
+      condition     = contains(tolist(data.azurerm_subnet.bastion.address_prefixes), var.bastion_source_prefix)
+      error_message = "The configured Bastion source CIDR must exactly match an address prefix on the existing Bastion subnet."
+    }
+  }
 }
 
 resource "azurerm_network_security_rule" "deny_other_inbound" {
@@ -141,9 +217,9 @@ resource "azurerm_subnet_network_security_group_association" "workers" {
 
 resource "azurerm_subnet" "private_endpoints" {
   name                              = "private-endpoints"
-  resource_group_name               = azurerm_resource_group.workload.name
-  virtual_network_name              = azurerm_virtual_network.workload.name
-  address_prefixes                  = var.private_endpoint_subnet_prefix
+  resource_group_name               = var.workload_vnet_resource_group_name
+  virtual_network_name              = data.azurerm_virtual_network.workload.name
+  address_prefixes                  = [local.private_endpoint_subnet_prefix]
   private_endpoint_network_policies = "Disabled"
 }
 
@@ -244,7 +320,7 @@ resource "azurerm_private_dns_zone_virtual_network_link" "workload" {
   name                  = "${var.prefix}-blob-zone-link"
   resource_group_name   = azurerm_resource_group.workload.name
   private_dns_zone_name = azurerm_private_dns_zone.blob.name
-  virtual_network_id    = azurerm_virtual_network.workload.id
+  virtual_network_id    = data.azurerm_virtual_network.workload.id
   registration_enabled  = false
 }
 
@@ -274,9 +350,21 @@ resource "azurerm_role_assignment" "inbox_reader" {
   principal_type       = "ServicePrincipal"
 }
 
+resource "azurerm_role_definition" "outbox_blob_writer" {
+  name              = "${var.storage_account_name}-private-worker-blob-write"
+  scope             = azurerm_resource_group.workload.id
+  assignable_scopes = [azurerm_resource_group.workload.id]
+  description       = "Writes block blobs without read, delete or container management access."
+
+  permissions {
+    actions      = []
+    data_actions = ["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"]
+  }
+}
+
 resource "azurerm_role_assignment" "outbox_writer" {
-  scope                = azurerm_storage_container.outbox.resource_manager_id
-  role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = azurerm_linux_virtual_machine.worker.identity[0].principal_id
-  principal_type       = "ServicePrincipal"
+  scope              = azurerm_storage_container.outbox.resource_manager_id
+  role_definition_id = azurerm_role_definition.outbox_blob_writer.role_definition_resource_id
+  principal_id       = azurerm_linux_virtual_machine.worker.identity[0].principal_id
+  principal_type     = "ServicePrincipal"
 }
