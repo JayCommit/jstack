@@ -31,3 +31,9 @@ When both roles are present, require source trace and evidence from both.
 For conflicts, do not ship the insecure alternative behind an ordinary
 variable. See [verify the actual project](verify-the-project.md) and
 [deployable handoff](deployment-handoff.md).
+
+Treat an automatic table of contents as navigation, not requirements. For
+each merged requirements grid, keep the environment or workload scope on
+every affected row. Cite the numbered row that contains the rule. If the
+packet reports an ambiguous merge, resolve that specific document and table
+location against the original before relying on it; do not guess the scope.

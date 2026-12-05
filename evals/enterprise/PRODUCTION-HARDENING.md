@@ -114,3 +114,15 @@ cloud API, or production change was exercised here. The offline build
 does not establish effective IAM, recovery or production approval. It is one
 existing-project Word-overlay case, not proof of fresh native generation
 or general multi-cloud qualification.
+
+### Word layout intake regression
+
+The packet now skips recognized Word automatic contents without taking cached
+headings as requirements. It retains the actual headings and prose and
+carries a vertically merged label into each matching continuation row;
+for example, the 90-day retention rule remains scoped to Production.
+Unsupported layouts, other fields and tracked revisions still stop intake.
+A layout diagnostic names the document and body block, plus table, row and
+cell where applicable. Unrecognized or localized contents layouts may need
+review of the original. This is input-fidelity evidence only, not a new
+model generation, AWS/Azure plan or deployment result.

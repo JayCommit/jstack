@@ -65,7 +65,9 @@ def read_document(path: Path, document_id: str) -> tuple[bytes, bytes, dict]:
             if item.startswith(("word/header", "word/footer", "word/comments", "word/embeddings/",
                                 "word/diagrams/", "word/footnotes", "word/endnotes"))
         )
-    except (ValueError, ET.ParseError, zipfile.BadZipFile, KeyError, RuntimeError) as error:
+    except ValueError as error:
+        raise ValueError(f"{document_id}: Word body is unreadable or has unsupported content: {error}") from error
+    except (ET.ParseError, zipfile.BadZipFile, KeyError, RuntimeError) as error:
         raise ValueError(f"{document_id}: Word body is unreadable or has unsupported content") from error
     units = extracted.rstrip("\n").split("\n\n")
     numbered = "\n\n".join(f"[{document_id}:{n:03d}]\n{text}" for n, text in enumerate(units, 1))

@@ -78,3 +78,92 @@ class DesignPacketTests(unittest.TestCase):
         self.assertEqual(receipt["documents"][0]["unindexed_part_count"], 1)
         self.assertIn("review-attached-parts", receipt["documents"][0]["coverage"])
         self.assertEqual(verify(self.out)["documents"], 1)
+
+    @staticmethod
+    def automatic_contents(entry):
+        return r'''<w:sdt><w:sdtPr><w:docPartObj>
+<w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/>
+</w:docPartObj></w:sdtPr><w:sdtContent>
+<w:p><w:pPr><w:pStyle w:val="TOCHeading"/></w:pPr><w:r><w:t>Contents</w:t></w:r></w:p>
+<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr>
+<w:r><w:fldChar w:fldCharType="begin"/></w:r>
+<w:r><w:instrText> TO</w:instrText></w:r><w:r><w:instrText>C \o "1-3" \h </w:instrText></w:r>
+<w:r><w:fldChar w:fldCharType="separate"/></w:r>''' + entry + '''
+</w:p><w:p><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>
+</w:sdtContent></w:sdt>'''
+
+    def test_automatic_toc_keeps_real_heading_and_never_uses_cache(self):
+        doc = self.word("with-contents", self.automatic_contents('''
+<w:hyperlink w:anchor="_Toc123"><w:r><w:t>Superseded public design</w:t></w:r>
+<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGEREF _Toc123 </w:instrText></w:r>
+<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>9</w:t></w:r>
+<w:r><w:fldChar w:fldCharType="end"/></w:r></w:hyperlink>''') + '''
+<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Network design</w:t></w:r></w:p>
+<w:p><w:r><w:t>Keep the worker private.</w:t></w:r></w:p>''')
+        prepare([doc], [], self.out)
+        self.assertEqual((self.out / "HLD-01.txt").read_text(),
+                         "[HLD-01:001]\n## Network design\n\n[HLD-01:002]\nKeep the worker private.\n")
+        self.assertEqual((self.out / "HLD-01.docx").read_bytes(), doc.read_bytes())
+        verify(self.out)
+
+    def test_toc_does_not_bypass_review_of_other_fields_or_content(self):
+        normal = '<w:p><w:r><w:t>Network design</w:t></w:r></w:p>'
+        toc = self.automatic_contents('<w:r><w:t>Network design</w:t></w:r>')
+        variants = {
+            "revision": self.automatic_contents('<w:ins><w:r><w:t>New</w:t></w:r></w:ins>'),
+            "field": toc.replace("> TO<", "> INCLUDETEXT <"),
+            "plain": toc.replace('w:val="TOC1"', 'w:val="Normal"'),
+            "unclosed": toc.replace('<w:fldChar w:fldCharType="end"/>', ''),
+            "after": toc.replace('w:fldCharType="end"/></w:r>', 'w:fldCharType="end"/></w:r><w:r><w:t>Not navigation</w:t></w:r>'),
+        }
+        for name, body in variants.items():
+            with self.subTest(name=name):
+                doc = self.word(name, normal + body)
+                with self.assertRaisesRegex(ValueError, r"LLD-01:.*body block 2"):
+                    prepare([self.hld], [doc], self.out)
+                self.assertFalse(self.out.exists())
+
+    @staticmethod
+    def merged_table(second='<w:tcPr><w:gridSpan w:val="2"/><w:vMerge/></w:tcPr><w:p/>'):
+        return '''<w:tbl><w:tblGrid><w:gridCol/><w:gridCol/><w:gridCol/></w:tblGrid>
+<w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/><w:vMerge w:val="restart"/></w:tcPr>
+<w:p><w:r><w:t>Production</w:t></w:r></w:p></w:tc>
+<w:tc><w:p><w:r><w:t>Region: eu-west-1</w:t></w:r></w:p></w:tc></w:tr>
+<w:tr><w:tc>''' + second + '''</w:tc>
+<w:tc><w:p><w:r><w:t>Retention: 90 days</w:t></w:r></w:p></w:tc></w:tr>
+<w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/></w:tcPr><w:p><w:r><w:t>Nonproduction</w:t></w:r></w:p></w:tc>
+<w:tc><w:p><w:r><w:t>Retention: 14 days</w:t></w:r></w:p></w:tc></w:tr>
+</w:tbl>'''
+
+    def test_merged_word_rows_keep_environment_scope(self):
+        doc = self.word("merged", self.merged_table())
+        prepare([self.hld], [doc], self.out)
+        self.assertEqual((self.out / "LLD-01.txt").read_text(),
+                         "[LLD-01:001]\nProduction | Region: eu-west-1\n\n"
+                         "[LLD-01:002]\nProduction | Retention: 90 days\n\n"
+                         "[LLD-01:003]\nNonproduction | Retention: 14 days\n")
+        verify(self.out)
+
+    def test_ambiguous_merge_stops_at_document_table_row_and_cell(self):
+        continuation = '<w:tcPr><w:gridSpan w:val="2"/><w:vMerge/></w:tcPr><w:p/>'
+        cases = [
+            self.merged_table(continuation.replace(' w:val="2"', ' w:val="1"')),
+            self.merged_table(continuation.replace('<w:p/>', '<w:p><w:r><w:t>Conflicting scope</w:t></w:r></w:p>')),
+            self.merged_table().replace('<w:vMerge w:val="restart"/>', ''),
+        ]
+        for n, body in enumerate(cases):
+            with self.subTest(n=n):
+                doc = self.word(f"bad-merge-{n}", body)
+                with self.assertRaisesRegex(ValueError, r"LLD-01:.*table 1 row 2 cell 1"):
+                    prepare([self.hld], [doc], self.out)
+                self.assertFalse(self.out.exists())
+
+    def test_projecting_merged_rows_remains_bounded(self):
+        restart = '<w:tr><w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr><w:p><w:r><w:t>' + (
+            "a" * 30_000
+        ) + '</w:t></w:r></w:p></w:tc></w:tr>'
+        continuation = '<w:tr><w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc></w:tr>'
+        doc = self.word("too-large", "<w:tbl>" + restart + continuation * 4 + "</w:tbl>")
+        with self.assertRaisesRegex(ValueError, r"LLD-01:.*oversized"):
+            prepare([self.hld], [doc], self.out)
+        self.assertFalse(self.out.exists())
