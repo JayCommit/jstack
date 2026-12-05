@@ -41,6 +41,12 @@ python tools/hld_generate.py --matrix ../hld-aws-pilot --repeat 1 \
   --arm assisted --out ../candidate-aws-assisted
 ```
 
+The managed AWS worker case may return `src/handler.py` and `tests/test_*.py`
+alongside Terraform and Markdown. The adapter only writes those files for review;
+it never imports or executes them. Put packaging steps in the runbook and use an
+independent, isolated evaluator after source review. The HOLD case emits only
+`decision.json`, using the same schema as the grader.
+
 Record the actual model/host, skill digest, and separate session evidence. A host
 that cannot read native skills is a host blocker, not a jstack success.
 

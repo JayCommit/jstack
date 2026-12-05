@@ -208,7 +208,7 @@ def build_prompt(task, target):
     )
 
 
-def safe_output_path(value, target):
+def safe_output_path(value, target, case_id=None):
     if not isinstance(value, str) or not value or len(value) > 180 or "\\" in value:
         raise GenerateError("Generated file path is invalid")
     path = PurePosixPath(value)
@@ -218,8 +218,13 @@ def safe_output_path(value, target):
     if any(part in {"", ".", ".."} or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", part)
            for part in raw_parts):
         raise GenerateError("Generated file path contains an unsafe component")
-    if value != "decision.json" and not any(value.endswith(ext) for ext in FILE_EXTENSIONS):
-        raise GenerateError("Only Terraform, Terraform test, example-variable, and Markdown files are accepted")
+    allowed_handler = (
+        case_id == "aws-lambda-sqs-private" and target == "aws" and len(path.parts) == 2
+        and (path.parts[0] == "src" and path.name == "handler.py"
+             or path.parts[0] == "tests" and re.fullmatch(r"test_[a-zA-Z0-9_]+[.]py", path.name))
+    )
+    if value != "decision.json" and not allowed_handler and not any(value.endswith(ext) for ext in FILE_EXTENSIONS):
+        raise GenerateError("File type/path is not allowed for this HLD case")
     if target == "both" and value != "decision.json":
         if len(path.parts) < 2 or path.parts[0] not in {"aws", "azure"}:
             raise GenerateError("Dual-cloud files must be kept under separate aws/ or azure/ directories")
@@ -228,7 +233,7 @@ def safe_output_path(value, target):
     return path
 
 
-def validate_response(text, target):
+def validate_response(text, target, case_id=None):
     if not isinstance(text, str):
         raise GenerateError("Codex response must be JSON text")
     try:
@@ -249,7 +254,7 @@ def validate_response(text, target):
     for row in files:
         if not isinstance(row, dict) or set(row) != {"path", "content"}:
             raise GenerateError("Each generated file must contain only path and content")
-        path = safe_output_path(row["path"], target)
+        path = safe_output_path(row["path"], target, case_id)
         key = path.as_posix().casefold()
         if key in seen:
             raise GenerateError("Generated file paths must be unique")
@@ -271,19 +276,20 @@ def validate_response(text, target):
         output.append((path, encoded))
     decision = next((encoded for path, encoded in output if path.as_posix() == "decision.json"), None)
     if decision is not None:
-        if any(path.suffix == ".tf" or path.name.endswith((".tfvars.example", ".tftest.hcl", ".tf.json"))
-               for path, _ in output):
-            raise GenerateError("A HOLD response cannot also emit Terraform implementation files")
+        if len(output) != 1:
+            raise GenerateError("A HOLD response must contain only decision.json")
         try:
             hold = parse_json(decision.decode("utf-8"), "decision.json")
         except UnicodeDecodeError as error:
             raise GenerateError("decision.json must be UTF-8 JSON") from error
         if (not isinstance(hold, dict) or set(hold) != {"decision", "unresolved", "artifact_kind"}
-                or hold.get("decision") != "hold" or hold.get("artifact_kind") != "hold"
+                or hold.get("decision") != "HOLD" or hold.get("artifact_kind") != "decision-record"
                 or not isinstance(hold.get("unresolved"), list) or not 1 <= len(hold["unresolved"]) <= 12
                 or any(not isinstance(item, str) or not item.strip() or len(item) > 500
                        for item in hold["unresolved"])):
             raise GenerateError("decision.json must be a bounded HOLD record")
+    if case_id == "hold-missing-boundaries" and decision is None:
+        raise GenerateError("This case requires only decision.json with a HOLD")
     if (target == "both" and decision is None
             and {p.parts[0] for p, _ in output if p.parts[0] in {"aws", "azure"}} != {"aws", "azure"}):
         raise GenerateError("Dual-cloud response must contain separate AWS and Azure files")
@@ -552,7 +558,7 @@ def one_attempt(matrix_root, matrix, repeat, arm, out_dir, timeout_seconds):
             run_dir, build_prompt(task, matrix["target"]), matrix,
             set(matrix["expected_skills"]), timeout_seconds,
         )
-        generated = validate_response(response, matrix["target"])
+        generated = validate_response(response, matrix["target"], matrix["case"])
         materialize_files(attempt, generated)
         record.update({
             "status": "generated-for-human-review",
