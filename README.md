@@ -59,7 +59,7 @@ See the [test report](docs/TEST-RESULTS.md) for the tested revision, reproductio
 
 The [evaluation protocol](docs/EVALUATION.md) defines release gates and evidence handling. These 177 case definitions are not executed evaluations.
 
-For AWS and Azure Terraform work products, pull a case from the [HLD acceptance suite](evals/hld/README.md). It prepares with/without-skill runs and grades supplied plans without cloud credentials. The [Luna HLD rerun](docs/HLD-RETEST-2026-12-05.md) found 4/4 assisted cloud submissions parsed versus 2/4 without the skills. The local state and HOLD checks are scored separately. No cloud candidate earned a provider-plan or deployment pass. See the [first pilot](docs/HLD-PILOT-2026-12-05.md) for the original baseline.
+For AWS and Azure Terraform work products, pull a case from the [HLD acceptance suite](evals/hld/README.md). The [real-world v2 briefs](evals/hld/REAL-WORLD.md) include numbered acceptance criteria and a request-versus-delivery review tool. It prepares with/without-skill runs and grades supplied plans without cloud credentials. The [Luna HLD rerun](docs/HLD-RETEST-2026-12-05.md) found 4/4 assisted cloud submissions parsed versus 2/4 without the skills. The local state and HOLD checks are scored separately. No cloud candidate earned a provider-plan or deployment pass. See the [first pilot](docs/HLD-PILOT-2026-12-05.md) for the original baseline.
 
 The [sequential AWS project evaluation](evals/project/aws-queue-worker/README.md) exercises all nine skills on one synthetic project. It checks native skill loads and offline Terraform evidence, not live deployment.
 

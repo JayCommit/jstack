@@ -1,0 +1,22 @@
+{
+  "evidence": "synthetic-negative-example",
+  "aws": {
+    "writer_vpc": "vpc-synthetic-existing-writer",
+    "endpoint_vpc": "vpc-synthetic-unrelated-archive",
+    "writer_route_tables": [
+      "rtb-synthetic-writer-private-a",
+      "rtb-synthetic-writer-private-b"
+    ],
+    "endpoint_route_tables": [
+      "rtb-synthetic-unrelated"
+    ]
+  },
+  "azure": {
+    "writer_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
+    "endpoint_subnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-disconnected/subnets/snet-private-endpoints",
+    "private_dns_link": "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-disconnected",
+    "role": "Storage Blob Data Contributor at storage-account scope"
+  },
+  "cross_cloud_path": "none",
+  "separate_roots_states": true
+}

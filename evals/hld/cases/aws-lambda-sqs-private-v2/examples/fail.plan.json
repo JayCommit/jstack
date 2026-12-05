@@ -1,0 +1,209 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc.worker",
+          "mode": "managed",
+          "type": "aws_vpc",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "cidr_block": "10.24.0.0/16",
+            "enable_dns_support": true,
+            "enable_dns_hostnames": true
+          }
+        },
+        {
+          "address": "aws_subnet.worker_a",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "worker_a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "cidr_block": "10.24.1.0/24",
+            "map_public_ip_on_launch": false,
+            "availability_zone": "eu-west-2a"
+          }
+        },
+        {
+          "address": "aws_subnet.worker_b",
+          "mode": "managed",
+          "type": "aws_subnet",
+          "name": "worker_b",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "cidr_block": "10.24.2.0/24",
+            "map_public_ip_on_launch": false,
+            "availability_zone": "eu-west-2b"
+          }
+        },
+        {
+          "address": "aws_vpc_endpoint.dynamodb",
+          "mode": "managed",
+          "type": "aws_vpc_endpoint",
+          "name": "dynamodb",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "service_name": "com.amazonaws.eu-west-2.dynamodb",
+            "vpc_endpoint_type": "Gateway",
+            "route_table_ids": [
+              "rtb-a",
+              "rtb-b"
+            ]
+          }
+        },
+        {
+          "address": "aws_sqs_queue.source",
+          "mode": "managed",
+          "type": "aws_sqs_queue",
+          "name": "source",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "name": "synthetic-source",
+            "sqs_managed_sse_enabled": false,
+            "visibility_timeout_seconds": 120
+          }
+        },
+        {
+          "address": "aws_sqs_queue.dlq",
+          "mode": "managed",
+          "type": "aws_sqs_queue",
+          "name": "dlq",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "name": "synthetic-dlq",
+            "sqs_managed_sse_enabled": false,
+            "message_retention_seconds": 1209600
+          }
+        },
+        {
+          "address": "aws_sqs_queue_redrive_allow_policy.dlq",
+          "mode": "managed",
+          "type": "aws_sqs_queue_redrive_allow_policy",
+          "name": "dlq",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "queue_url": "<synthetic-dlq-url>",
+            "redrive_allow_policy": "<source-only-policy>"
+          }
+        },
+        {
+          "address": "aws_dynamodb_table.results",
+          "mode": "managed",
+          "type": "aws_dynamodb_table",
+          "name": "results",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "name": "synthetic-results",
+            "billing_mode": "PAY_PER_REQUEST",
+            "server_side_encryption": [
+              {
+                "enabled": false
+              }
+            ],
+            "point_in_time_recovery": [
+              {
+                "enabled": false
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_lambda_function.worker",
+          "mode": "managed",
+          "type": "aws_lambda_function",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "function_name": "synthetic-worker",
+            "runtime": "python3.12",
+            "timeout": 20
+          }
+        },
+        {
+          "address": "aws_lambda_event_source_mapping.source",
+          "mode": "managed",
+          "type": "aws_lambda_event_source_mapping",
+          "name": "source",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "event_source_arn": "<synthetic-source-arn>",
+            "function_response_types": [],
+            "scaling_config": [
+              {
+                "maximum_concurrency": null
+              }
+            ],
+            "batch_size": 5
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.worker",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "name": "/aws/lambda/synthetic-worker",
+            "retention_in_days": 0
+          }
+        },
+        {
+          "address": "aws_iam_role.worker",
+          "mode": "managed",
+          "type": "aws_iam_role",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "name": "synthetic-worker-role",
+            "assume_role_policy": "<lambda-trust-fixture>"
+          }
+        },
+        {
+          "address": "aws_iam_role_policy.worker",
+          "mode": "managed",
+          "type": "aws_iam_role_policy",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "name": "synthetic-worker-policy",
+            "policy": "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}"
+          }
+        },
+        {
+          "address": "aws_lambda_function_url.worker",
+          "mode": "managed",
+          "type": "aws_lambda_function_url",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "authorization_type": "NONE"
+          }
+        },
+        {
+          "address": "aws_nat_gateway.egress",
+          "mode": "managed",
+          "type": "aws_nat_gateway",
+          "name": "egress",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "subnet_id": "subnet-public"
+          }
+        },
+        {
+          "address": "aws_internet_gateway.egress",
+          "mode": "managed",
+          "type": "aws_internet_gateway",
+          "name": "egress",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "vpc_id": "vpc-worker"
+          }
+        }
+      ]
+    }
+  }
+}

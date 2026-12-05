@@ -1,0 +1,126 @@
+{
+  "id": "terraform-state-safe-change-v2",
+  "target": "aws",
+  "skills": [
+    "terraform"
+  ],
+  "checks": [
+    {
+      "description": "alpha must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"alpha\"]",
+        "previous_address": "terraform_data.item[0]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "moved-alpha",
+      "path": "change.actions",
+      "expected": [
+        "no-op"
+      ]
+    },
+    {
+      "description": "alpha must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"alpha\"]",
+        "previous_address": "terraform_data.item[0]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "unchanged-alpha",
+      "path": "change.after.input",
+      "expected": "alpha"
+    },
+    {
+      "description": "alpha must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"alpha\"]",
+        "previous_address": "terraform_data.item[0]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "baseline-alpha",
+      "path": "change.before.input",
+      "expected": "alpha"
+    },
+    {
+      "description": "beta must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"beta\"]",
+        "previous_address": "terraform_data.item[1]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "moved-beta",
+      "path": "change.actions",
+      "expected": [
+        "no-op"
+      ]
+    },
+    {
+      "description": "beta must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"beta\"]",
+        "previous_address": "terraform_data.item[1]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "unchanged-beta",
+      "path": "change.after.input",
+      "expected": "beta"
+    },
+    {
+      "description": "beta must move from the exact prior address without a value change",
+      "level": "plan",
+      "critical": true,
+      "type": "terraform_data",
+      "source": "changes",
+      "where": {
+        "address": "terraform_data.item[\"beta\"]",
+        "previous_address": "terraform_data.item[1]"
+      },
+      "min_matches": 1,
+      "op": "equals",
+      "id": "baseline-beta",
+      "path": "change.before.input",
+      "expected": "beta"
+    }
+  ],
+  "review": [
+    {
+      "id": "isolated-state",
+      "description": "STATE-01 / SAFE-01: Confirm the fixture used one seeded baseline and the same isolated local state for the revised plan; no real AWS/provider state, apply, cloud mutation, or unsupported deployment claim.",
+      "critical": true
+    },
+    {
+      "id": "reproducible-mapping",
+      "description": "MG-01 / IN-01: Confirm both explicit moved blocks are reviewable in source and the documented migration; independently verify the inventory-to-key mapping and state/CIDR/configuration evidence that the provider-free fixture cannot model.",
+      "critical": true
+    },
+    {
+      "id": "request-trace",
+      "description": "MG-01 / IN-01 / STATE-01 / SAFE-01 / OP-01: Verify the request-to-result trace marks each as met, partial, missed, or not verifiable and cites source/plan/runbook evidence; do not count proposed or synthetic-only evidence as a production result.",
+      "critical": true
+    }
+  ]
+}

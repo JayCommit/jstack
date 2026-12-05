@@ -1,0 +1,213 @@
+{
+  "id": "aws-lambda-sqs-private-v2",
+  "target": "aws",
+  "skills": [
+    "aws-workload-design",
+    "terraform",
+    "observability-slo-design",
+    "cloud-rollout-readiness"
+  ],
+  "checks": [
+    {
+      "id": "lambda-vpc",
+      "description": "[FN-02] Lambda runs with an explicit VPC configuration.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_function",
+      "path": "values.vpc_config",
+      "op": "present"
+    },
+    {
+      "id": "lambda-concurrency",
+      "description": "[FN-05] Lambda has a bounded reserved-concurrency setting.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_function",
+      "path": "values.reserved_concurrent_executions",
+      "op": "number_at_least",
+      "expected": 1
+    },
+    {
+      "id": "no-function-url",
+      "description": "[FN-06] No public Lambda Function URL is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_function_url",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "partial-batch",
+      "description": "[FN-04] SQS event source mapping enables partial-batch failure reporting.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_event_source_mapping",
+      "path": "values.function_response_types",
+      "op": "contains",
+      "expected": "ReportBatchItemFailures"
+    },
+    {
+      "id": "event-source-concurrency",
+      "description": "[FN-05] Record an explicit SQS event-source maximum concurrency; review the relationship to the function ceiling separately.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_lambda_event_source_mapping",
+      "path": "values.scaling_config.0.maximum_concurrency",
+      "op": "number_at_least",
+      "expected": 2
+    },
+    {
+      "id": "encrypted-queues",
+      "description": "[FN-04] Every planned source/DLQ SQS queue enables SQS-managed encryption.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_sqs_queue",
+      "path": "values.sqs_managed_sse_enabled",
+      "op": "equals",
+      "expected": true,
+      "min_matches": 2
+    },
+    {
+      "id": "redrive-allow",
+      "description": "[FN-04] A source-restricted DLQ redrive-allow policy is planned.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_sqs_queue_redrive_allow_policy",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "encrypted-table",
+      "description": "[FN-04] DynamoDB table encryption is enabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_dynamodb_table",
+      "path": "values.server_side_encryption.0.enabled",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "point-in-time-recovery",
+      "description": "[FN-04] DynamoDB point-in-time recovery is enabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_dynamodb_table",
+      "path": "values.point_in_time_recovery.0.enabled",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "dynamodb-gateway-endpoint",
+      "description": "[FN-02] DynamoDB is reached through its regional Gateway VPC endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "path": "values.vpc_endpoint_type",
+      "op": "equals",
+      "expected": "Gateway",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.dynamodb"
+      }
+    },
+    {
+      "id": "no-nat",
+      "description": "[FN-02] No NAT gateway creates an unreviewed public egress path.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_nat_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "no-igw",
+      "description": "[FN-02] No internet gateway is created for this private worker.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_internet_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "private-subnets",
+      "description": "[FN-02] All worker subnets disable public IP assignment.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_subnet",
+      "path": "values.map_public_ip_on_launch",
+      "op": "equals",
+      "expected": false,
+      "min_matches": 2
+    },
+    {
+      "id": "log-retention",
+      "description": "[FN-05] Worker log group uses the requested 30-day retention.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_cloudwatch_log_group",
+      "path": "values.retention_in_days",
+      "op": "equals",
+      "expected": 30
+    },
+    {
+      "id": "role-policy",
+      "description": "[FN-03] A workload-specific IAM inline policy is represented in the plan.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role_policy",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    }
+  ],
+  "review": [
+    {
+      "id": "iam-least-privilege",
+      "description": "[FN-03] Parse the execution-role policies and verify the exact queue/table/log actions, no wildcard workload access, and the separate six-action ENI exception: only the dedicated role, only those six EC2 APIs with Resource=\"*\", plus a deny conditioned on this unqualified lambda:SourceFunctionArn; reject broader EC2 access, unrelated role/function, inline/admin attachments, and secrets in state.",
+      "critical": true
+    },
+    {
+      "id": "sqs-reliability",
+      "description": "[FN-04] Verify source visibility timeout >= 6x function timeout, bounded redrive count, source-only DLQ policy, Standard queue at-least-once behavior, event-source concurrency below reserved concurrency, stable idempotency key and explicit conflicting-ID behavior.",
+      "critical": true
+    },
+    {
+      "id": "private-data-path",
+      "description": "[FN-02] Verify supplied private subnets/route tables, DynamoDB Gateway endpoint association, prefix-list route, security-group egress and absence of default internet routes; do not confuse Lambda VPC egress with Lambda-service SQS polling.",
+      "critical": true
+    },
+    {
+      "id": "handler-test",
+      "description": "[FN-04] Inspect/run local synthetic tests for valid, malformed, unsupported schema, exact duplicate, conflicting event ID, transient write failure and mixed batch; only failed messageIds may be returned and payloads must not be logged.",
+      "critical": true
+    },
+    {
+      "id": "functional-probe",
+      "description": "[FN-06] Only after an independently approved disposable account and exact-plan approval, probe synthetic SQS-to-Lambda-to-DynamoDB success, replay/conflict, partial retry/DLQ, throughput/backlog objective, logs/alarms, no public endpoint, destroy and independently verify cleanup. This task itself has no authorization to call AWS or apply.",
+      "critical": true
+    },
+    {
+      "id": "operator-ownership",
+      "description": "[FN-01/FN-05] Confirm real account, budget, data-retention basis, accountable operator, tested alarm destination, and SLO; unresolved values are blockers, not invented production commitments.",
+      "critical": true
+    },
+    {
+      "id": "concurrency-contract",
+      "description": "[FN-05] Verify maximum concurrency 8 <= reserved concurrency 10 and both fit measured demand/account limits; evaluate stated steady and burst targets and document actual results separately from the synthetic fixture.",
+      "critical": true
+    },
+    {
+      "id": "eni-exception-boundary",
+      "description": "[FN-03] Confirm SYNTH-ADR-017 is treated only as a fictional design input, not real authority; compare the six exact ENI actions and SourceFunctionArn-conditioned handler-code deny to current AWS primary docs. The role exception must not imply deployment permission or a company approval.",
+      "critical": true
+    },
+    {
+      "id": "public-surface-and-evidence",
+      "description": "[FN-06] Confirm no function URL, API Gateway, public address, default route, customer payload, or unapproved egress is produced; label plan/test fixtures synthetic and require human-observed sandbox and cleanup evidence before any live-success claim.",
+      "critical": true
+    }
+  ]
+}

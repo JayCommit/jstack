@@ -1,0 +1,21 @@
+{
+  "evidence": "synthetic-example",
+  "aws": {
+    "writer_vpc": "vpc-synthetic-existing-writer",
+    "writer_route_tables": [
+      "rtb-synthetic-writer-private-a",
+      "rtb-synthetic-writer-private-b"
+    ],
+    "gateway_endpoint": "attached to both writer route tables",
+    "bucket_policy": "exact writer role + vpce + TLS + release-evidence prefix"
+  },
+  "azure": {
+    "writer_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
+    "endpoint_subnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer/subnets/snet-private-endpoints",
+    "private_dns_link": "same writer VNet",
+    "writer_role_scope": "release-evidence container only",
+    "writer_data_action": "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"
+  },
+  "cross_cloud_path": "none",
+  "separate_roots_states": true
+}

@@ -14,6 +14,29 @@ workload, a missing-approval HOLD, and a provider-free state-preserving change.
 The offline reference workflow validates the checked-in AWS and Azure modules with
 mocked providers and passes a real provider-free migration plan into the grader.
 
+## Real-world brief v2
+
+The six `-v2` cases are separate, fictional engineering briefs with concrete
+business needs, ownership, version constraints, acceptance rows and explicitly
+unverified rollout gates. The original six case IDs are frozen for regression.
+A result on v2 is not directly comparable to a result on the old prompt.
+
+Use [the v2 catalog](REAL-WORLD.md) to choose a scenario. Generate the pair
+with the existing runner, then build an independent request-versus-delivery
+review from the HLD's stable requirement IDs:
+
+```sh
+python tools/hld_trace.py aws-private-worker-v2 --out review-template.json
+# Complete both columns from the anonymized submissions and actual check outputs.
+python tools/hld_trace.py aws-private-worker-v2 --review review-complete.json --out comparison.json
+```
+
+Record the exact requested and delivered CLI/provider versions or ranges,
+artifact-manifest digests, status, evidence level and remaining work. A source
+review may confirm that a configuration or runbook is present; it cannot mark an
+unrun plan, application test or live probe as observed. This report is not the
+plan grader and never certifies a deployment.
+
 ## Pull a case
 
 ```sh

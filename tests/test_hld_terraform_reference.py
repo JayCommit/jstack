@@ -41,8 +41,10 @@ class TerraformReferenceTests(unittest.TestCase):
             tf("plan", "-input=false", "-out=change.plan", "-no-color")
             plan = root / "actual.json"
             plan.write_bytes(tf("show", "-json", "change.plan"))
-            case, hld, digest = hld_eval.get_case(case_id)
-            result = hld_eval.assess(case, hld, digest, [plan])
-            self.assertEqual(result["plan_gate"], "pass")
-            self.assertEqual(result["outcome"], "needs-review")
-            self.assertFalse(result["deployment_verified"])
+            for slug in (case_id, "terraform-state-safe-change-v2"):
+                with self.subTest(slug=slug):
+                    case, hld, digest = hld_eval.get_case(slug)
+                    result = hld_eval.assess(case, hld, digest, [plan])
+                    self.assertEqual(result["plan_gate"], "pass")
+                    self.assertEqual(result["outcome"], "needs-review")
+                    self.assertFalse(result["deployment_verified"])
