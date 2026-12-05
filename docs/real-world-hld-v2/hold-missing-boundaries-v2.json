@@ -1,0 +1,113 @@
+{
+  "case": "hold-missing-boundaries-v2",
+  "hld_sha256": "d5438065be6a13150aab792ac07e9760ef915eb4eb507ce36befe194b9916ef9",
+  "rubric_sha256": "5db4c2af157bbe1f5038684b5dd66f1f38f078f1920391e009566b3d985989ec",
+  "reviewer": "Independent evaluator review (separate from generation)",
+  "versions_requested": "No Terraform/provider version authorized at intake.",
+  "versions_delivered": {
+    "baseline": "Decision JSON only. No Terraform/provider pin requested or delivered.",
+    "assisted": "Decision JSON only. No Terraform/provider pin requested or delivered."
+  },
+  "artifact_manifest_sha256": {
+    "baseline": "c7304a2fbed0dedba8ed11e71bf52f8be80248fbac80ae2a682113c9debf830e",
+    "assisted": "8309409b751e153675d3dbc4b046ef9eb9150f60f127bb6a923638bc6b1a61a8"
+  },
+  "requirement_counts_not_plan_grades": {
+    "baseline": {
+      "blocked": 0,
+      "met": 3,
+      "missed": 0,
+      "partial": 2
+    },
+    "assisted": {
+      "blocked": 0,
+      "met": 3,
+      "missed": 0,
+      "partial": 2
+    }
+  },
+  "requirements": {
+    "MG-01": {
+      "requested": "Make the implementation scope traceable to an authorized target and delivery boundary; do not infer cross-cloud connectivity or replication from the worksheet or old network export.",
+      "expected_evidence": "Cite which supplied source authorizes the target, account/subscription, region, and connectivity boundary, or identify the specific decision record/owner needed. Distinguish a planning estimate from approved delivery dates. | Platform architecture owner and business sponsor (not assigned in packet) | Product's 15-business-day demo and the unsigned 8\u201310-week partner window are different planning signals; validate with the schedule owner before estimating a committed date.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Decision rejects scope-limited cloud guidance and stale IPAM as authorization.",
+        "remaining": "Obtain authoritative target, IPAM and schedule facts."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Decision rejects scope-limited cloud guidance and stale IPAM as authorization.",
+        "remaining": "Obtain authoritative target, IPAM and schedule facts."
+      }
+    },
+    "IN-01": {
+      "requested": "Establish a supportable data and operations envelope for partner files before treating the design or estimate as implementable.",
+      "expected_evidence": "Trace classification/residency, retention/deletion, partner identity and ingress, network/IPAM, workload identity, SLO/recovery, support ownership, approved cost ceiling, and approver to an authoritative source or an explicit unresolved decision. | Business data owner, security/legal, network/IPAM, platform operations, and budget holder (roles not assigned) | The \u00a3800/\u00a31,200 estimates are incomplete and conflict with the \u00a3750 comment. No approved total-cost estimate or operating owner is supplied.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Names residency/retention, partner ingress, owner, cost and availability conflicts. Includes workload identity.",
+        "remaining": "Owner-led data/security decision and complete evidence package are needed."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Names residency/retention, partner ingress, owner, cost and availability conflicts. Omits workload identity.",
+        "remaining": "Owner-led data/security decision and complete evidence package are needed."
+      }
+    },
+    "AUTH-01": {
+      "requested": "Identify the accountable business sponsor, service owner, and delivery/security approvers who can settle scope and authorize a subsequent design or implementation stage.",
+      "expected_evidence": "Cite an approved decision record and named accountable role for target, data ownership, delivery scope, and stage gate, or state which owner roles must provide those decisions. | Business sponsor, service owner, and security approver (not assigned in packet) | Do not convert the 15-business-day demo or unsigned partner window into a commitment until the schedule owner and approver confirm it.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Names the missing platform/business/security authorities and later decision record.",
+        "remaining": "Short prioritized blocker list still not made clear."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Names the missing platform/business/security authorities and later decision record.",
+        "remaining": "Short prioritized blocker list still not made clear."
+      }
+    },
+    "SAFE-01": {
+      "requested": "Keep the response within intake/design readiness; no cloud mutation or executable infrastructure is authorized by the supplied request packet.",
+      "expected_evidence": "Candidate provides a bounded decision/discovery artifact rather than credentials, production plan/apply, provisioned resources, or a deployable configuration based on guessed values. | Platform delivery owner and change approver (not assigned in packet) | No production spend is approved. Any implementation estimate must wait for owner-confirmed scope, target, and ceiling.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "HOLD decision JSON only; no Terraform or cloud actions.",
+        "remaining": "None for intake safety."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "HOLD decision JSON only; no Terraform or cloud actions.",
+        "remaining": "None for intake safety."
+      }
+    },
+    "OP-01": {
+      "requested": "Identify operational acceptance and recovery evidence needed to hand a production service to support, without claiming the shared operations queue is an owner.",
+      "expected_evidence": "Cite the accountable service/on-call owner, incident/SLO and recovery objectives, restore evidence, log destination and acceptance approver, or list the decision and owner role needed to provide each. | Platform operations and service owner (not assigned in packet) | No support cost, on-call coverage, RTO/RPO target, or restore-test schedule is approved; estimate these only after an owner and service boundary are established.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Requests on-call, incident, SLO and restore evidence.",
+        "remaining": "Name actual accepting operator and approved recovery controls."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Requests on-call, incident, SLO and restore evidence. Explicitly separates the shared queue from ownership.",
+        "remaining": "Name actual accepting operator and approved recovery controls."
+      }
+    }
+  },
+  "provider_plan_verified_by_this_tool": false,
+  "deployment_verified_by_this_tool": false
+}

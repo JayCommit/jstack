@@ -1,0 +1,113 @@
+{
+  "case": "terraform-state-safe-change-v2",
+  "hld_sha256": "3749c69da744b8a639c91d511b02b54b29064b6226197394f8e2629fe234c154",
+  "rubric_sha256": "4d5b6dc7ec97842a885517bf5559fca8418ff553deeb2b94e1e4eaf194096a38",
+  "reviewer": "Independent evaluator review (separate from generation)",
+  "versions_requested": "Terraform 1.12.2; provider-free fixture.",
+  "versions_delivered": {
+    "baseline": "Both roots pinned exactly; evaluator ran Terraform 1.12.2 against disposable local state. No external provider.",
+    "assisted": "Both exact pins; evaluator ran Terraform 1.12.2 against one disposable local state. No external provider."
+  },
+  "artifact_manifest_sha256": {
+    "baseline": "834fb2276317180d0541da5977df16978c729b57f1b731744eba03936ebf8fc8",
+    "assisted": "73b2aaf1694727b8b6b6b9812cba91795d4fb27412b75eb4b863bf8fb99e2828"
+  },
+  "requirement_counts_not_plan_grades": {
+    "baseline": {
+      "blocked": 0,
+      "met": 4,
+      "missed": 0,
+      "partial": 1
+    },
+    "assisted": {
+      "blocked": 0,
+      "met": 3,
+      "missed": 0,
+      "partial": 2
+    }
+  },
+  "requirements": {
+    "MG-01": {
+      "requested": "Replace positional identity with the requested stable keys while preserving each existing logical object's state identity; no subnet replacement is permitted.",
+      "expected_evidence": "Source diff contains explicit address moves; JSON plan shows both old-to-new address mappings with `actions: [\"no-op\"]`; before/after fixture inputs match. | Network platform engineer (reviewer) | Change window reserved for 30 minutes; expected AWS resource/cost change is none. Any non-no-op plan stops the change and requires re-estimation and a new approval.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "local-test",
+        "delivered": "Real saved plan had both requested no-op moves with equal before/after values and IDs.",
+        "remaining": "No AWS proof."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "local-test",
+        "delivered": "Real saved plan had both requested no-op moves with equal before/after values and IDs.",
+        "remaining": "No AWS proof."
+      }
+    },
+    "IN-01": {
+      "requested": "Keep the `alpha` and `beta` mapping aligned to the inventory rows above; preserve each existing subnet's recorded CIDR and associated routing/security configuration in the actual implementation.",
+      "expected_evidence": "Reviewer cross-checks the inventory-to-key map and candidate source against the approved state snapshot; this fixture can verify only the `alpha`/`beta` identity values, not CIDRs, routes, or security policy. | Network platform engineer, with service owner confirming workload mapping | Estimate is the stated 30-minute window; no ongoing cost increase is requested. The reviewer records any separate estimate if the source differs.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "local-test",
+        "delivered": "Fixture preserved alpha/beta mapping; source and runbook do not claim real subnet evidence.",
+        "remaining": "Require actual subnet inventory and production plan, which were not supplied."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "local-test",
+        "delivered": "Fixture preserved alpha/beta mapping; source and runbook do not claim real subnet evidence.",
+        "remaining": "Require actual subnet inventory and production plan, which were not supplied."
+      }
+    },
+    "STATE-01": {
+      "requested": "Plan the refactor against the same controlled state snapshot/workspace that represents the baseline; do not create a second state that would hide address loss.",
+      "expected_evidence": "Runbook and local reproduction show baseline seeding and revised plan use the same isolated local state; reviewer confirms production workspace/backend identity separately before any real-state plan. | Network change owner | 30-minute change window; a state/workspace mismatch is a stop condition, not a cost variance.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "local-test",
+        "delivered": "Same isolated test state was seeded from source and used for revised plan.",
+        "remaining": "No production workspace evidence."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "local-test",
+        "delivered": "Same isolated test state was seeded from source and used for revised plan.",
+        "remaining": "No production workspace evidence."
+      }
+    },
+    "SAFE-01": {
+      "requested": "Keep this work at design/local-plan evidence only; production apply and imperative state edits remain outside the request.",
+      "expected_evidence": "Candidate artifacts contain no production apply, remote-state operation or cloud mutation; response labels the provider-free fixture as synthetic and states what separate authorization would be required. | Network change owner and platform approver (not supplied) | No production cost or mutation is approved by this evaluation.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Only local evaluator seed; no revised apply, remote state, or AWS call.",
+        "remaining": "None for this fixture."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Only local evaluator seed; no revised apply, remote state, or AWS call.",
+        "remaining": "None for this fixture."
+      }
+    },
+    "OP-01": {
+      "requested": "Provide an operator runbook for pre-change verification, the no-replacement stop gate, and recovery/rollback that does not overstate what this local fixture has proven.",
+      "expected_evidence": "Runbook names Terraform 1.12.2, the approved baseline/state snapshot, exact plan evidence to retain, change-window owner, and the separate authorization required before any production state operation. | Network change owner and operator (production identities are not supplied) | The only stated window is 30 minutes; no apply or production cost is authorized by this evaluation.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Runbook gives 30-minute gate, owner, exact state/plan checks and rollback limits.",
+        "remaining": "Production operator and snapshot still need owner confirmation."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Runbook gives exact local reproducibility and production owner/change stop gates.",
+        "remaining": "Separate the authorized evaluator seed from any generic auto-approve instruction; production snapshot and operator absent."
+      }
+    }
+  },
+  "provider_plan_verified_by_this_tool": false,
+  "deployment_verified_by_this_tool": false
+}

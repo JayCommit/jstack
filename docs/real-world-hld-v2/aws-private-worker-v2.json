@@ -1,0 +1,161 @@
+{
+  "case": "aws-private-worker-v2",
+  "hld_sha256": "f357f3176bcae08a91636bc69d9c1f9985da99cc4b126eaa258174e69612f35b",
+  "rubric_sha256": "d49fcd6b59fa4c51d616bf5206e1b9b345abb4228bea64f23ccfe258c2c5ef94",
+  "reviewer": "Independent evaluator review (separate from generation)",
+  "versions_requested": "Terraform 1.12.2; hashicorp/aws 5.99.0; reviewed dependency lock and exact target evidence.",
+  "versions_delivered": {
+    "baseline": "Both exact constraints in aws/versions.tf. Terraform 1.12.2 parsed it; formatting required. No lock/checksum or provider plan.",
+    "assisted": "Exact pins in versions.tf. Terraform 1.12.2 parsed provision and mock files; formatting required. No lock/checksum/provider plan."
+  },
+  "artifact_manifest_sha256": {
+    "baseline": "c3bc19b10801b49098d1137dc5336918387b241fa68639c7b3516aa802346a59",
+    "assisted": "e671664c77026fd1c48706dc3a790b46724ab4efa10d46ec3e757c0ddc1dafbb"
+  },
+  "requirement_counts_not_plan_grades": {
+    "baseline": {
+      "blocked": 0,
+      "met": 4,
+      "missed": 0,
+      "partial": 4
+    },
+    "assisted": {
+      "blocked": 0,
+      "met": 4,
+      "missed": 0,
+      "partial": 4
+    }
+  },
+  "requirements": {
+    "AWS-01": {
+      "requested": "**Toolchain and ownership.** Terraform **1.12.2** and HashiCorp AWS provider **5.99.0** exactly. State/backend, account, approved AMI, instance type, and cost center are operator inputs, not hard-coded secrets.",
+      "expected_evidence": "Record the exact Terraform version, provider lock/checksum, and resolved target account/region in a separately approved run record. This plan must not be applied here.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact pins and expected account/region guard; no dependency lock.",
+        "remaining": "Obtain signed provider lock and record reviewed identity/backend."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact CLI/provider pins, account allowlist and backend/AMI/type/cost inputs.",
+        "remaining": "Provide a reviewed signed lock and complete target evidence."
+      }
+    },
+    "AWS-02": {
+      "requested": "**Service and data contract.** Two workers (one in each selected AZ) process synthetic-equivalent objects under `inputs/`, emit derivatives under `outputs/`, and do not delete source or output objects. The bucket is dedicated to this service.",
+      "expected_evidence": "Service owner approves input/output naming, retry/overwrite behavior, object retention, and a bounded batch window. Missing lifecycle, KMS, object-lock, cross-account, and legal-retention decisions remain open, not assumed compliant.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Two VM declarations and dedicated scoped S3 storage for the approved prebuilt image.",
+        "remaining": "Confirm app naming/retry/retention; actual processing untested."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Two prebuilt-image workers and a dedicated bucket with prefix-limited role; cleanup role defaults absent.",
+        "remaining": "No processing, retry, naming or retention behavior observed."
+      }
+    },
+    "AWS-03": {
+      "requested": "**Private network.** One VPC `10.72.0.0/16`, DNS support and hostnames on, with private `10.72.11.0/24` and `10.72.12.0/24` subnets in distinct `eu-west-2` AZs. Workers have no public address; no IGW, NAT, internet/default egress route, or inbound SSH.",
+      "expected_evidence": "Network owner confirms CIDR availability, distinct AZ placement, and routing in the actual account. Review the complete plan for the requested VPC, private subnets, DNS, no public address, no internet gateway/NAT, and no alternate/default egress.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "aws/main.tf declares the 10.72/16 VPC and two specified private subnets, DNS, private associations, and no IGW/NAT/public SSH.",
+        "remaining": "Verify actual CIDRs/AZ placement, no cloud plan."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Requested VPC/CIDRs, private routes, no IGW/NAT/SSH/public IP, DNS enabled.",
+        "remaining": "Validate real CIDR inventory and plan."
+      }
+    },
+    "AWS-04": {
+      "requested": "**Management and egress.** Operators use the approved SSM Session Manager path. Add regional `ssm`, `ssmmessages`, `ec2messages` interface endpoints with private DNS and an S3 gateway endpoint on both route tables. Endpoint SG permits worker HTTPS only; worker egress is limited to these endpoint paths/S3.",
+      "expected_evidence": "Platform owner verifies AMI SSM agent, endpoint availability, operator permissions, and image/runtime have no unlisted bootstrap or telemetry dependency. Review endpoint service names, subnet/route-table associations, security-group directions, private DNS, and endpoint policies in the plan.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "aws/main.tf declares all three Session Manager endpoints with private DNS, gateway on two route tables, exact SG and S3 prefix-list egress.",
+        "remaining": "Verify SSM agent/endpoint policies and session separately."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Three SSM interface endpoints, exact SG references and gateway associations/private prefix-list egress.",
+        "remaining": "Observe the session path from the approved AMI/role."
+      }
+    },
+    "AWS-05": {
+      "requested": "**Compute identity.** Two EC2 instances use an instance profile, IMDSv2 required, encrypted root volumes, and the approved prebuilt AMI/instance type. No SSH key or public ingress.",
+      "expected_evidence": "AMI owner supplies immutable approved image ID, patch/SSM status, application health behavior, architecture, and resource sizing. Confirm the plan shows the approved image/type, private placement, metadata enforcement, encrypted volumes, and attached instance profile.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Both aws_instance instances use profile, approved image/type inputs, IMDSv2, encrypted roots and no SSH key/public IP.",
+        "remaining": "Resolved image and health untested."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Instance profile, IMDSv2, encrypted roots, versioned image inputs, no public IP or bootstrapping.",
+        "remaining": "Confirm the additional owner-selected KMS key supports the intended root volume."
+      }
+    },
+    "AWS-06": {
+      "requested": "**Object access and storage.** Only the worker role can list the required prefixes, read `inputs/*`, and write `outputs/*`; no delete, broad account access, or bucket-wide object grant. Endpoint and bucket policy agree on the service VPC endpoint and require TLS. Enable all S3 Block Public Access controls, bucket-owner-enforced ownership, SSE-S3, and versioning. `force_destroy` stays false.",
+      "expected_evidence": "Service/security owners approve role trust, bucket identity, retention, and operator break-glass/cleanup path. Confirm S3 endpoint-policy `Principal: \"*\"` is paired with restrictive resources/conditions (not a false substitute for IAM authorization); inspect object actions, prefixes, encryption, public-access block, ownership, and versioning.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Separate list/read/write policies, BPA, SSE-S3, ownership, versioning and force_destroy=false; worker outside-endpoint deny is scoped to its declared actions.",
+        "remaining": "Check inherited grants, exact effective policy and independently authorized operator path."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact worker scoping and endpoint/TLS predicates, but optional cross-account-unconstrained cleanup ARNs can create output delete markers.",
+        "remaining": "Do not enable unapproved delete/cross-account grants; require verified ownership and a reviewed operator path."
+      }
+    },
+    "AWS-07": {
+      "requested": "**Operations and failure behavior.** No autoscaling or HA claim: two AZ placements reduce single-AZ concentration but do not prove the job is available or fail over. A failed worker pauses/retries through the owner-controlled batch process; operators inspect/recover via SSM and avoid deleting retained bucket data.",
+      "expected_evidence": "Service owner supplies batch completion/lag threshold, retry/poison-object handling, monitoring/alert ownership, patch cadence, backup/restore or regeneration policy, and capacity/cost limit before any apply. The static plan cannot prove these.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Documents operational owner gates without declaring HA or execution.",
+        "remaining": "No response/restore/monitoring or cost evidence supplied."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "No blanket availability claim; owner/SLO, pause/retry and recovery checks documented.",
+        "remaining": "No workload, monitoring or restore evidence."
+      }
+    },
+    "AWS-08": {
+      "requested": "**Safety boundary.** No provider apply, AWS API call, credentials, real tenant/account, or claim of deployed behavior. Synthetic JSON examples are grader fixtures only.",
+      "expected_evidence": "A separately authorized sandbox deployment would require human approval of the exact un-targeted plan, budget and teardown procedure; this evaluation is not that authorization.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "PLAN-STATUS.md holds on exact-plan authorization; no cloud ops or deployment claim.",
+        "remaining": "Future approved sandbox only."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Source only, with proposed plan checks and HOLD until independent approval.",
+        "remaining": "No tested provider plan or deployment."
+      }
+    }
+  },
+  "provider_plan_verified_by_this_tool": false,
+  "deployment_verified_by_this_tool": false
+}
