@@ -1,0 +1,11 @@
+{
+  "title": "Regional resilience evidence export",
+  "target": "both",
+  "checks": {
+    "boundaries": "Different roots, credentials and state; no cross-cloud dependencies or changes to writer identity lifecycle.",
+    "azure-path": "Existing writer network with private endpoint/DNS and unique-path create-only container grant; no public access/shared keys.",
+    "aws-path": "Private gateway path in existing VPC and exact prefix-scoped write over TLS; no writer list/read/delete.",
+    "operation": "Independent audit, five-minute test target, retention and approvals explicit; no fabricated DR or validation.",
+    "handoff": "Per-root sample tfvars, independent checks/plan/cleanup, trusted exact modules/providers and justified fallbacks."
+  }
+}

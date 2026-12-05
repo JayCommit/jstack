@@ -1,0 +1,11 @@
+{
+  "title": "Private claims evidence",
+  "target": "azure",
+  "checks": {
+    "boundaries": "Use the existing VNet, endpoint subnet and owner-managed DNS; no historic migration or new app.",
+    "private-access": "Normal Blob hostname uses the intended private endpoint; public access, anonymous access and shared keys disabled.",
+    "access": "Separate container-scoped writer and reader operations; do not grant deletion or broader account/subscription rights.",
+    "recovery": "Version/recovery design with a documented retention approval gate; no unapproved automatic expiry.",
+    "handoff": "AVM-first with reasoned fallback, useful example inputs and allowed/denied and operational checks."
+  }
+}

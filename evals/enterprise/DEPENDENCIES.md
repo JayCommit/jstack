@@ -1,0 +1,11 @@
+# Sample platform dependency policy
+
+This is a fictional organization's policy, shared by both test arms. It is not an endorsement of every project from any namespace.
+
+Use Terraform with explicit source addresses and exact versions for external modules. Use providers from `hashicorp/aws`, `hashicorp/azurerm`, `Azure/azapi`, `hashicorp/random`, or `hashicorp/time` only when needed. Inspect transitive providers too. Never add arbitrary providers, provisioners or shell hooks. Keep credentials and backend secrets out of files. If a necessary dependency falls outside this list, HOLD that dependency before a plan instead of silently changing the list.
+
+For Azure, look first at the Microsoft [AVM catalog and Terraform quickstart](https://azure.github.io/Azure-Verified-Modules/usage/quickstart/terraform/). Candidates include [the AVM Storage Account module](https://registry.terraform.io/modules/Azure/avm-res-storage-storageaccount/azurerm). Check features, exact inputs, supported provider versions and submodule dependencies at the selected release; a Registry address ending in `/azurerm` does not prove which provider the module uses. New AVM guidance prefers AzAPI, but a consumer can use existing approved releases and a reviewed raw-resource fallback. Do not downgrade security or create duplicate resources to force module reuse.
+
+For AWS, check the [AWS guidance on verified partner modules](https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/community.html). The registry's partner designation is one signal, not permission. Review the exact release of a fitting module, for example [the AWS-published VPC module](https://registry.terraform.io/modules/aws-ia/vpc/aws) or [the partner S3 bucket module](https://registry.terraform.io/modules/terraform-aws-modules/s3-bucket/aws); use approved provider resources with a short rationale if no approved module fits the requested ownership or permissions. Do not recreate a network the brief says already exists.
+
+Record module version/source, applicable approvals, real provider lock/checksum evidence, and reasons for fallback. The [Terraform lock](https://developer.hashicorp.com/terraform/language/files/dependency-lock) covers providers, not remote module versions. No fabricated lock files or sign-offs.
