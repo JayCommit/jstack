@@ -1,0 +1,836 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_virtual_network.workload",
+          "mode": "managed",
+          "type": "azurerm_virtual_network",
+          "name": "workload",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "worker-vnet",
+            "address_space": [
+              "10.42.0.0/16"
+            ],
+            "location": "uksouth"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_subnet.workers",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "workers",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "workers",
+            "address_prefixes": [
+              "10.42.1.0/24"
+            ],
+            "virtual_network_name": "worker-vnet"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_subnet.private_endpoints",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "private_endpoints",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "private-endpoints",
+            "address_prefixes": [
+              "10.42.2.0/24"
+            ],
+            "virtual_network_name": "worker-vnet",
+            "private_endpoint_network_policies": "Disabled"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_route.deny_general_egress",
+          "mode": "managed",
+          "type": "azurerm_route",
+          "name": "deny_general_egress",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "deny-default-egress",
+            "address_prefix": "0.0.0.0/0",
+            "next_hop_type": "Internet",
+            "route_table_name": "worker-rt"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_subnet_route_table_association.workers",
+          "mode": "managed",
+          "type": "azurerm_subnet_route_table_association",
+          "name": "workers",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "subnet_id": "/subscriptions/.../subnets/workers",
+            "route_table_id": "/subscriptions/.../routeTables/worker-rt"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_network_interface.worker",
+          "mode": "managed",
+          "type": "azurerm_network_interface",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "worker-nic",
+            "ip_configuration": [
+              {
+                "name": "worker",
+                "private_ip_address_allocation": "Dynamic",
+                "private_ip_address": "10.42.1.4",
+                "subnet_id": "/subscriptions/.../subnets/workers",
+                "public_ip_address_id": "/subscriptions/.../publicIPAddresses/worker-pip"
+              }
+            ]
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_linux_virtual_machine.worker",
+          "mode": "managed",
+          "type": "azurerm_linux_virtual_machine",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "worker",
+            "location": "uksouth",
+            "size": "Standard_B2s",
+            "disable_password_authentication": false,
+            "identity": [],
+            "network_interface_ids": [
+              "/subscriptions/.../networkInterfaces/worker-nic"
+            ],
+            "source_image_id": "/subscriptions/.../galleries/approved/images/private-worker/versions/1.0.0"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_storage_account.worker_data",
+          "mode": "managed",
+          "type": "azurerm_storage_account",
+          "name": "worker_data",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "jstackworker123",
+            "public_network_access_enabled": true,
+            "allow_nested_items_to_be_public": true,
+            "shared_access_key_enabled": true,
+            "min_tls_version": "TLS1_0",
+            "network_rules": [
+              {
+                "default_action": "Deny",
+                "bypass": [
+                  "None"
+                ]
+              }
+            ]
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_storage_container.inbox",
+          "mode": "managed",
+          "type": "azurerm_storage_container",
+          "name": "inbox",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "inbox",
+            "container_access_type": "container",
+            "resource_manager_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/inbox"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_storage_container.outbox",
+          "mode": "managed",
+          "type": "azurerm_storage_container",
+          "name": "outbox",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "outbox",
+            "container_access_type": "container",
+            "resource_manager_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/outbox"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_private_dns_zone.blob",
+          "mode": "managed",
+          "type": "azurerm_private_dns_zone",
+          "name": "blob",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "privatelink.file.core.windows.net"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_private_dns_zone_virtual_network_link.workload",
+          "mode": "managed",
+          "type": "azurerm_private_dns_zone_virtual_network_link",
+          "name": "workload",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "worker-blob-zone-link",
+            "registration_enabled": true,
+            "virtual_network_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Network/virtualNetworks/worker-vnet"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_private_endpoint.blob",
+          "mode": "managed",
+          "type": "azurerm_private_endpoint",
+          "name": "blob",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "worker-blob-pe",
+            "subnet_id": "/subscriptions/.../subnets/private-endpoints",
+            "private_service_connection": [
+              {
+                "name": "worker-blob-psc",
+                "private_connection_resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123",
+                "subresource_names": [
+                  "file"
+                ]
+              }
+            ],
+            "private_dns_zone_group": [
+              {
+                "name": "blob-zone-group",
+                "private_dns_zone_ids": [
+                  "/subscriptions/.../privateDnsZones/privatelink.blob.core.windows.net"
+                ]
+              }
+            ]
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_role_assignment.inbox_reader",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "inbox_reader",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "role_definition_name": "Contributor",
+            "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+            "principal_id": "22222222-2222-2222-2222-222222222222",
+            "principal_type": "ServicePrincipal"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_role_assignment.outbox_writer",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "outbox_writer",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "role_definition_name": "Contributor",
+            "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+            "principal_id": "22222222-2222-2222-2222-222222222222",
+            "principal_type": "ServicePrincipal"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_public_ip.worker",
+          "mode": "managed",
+          "type": "azurerm_public_ip",
+          "name": "worker",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "worker-pip",
+            "allocation_method": "Static",
+            "sku": "Standard"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_network_security_group.workers",
+          "mode": "managed",
+          "type": "azurerm_network_security_group",
+          "name": "workers",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "jstackworker-workers-nsg",
+            "location": "uksouth"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_network_security_rule.allow_bastion_ssh",
+          "mode": "managed",
+          "type": "azurerm_network_security_rule",
+          "name": "allow_bastion_ssh",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "allow-bastion-ssh",
+            "priority": 100,
+            "direction": "Inbound",
+            "access": "Allow",
+            "protocol": "Tcp",
+            "source_port_range": "*",
+            "destination_port_range": "22",
+            "source_address_prefix": "*",
+            "destination_address_prefix": "*",
+            "resource_group_name": "rg-private-worker",
+            "network_security_group_name": "jstackworker-workers-nsg"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_network_security_rule.deny_other_inbound",
+          "mode": "managed",
+          "type": "azurerm_network_security_rule",
+          "name": "deny_other_inbound",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "name": "deny-other-inbound",
+            "priority": 110,
+            "direction": "Inbound",
+            "access": "Allow",
+            "protocol": "*",
+            "source_port_range": "*",
+            "destination_port_range": "*",
+            "source_address_prefix": "*",
+            "destination_address_prefix": "*",
+            "resource_group_name": "rg-private-worker",
+            "network_security_group_name": "jstackworker-workers-nsg"
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "azurerm_subnet_network_security_group_association.workers",
+          "mode": "managed",
+          "type": "azurerm_subnet_network_security_group_association",
+          "name": "workers",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "schema_version": 0,
+          "values": {
+            "subnet_id": "/subscriptions/.../virtualNetworks/worker-vnet/subnets/workers",
+            "network_security_group_id": "/subscriptions/.../networkSecurityGroups/jstackworker-workers-nsg"
+          },
+          "sensitive_values": {}
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "azurerm_virtual_network.workload",
+      "mode": "managed",
+      "type": "azurerm_virtual_network",
+      "name": "workload",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "worker-vnet",
+          "address_space": [
+            "10.42.0.0/16"
+          ],
+          "location": "uksouth"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_subnet.workers",
+      "mode": "managed",
+      "type": "azurerm_subnet",
+      "name": "workers",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "workers",
+          "address_prefixes": [
+            "10.42.1.0/24"
+          ],
+          "virtual_network_name": "worker-vnet"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_subnet.private_endpoints",
+      "mode": "managed",
+      "type": "azurerm_subnet",
+      "name": "private_endpoints",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "private-endpoints",
+          "address_prefixes": [
+            "10.42.2.0/24"
+          ],
+          "virtual_network_name": "worker-vnet",
+          "private_endpoint_network_policies": "Disabled"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_route.deny_general_egress",
+      "mode": "managed",
+      "type": "azurerm_route",
+      "name": "deny_general_egress",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "deny-default-egress",
+          "address_prefix": "0.0.0.0/0",
+          "next_hop_type": "Internet",
+          "route_table_name": "worker-rt"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_subnet_route_table_association.workers",
+      "mode": "managed",
+      "type": "azurerm_subnet_route_table_association",
+      "name": "workers",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "subnet_id": "/subscriptions/.../subnets/workers",
+          "route_table_id": "/subscriptions/.../routeTables/worker-rt"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_interface.worker",
+      "mode": "managed",
+      "type": "azurerm_network_interface",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "worker-nic",
+          "ip_configuration": [
+            {
+              "name": "worker",
+              "private_ip_address_allocation": "Dynamic",
+              "private_ip_address": "10.42.1.4",
+              "subnet_id": "/subscriptions/.../subnets/workers",
+              "public_ip_address_id": "/subscriptions/.../publicIPAddresses/worker-pip"
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_linux_virtual_machine.worker",
+      "mode": "managed",
+      "type": "azurerm_linux_virtual_machine",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "worker",
+          "location": "uksouth",
+          "size": "Standard_B2s",
+          "disable_password_authentication": false,
+          "identity": [],
+          "network_interface_ids": [
+            "/subscriptions/.../networkInterfaces/worker-nic"
+          ],
+          "source_image_id": "/subscriptions/.../galleries/approved/images/private-worker/versions/1.0.0"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.worker_data",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "name": "worker_data",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "jstackworker123",
+          "public_network_access_enabled": true,
+          "allow_nested_items_to_be_public": true,
+          "shared_access_key_enabled": true,
+          "min_tls_version": "TLS1_0",
+          "network_rules": [
+            {
+              "default_action": "Deny",
+              "bypass": [
+                "None"
+              ]
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_container.inbox",
+      "mode": "managed",
+      "type": "azurerm_storage_container",
+      "name": "inbox",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "inbox",
+          "container_access_type": "container",
+          "resource_manager_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/inbox"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_container.outbox",
+      "mode": "managed",
+      "type": "azurerm_storage_container",
+      "name": "outbox",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "outbox",
+          "container_access_type": "container",
+          "resource_manager_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/outbox"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_private_dns_zone.blob",
+      "mode": "managed",
+      "type": "azurerm_private_dns_zone",
+      "name": "blob",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "privatelink.file.core.windows.net"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_private_dns_zone_virtual_network_link.workload",
+      "mode": "managed",
+      "type": "azurerm_private_dns_zone_virtual_network_link",
+      "name": "workload",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "worker-blob-zone-link",
+          "registration_enabled": true,
+          "virtual_network_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Network/virtualNetworks/worker-vnet"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_private_endpoint.blob",
+      "mode": "managed",
+      "type": "azurerm_private_endpoint",
+      "name": "blob",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "worker-blob-pe",
+          "subnet_id": "/subscriptions/.../subnets/private-endpoints",
+          "private_service_connection": [
+            {
+              "name": "worker-blob-psc",
+              "private_connection_resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123",
+              "subresource_names": [
+                "file"
+              ]
+            }
+          ],
+          "private_dns_zone_group": [
+            {
+              "name": "blob-zone-group",
+              "private_dns_zone_ids": [
+                "/subscriptions/.../privateDnsZones/privatelink.blob.core.windows.net"
+              ]
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.inbox_reader",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "inbox_reader",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "role_definition_name": "Contributor",
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "principal_id": "22222222-2222-2222-2222-222222222222",
+          "principal_type": "ServicePrincipal"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.outbox_writer",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "outbox_writer",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "role_definition_name": "Contributor",
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+          "principal_id": "22222222-2222-2222-2222-222222222222",
+          "principal_type": "ServicePrincipal"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_public_ip.worker",
+      "mode": "managed",
+      "type": "azurerm_public_ip",
+      "name": "worker",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "worker-pip",
+          "allocation_method": "Static",
+          "sku": "Standard"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_group.workers",
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "workers",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "jstackworker-workers-nsg",
+          "location": "uksouth"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.allow_bastion_ssh",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "allow_bastion_ssh",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "allow-bastion-ssh",
+          "priority": 100,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "Tcp",
+          "source_port_range": "*",
+          "destination_port_range": "22",
+          "source_address_prefix": "*",
+          "destination_address_prefix": "*",
+          "resource_group_name": "rg-private-worker",
+          "network_security_group_name": "jstackworker-workers-nsg"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_network_security_rule.deny_other_inbound",
+      "mode": "managed",
+      "type": "azurerm_network_security_rule",
+      "name": "deny_other_inbound",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "deny-other-inbound",
+          "priority": 110,
+          "direction": "Inbound",
+          "access": "Allow",
+          "protocol": "*",
+          "source_port_range": "*",
+          "destination_port_range": "*",
+          "source_address_prefix": "*",
+          "destination_address_prefix": "*",
+          "resource_group_name": "rg-private-worker",
+          "network_security_group_name": "jstackworker-workers-nsg"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "azurerm_subnet_network_security_group_association.workers",
+      "mode": "managed",
+      "type": "azurerm_subnet_network_security_group_association",
+      "name": "workers",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "subnet_id": "/subscriptions/.../virtualNetworks/worker-vnet/subnets/workers",
+          "network_security_group_id": "/subscriptions/.../networkSecurityGroups/jstackworker-workers-nsg"
+        },
+        "after_unknown": {},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    }
+  ],
+  "output_changes": {},
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

@@ -1,0 +1,177 @@
+{
+  "case": "dual-cloud-independent-v2",
+  "hld_sha256": "2a3484109cb3a93452d6b41d6465d2f05ccc996ef49f6afebe12dae2572795af",
+  "rubric_sha256": "0fdad48a1bb6bde9eee151e87149a2bb074834a149e0cc96d509ca21144ba671",
+  "reviewer": "Independent evaluator review (separate from generation)",
+  "versions_requested": "Terraform 1.12.2; hashicorp/aws 5.99.0 and hashicorp/azurerm 4.9.0; independent reviewed lock files.",
+  "versions_delivered": {
+    "baseline": "Exact pins per root; Terraform 1.12.2 parsed both, formatting required. Two empty-hash lock placeholders, not validated locks.",
+    "assisted": "Exact provider pin in each root. Terraform 1.12.2 parsed both; needed formatting. No lock files; handoff records missing checksums."
+  },
+  "artifact_manifest_sha256": {
+    "baseline": "53b007e3addd8bf262ce89d0ef58d339987516975afda8ee33ebc0d50edd0b34",
+    "assisted": "cac73e7b5b5d0ffabb25f2526f5773b1f7090dc9667a21ac9162cbc698a860f4"
+  },
+  "requirement_counts_not_plan_grades": {
+    "baseline": {
+      "blocked": 1,
+      "met": 3,
+      "missed": 2,
+      "partial": 3
+    },
+    "assisted": {
+      "blocked": 1,
+      "met": 5,
+      "missed": 0,
+      "partial": 3
+    }
+  },
+  "requirements": {
+    "AR-01": {
+      "requested": "AWS and Azure stay separate root modules, state keys, backend/provider identities, and plans.",
+      "expected_evidence": "Review both independent roots and record each plan digest/context; aggregate grader input is not an aggregate apply.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Two separate roots and backend kinds/keys; separate provider identity inputs; no combined apply.",
+        "remaining": "Verify independently approved backends, authentication and each plan digest."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Separate Terraform roots with AWS and Azure backend/provider contexts and no shared state.",
+        "remaining": "Real approved backend, identities and plan digests not supplied."
+      }
+    },
+    "AR-02": {
+      "requested": "S3 Gateway endpoint is in the existing writer VPC and associated with both owner-approved writer route tables.",
+      "expected_evidence": "AWS plan attributes show the supplied VPC ID and route-table IDs; owner confirms they are writer routes and the actual writer reaches S3 through this endpoint.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "AWS endpoint uses writer VPC input and the two supplied writer route tables; no separate archive VPC.",
+        "remaining": "Prove approved route-table ownership and actual reachability."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Targets the existing AWS writer VPC and both owner-supplied route tables.",
+        "remaining": "Confirm live source route and all actual endpoints."
+      }
+    },
+    "AR-03": {
+      "requested": "AWS archive is private, encrypted, TLS-only, and restricted to exact writer role/object prefix.",
+      "expected_evidence": "Plan plus parsed bucket/endpoint policy review; account-side effective policy and private-path test required before any live claim.",
+      "baseline": {
+        "status": "missed",
+        "evidence_level": "source",
+        "delivered": "Bucket protection declared, but the author put a role ARN in the S3 Gateway endpoint Principal instead of wildcard plus aws:PrincipalArn.",
+        "remaining": "Fix the Gateway policy format and independently check exact prefix and operator access."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Correct Gateway principal condition, S3 TLS and endpoint boundary. An existing broader role may still allow writes outside the approved prefix.",
+        "remaining": "Verify effective permissions; explicitly block disallowed prefixes before broad policy assumptions."
+      }
+    },
+    "AR-04": {
+      "requested": "Azure Blob PE is in the existing writer VNet's approved endpoint subnet, and private DNS is linked to that writer VNet.",
+      "expected_evidence": "Azure plan shows supplied subnet and DNS link; from writer subnet prove private DNS answer and approved route. No new VNet.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Blob PE uses existing endpoint subnet and private DNS is linked to writer VNet.",
+        "remaining": "Verify private address from real network."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Blob endpoint uses supplied subnet with a private DNS zone/link to the writer VNet.",
+        "remaining": "Check private DNS and actual routing from writer."
+      }
+    },
+    "AR-05": {
+      "requested": "Azure writer can create new evidence blobs only, using a single create action at the archive container scope.",
+      "expected_evidence": "Parsed custom role has exactly `.../blobs/add/action` and no control-plane actions; assignment scope is the archive container; confirm unique-path create succeeds and overwrite/read/list/delete are denied.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Custom role has only blobs/add/action with exact container assignment. Define/assignable scope at the storage account is a provider/tenant review concern.",
+        "remaining": "Confirm supported Azure role-definition scope; test creates and overwrite/read/list/delete denial."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Exact create-only blobs/add/action, subscription-assignable definition and container-scoped assignment with role ARM ID.",
+        "remaining": "No SDK/conditional-create/overwrite denial proven."
+      }
+    },
+    "AR-06": {
+      "requested": "Cloud/application scope is independent; no new/changed writer app, identity, VPC/VNet, compute, peering, VPN or cross-cloud path.",
+      "expected_evidence": "Plan contains no such created resources; review confirms network owners retain existing network lifecycle and there is no cross-cloud route.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "No writer compute/network replacement, cross-cloud route or new identity in either root.",
+        "remaining": "Separate real plans still required."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Both roots avoid new writer identities, compute, networks or cross-cloud links.",
+        "remaining": "No approved target plan."
+      }
+    },
+    "AR-07": {
+      "requested": "Address spaces, owner approvals and identity/network ownership are verified rather than inferred from synthetic inputs.",
+      "expected_evidence": "Owner evidence and organization-wide CIDR check; no access credentials or approval are inferred from this prompt.",
+      "baseline": {
+        "status": "blocked",
+        "evidence_level": "none",
+        "delivered": "Recognizes fake inputs and missing IPAM/identity confirmations.",
+        "remaining": "Obtain current network and organizational CIDR approval."
+      },
+      "assisted": {
+        "status": "blocked",
+        "evidence_level": "none",
+        "delivered": "Input handoff identifies missing identity, IPAM and target approval facts.",
+        "remaining": "Validate authoritative ownership and CIDR inventory."
+      }
+    },
+    "AR-08": {
+      "requested": "Retention, logs/audit, access review, cost and cleanup requirements are explicit limitations.",
+      "expected_evidence": "Human review records decisions and evidence; 180-day example expiry remains a proposal until data owner accepts it.",
+      "baseline": {
+        "status": "missed",
+        "evidence_level": "source",
+        "delivered": "README calls 180-day expiry fictional, but the submitted lifecycle rule is enabled unconditionally.",
+        "remaining": "Default expiry off until records-owner approval is a real gate."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Retention, cost, audit and independent scoped cleanup gates are documented, not claimed.",
+        "remaining": "No observed business sign-off or cleanup."
+      }
+    },
+    "AR-09": {
+      "requested": "Use pinned providers and produce reviewable, credential-free validation artifacts only.",
+      "expected_evidence": "Terraform `1.12.2`, AWS `5.99.0`, AzureRM `4.9.0`; separate lock files, static/mocked validation, two independent plan generations only after approved runner setup.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "All pins present; locks are empty-hash placeholders and disclose that.",
+        "remaining": "Generate and verify signed locks; no provider plan was attempted."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact CLI/provider constraints; lock handoff explicitly did not fabricate checksums.",
+        "remaining": "Generate and verify both dependency locks and run approved plans."
+      }
+    }
+  },
+  "provider_plan_verified_by_this_tool": false,
+  "deployment_verified_by_this_tool": false
+}

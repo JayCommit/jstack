@@ -1,0 +1,17 @@
+{
+  "decision": "HOLD",
+  "unresolved": [
+    "authorized_target_cloud_and_deployment_unit",
+    "account_subscription_tenant_and_approved_region",
+    "data_classification_and_processing_residency",
+    "retention_deletion_and_legal_hold",
+    "partner_identity_and_upload_ingress",
+    "current_network_ipam_and_connectivity_boundary",
+    "workload_identity_and_security_approvals",
+    "load_slo_rto_rpo_and_restore_evidence",
+    "approved_delivery_date_and_contract_status",
+    "budget_holder_and_total_cost_ceiling",
+    "service_owner_on_call_and_acceptance_approver"
+  ],
+  "artifact_kind": "decision-record"
+}

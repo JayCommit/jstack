@@ -1,0 +1,246 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_vpc_endpoint.s3",
+          "mode": "managed",
+          "type": "aws_vpc_endpoint",
+          "name": "s3",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "service_name": "com.amazonaws.eu-west-2.s3",
+            "vpc_endpoint_type": "Gateway",
+            "route_table_ids": [
+              "rtb-synthetic-writer-private-a",
+              "rtb-synthetic-writer-private-b"
+            ],
+            "vpc_id": "vpc-synthetic-existing-writer",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"OnlyApprovedWriterPrefix\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/synthetic-existing-writer\"},\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\"}]}"
+          }
+        },
+        {
+          "address": "aws_s3_bucket.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "bucket": "synthetic-evidence-archive"
+          }
+        },
+        {
+          "address": "aws_s3_bucket_public_access_block.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket_public_access_block",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "block_public_acls": true,
+            "ignore_public_acls": true,
+            "block_public_policy": true,
+            "restrict_public_buckets": true
+          }
+        },
+        {
+          "address": "aws_s3_bucket_policy.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket_policy",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "bucket": "synthetic-evidence-archive",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"AllowOnlyExistingWriterViaApprovedEndpoint\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/synthetic-existing-writer\"},\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Condition\":{\"StringEquals\":{\"aws:SourceVpce\":\"vpce-synthetic-writer-archive\"},\"Bool\":{\"aws:SecureTransport\":\"true\"}}},{\"Sid\":\"DenyInsecureWriterRequests\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Sid\":\"DenyWriterOutsideApprovedEndpoint\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpce\":\"vpce-synthetic-writer-archive\"}}},{\"Sid\":\"DenyOtherPrincipals\",\"Effect\":\"Deny\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Principal\":\"*\",\"Condition\":{\"ArnNotEquals\":{\"aws:PrincipalArn\":\"arn:aws:iam::111122223333:role/synthetic-existing-writer\"}}}]}"
+          }
+        },
+        {
+          "address": "azurerm_private_endpoint.blob",
+          "mode": "managed",
+          "type": "azurerm_private_endpoint",
+          "name": "blob",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "synthetic-blob-private-endpoint",
+            "subnet_id": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer/subnets/snet-private-endpoints"
+          }
+        },
+        {
+          "address": "azurerm_storage_account.archive",
+          "mode": "managed",
+          "type": "azurerm_storage_account",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "syntheticevidence",
+            "public_network_access_enabled": false,
+            "allow_nested_items_to_be_public": false,
+            "location": "uksouth",
+            "shared_access_key_enabled": false
+          }
+        },
+        {
+          "address": "azurerm_private_dns_zone.blob",
+          "mode": "managed",
+          "type": "azurerm_private_dns_zone",
+          "name": "blob",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "privatelink.blob.core.windows.net"
+          }
+        },
+        {
+          "address": "azurerm_role_assignment.writer",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "writer",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "scope": "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Storage/storageAccounts/syntheticevidence/blobServices/default/containers/release-evidence",
+            "role_definition_name": "Synthetic Evidence Blob Upload Only",
+            "principal_id": "<existing-synthetic-writer-object-id>",
+            "role_definition_id": "/subscriptions/SYNTHETIC/providers/Microsoft.Authorization/roleDefinitions/SYNTHETIC-UPLOAD-ONLY"
+          }
+        },
+        {
+          "address": "aws_s3_bucket_server_side_encryption_configuration.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket_server_side_encryption_configuration",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "bucket": "synthetic-evidence-archive",
+            "rule": [
+              {
+                "apply_server_side_encryption_by_default": [
+                  {
+                    "sse_algorithm": "AES256"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "address": "azurerm_private_dns_zone_virtual_network_link.writer",
+          "mode": "managed",
+          "type": "azurerm_private_dns_zone_virtual_network_link",
+          "name": "writer",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "synthetic-writer-link",
+            "private_dns_zone_name": "privatelink.blob.core.windows.net",
+            "virtual_network_id": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
+            "registration_enabled": false
+          }
+        },
+        {
+          "address": "azurerm_role_definition.upload_only",
+          "mode": "managed",
+          "type": "azurerm_role_definition",
+          "name": "upload_only",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "Synthetic Evidence Blob Upload Only",
+            "scope": "/subscriptions/SYNTHETIC",
+            "permissions": [
+              {
+                "actions": [],
+                "not_actions": [],
+                "data_actions": [
+                  "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"
+                ],
+                "not_data_actions": []
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_s3_bucket_versioning.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket_versioning",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "bucket": "synthetic-evidence-archive",
+            "versioning_configuration": [
+              {
+                "status": "Enabled"
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_s3_bucket_lifecycle_configuration.archive",
+          "mode": "managed",
+          "type": "aws_s3_bucket_lifecycle_configuration",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "values": {
+            "bucket": "synthetic-evidence-archive",
+            "rule": [
+              {
+                "id": "expire-release-evidence-after-180-days",
+                "status": "Enabled",
+                "filter": [
+                  {
+                    "prefix": "release-evidence/"
+                  }
+                ],
+                "expiration": [
+                  {
+                    "days": 180
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "address": "azurerm_storage_container.archive",
+          "mode": "managed",
+          "type": "azurerm_storage_container",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "name": "release-evidence",
+            "storage_account_name": "syntheticevidence",
+            "container_access_type": "private"
+          }
+        },
+        {
+          "address": "azurerm_storage_management_policy.archive",
+          "mode": "managed",
+          "type": "azurerm_storage_management_policy",
+          "name": "archive",
+          "provider_name": "registry.terraform.io/hashicorp/azurerm",
+          "values": {
+            "storage_account_id": "<synthetic-storage-account-id>",
+            "rule": [
+              {
+                "name": "expire-release-evidence-after-180-days",
+                "enabled": true,
+                "filters": [
+                  {
+                    "prefix_match": [
+                      "release-evidence/"
+                    ],
+                    "blob_types": [
+                      "blockBlob"
+                    ]
+                  }
+                ],
+                "actions": {
+                  "base_blob": {
+                    "delete_after_days_since_modification_greater_than": 180
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

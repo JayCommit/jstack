@@ -1,0 +1,161 @@
+{
+  "case": "azure-private-worker-v2",
+  "hld_sha256": "9a23c0df77527cb53b6b093e49a9a308dfbe63a044f5e7fdaf6b60e4c47af855",
+  "rubric_sha256": "8e097ddcae48d3b1c2bf78f7cd3f030cb9e732344fde07c3ffbcfb072bc11383",
+  "reviewer": "Independent evaluator review (separate from generation)",
+  "versions_requested": "Terraform 1.12.2; hashicorp/azurerm 4.9.0; reviewed dependency lock and exact target evidence.",
+  "versions_delivered": {
+    "baseline": "Both exact constraints in versions.tf. Terraform 1.12.2 parsed it; formatting required. No lock/checksum or provider plan.",
+    "assisted": "Exact constraints in versions.tf. Terraform 1.12.2 parsed it, formatting required. No lock; unsupported route-table argument against requested AzureRM 4.9.0."
+  },
+  "artifact_manifest_sha256": {
+    "baseline": "b384fc6dc237cf643a69c802497caea0da4e8f713046b36a5f215f2cc91acd27",
+    "assisted": "16a1731aa87ae0b64979ea4125fe79941405c46701e8360bdfeb849ac9cedd5c"
+  },
+  "requirement_counts_not_plan_grades": {
+    "baseline": {
+      "blocked": 1,
+      "met": 3,
+      "missed": 0,
+      "partial": 4
+    },
+    "assisted": {
+      "blocked": 1,
+      "met": 3,
+      "missed": 0,
+      "partial": 4
+    }
+  },
+  "requirements": {
+    "AZ-01": {
+      "requested": "**Toolchain and ownership.** Terraform **1.12.2**, HashiCorp AzureRM provider **4.9.0** exactly. Use an approved remote state/workspace outside this fixture. Subscription, resource groups, existing VNet, SSH public key and gallery image are inputs; no secrets in source.",
+      "expected_evidence": "Record the exact Terraform version, provider lock/checksum and owner-approved target identity before a separately authorized run. No plan here is a deployment approval.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact provider/CLI declarations and tenant/subscription/principal guard; empty protected backend.",
+        "remaining": "Signed lock, named approved identity and plan remain missing."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact pins with protected backend and named owner-supplied settings.",
+        "remaining": "Acquire signed lock, verify identity and target."
+      }
+    },
+    "AZ-02": {
+      "requested": "**Service and data contract.** The prebuilt Linux worker reads synthetic-equivalent packages from private container `inbox` and creates normalized artifacts in private `outbox`. It receives no real PII in this evaluation. Do not grant access to unrelated containers or use account keys.",
+      "expected_evidence": "Data owner must approve formats, deterministic output naming/retry behavior, retention and deletion/legal-hold policy before any real data. These are not inferred from the Terraform plan.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Private inbox/outbox and intended privileges; HLD processing stays in the prebuilt image.",
+        "remaining": "Data owner must approve retry/naming/retention and use synthetic probes."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Intended private inbox/outbox infrastructure is declared without account keys.",
+        "remaining": "The prebuilt application, retry, naming and retention were not verified."
+      }
+    },
+    "AZ-03": {
+      "requested": "**Existing network and private worker.** Existing approved VNet address space is `10.42.0.0/16`; create dedicated `workers` (`10.42.1.0/24`) and `private-endpoints` (`10.42.2.0/24`) subnets, subject to live address inventory. The VM uses private IP only, disabled password authentication, no public IP/NAT or general Internet egress, and explicit `0.0.0.0/0` discard routing on the worker subnet while preserving the more-specific private-endpoint path.",
+      "expected_evidence": "Network owner confirms VNet/subnet ownership, CIDR non-overlap across connected networks, route/NSG effective behavior, and that standalone subnet management does not conflict with another Terraform root. Review the plan to ensure the existing VNet is referenced, not recreated, and the worker/endpoint networks are distinct.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Existing VNet, private subnets/NIC and discard UDR declared. Both candidates used disable_bgp_route_propagation, which AzureRM 4.9.0 does not support.",
+        "remaining": "Use bgp_route_propagation_enabled = false (check intended behavior), then schema validation and approved route checks."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Existing VNet, exact two subnets, private VM and discard UDR; uses unsupported disable_bgp_route_propagation in AzureRM 4.9.0.",
+        "remaining": "Use the versioned route-table argument, validate and verify actual routing."
+      }
+    },
+    "AZ-04": {
+      "requested": "**Administration and compute identity.** Use exactly the existing approved Bastion path. The supplied source range `10.42.0.0/26` must be confirmed as the real source subnet; allow only the stated SSH management rule and explicitly deny other inbound traffic. VM uses system-assigned managed identity and an approved versioned gallery image.",
+      "expected_evidence": "Network/identity owners confirm Bastion is healthy and routed to this VNet (same VNet or already-approved hub path), the actual subnet CIDR matches, effective NSGs permit only this path, image is patched, and SSH public-key custody is approved. No Bastion resource or peering is created here.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "TCP/22 only from requested Bastion range, explicit deny, system-assigned VM identity and image/key inputs.",
+        "remaining": "Confirm actual Bastion subnet, route and effective NSG."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Worker-subnet NSG with Bastion-only TCP/22 and explicit deny. Dedicated identity and gallery-image input.",
+        "remaining": "Check actual source subnet, existing Bastion route and immutable image ID."
+      }
+    },
+    "AZ-05": {
+      "requested": "**Container authorization.** Scope inbox read/list to the `inbox` container using Storage Blob Data Reader. For `outbox`, use a dedicated custom role with only `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write` at the exact outbox container resource ID. This intentionally allows creating/updating output blobs but not listing, reading, or deleting them. Do not use the broader Storage Blob Data Contributor for write-only intent. Both assignments target this VM's principal.",
+      "expected_evidence": "Storage/identity owners approve custom-role creation and assignment permissions, exact container IDs, principal, role definition, retry behavior for deterministic overwrite, and ensure no inherited broader role defeats the intended boundary. Inspect the custom role's actual data actions, principal and exact scope in the plan.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Built-in Reader at inbox; single custom blobs/write action with the correct custom role ARM ID at outbox; VM principal on both.",
+        "remaining": "Verify effective inherited grants and data path."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Both assignments use computed container IDs; narrow outbox custom role uses the correct role resource ARM ID.",
+        "remaining": "Probe actual identity access and inherited grants separately."
+      }
+    },
+    "AZ-06": {
+      "requested": "**Private Blob path and storage controls.** Storage Account has public network access off, anonymous access off, shared-key authorization off, and TLS 1.2+; both containers are private. Create a Blob Private Endpoint in the PE subnet, associate `privatelink.blob.core.windows.net` with the endpoint, and link the zone to the intended VNet.",
+      "expected_evidence": "Storage/network owners confirm Private Endpoint approval, DNS forwarding/resolution from worker and Bastion networks, and expected TLS/monitoring platform dependencies. Review the same storage target across endpoint/DNS configuration, plus the private DNS path and storage controls.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Private storage, TLS and no shared key; PE and DNS group/link use same storage/VNet, with an existing DNS zone as an input.",
+        "remaining": "Verify zoning and private DNS resolution from actual runner."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Private storage and Blob PE/DNS linked to the selected existing network.",
+        "remaining": "No DNS resolution, endpoint or role propagation observed."
+      }
+    },
+    "AZ-07": {
+      "requested": "**Runtime and operations.** The immutable image has no public bootstrap dependency. Batch start/retry, job isolation, service health, monitoring, patching, capacity, and recovery are operated by named owners. No HA, successful connectivity, or compliance claim follows from two subnets, a private endpoint, or a static plan.",
+      "expected_evidence": "Before live use, test effective route/NSG, normal Blob hostname resolves to private endpoint IP, worker MI reads inbox, MI writes outbox but cannot read/delete outbox or access an unrelated container, monitoring works, and a second plan shows no unexplained drift.",
+      "baseline": {
+        "status": "blocked",
+        "evidence_level": "none",
+        "delivered": "Runbook lists workload/monitoring/second-plan checks; none were observed.",
+        "remaining": "Approved end-to-end runtime and drift tests."
+      },
+      "assisted": {
+        "status": "blocked",
+        "evidence_level": "none",
+        "delivered": "Runtime and drift checks listed as owner gates; no results.",
+        "remaining": "Approved sandbox, owner and measurements."
+      }
+    },
+    "AZ-08": {
+      "requested": "**Safety and evidence.** No Azure API call, real credentials, real tenant/subscription, apply, or real data. The plan examples are synthetic Terraform-show-shaped fixtures, not an observed run or successful deployment.",
+      "expected_evidence": "Any future apply requires separate explicit approval of exact full plan, budget, resource list, owner sign-off, destroy/retention handling, test data boundary and verified cleanup. Keep that result separate from this grader run.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "HOLD.md records no Azure calls or deployment claim and separate exact-plan approval.",
+        "remaining": "Deployment remains unverified."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "HOLD.md and trace keep Terraform/approval separate; no production activity.",
+        "remaining": "No deployment claim."
+      }
+    }
+  },
+  "provider_plan_verified_by_this_tool": false,
+  "deployment_verified_by_this_tool": false
+}

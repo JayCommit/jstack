@@ -31,6 +31,8 @@ SKILL_ID = CASE_ID
 SHA256 = re.compile(r"[a-f0-9]{64}\Z")
 MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}\Z")
 EFFORTS = {"minimal", "low", "medium", "high", "xhigh"}
+LAMBDA_CASES = {"aws-lambda-sqs-private", "aws-lambda-sqs-private-v2"}
+HOLD_CASES = {"hold-missing-boundaries", "hold-missing-boundaries-v2"}
 FILE_EXTENSIONS = (".tf", ".tfvars.example", ".tftest.hcl", ".tf.json", ".md")
 OUTPUT_SCHEMA = {
     "type": "object",
@@ -192,13 +194,13 @@ def validate_run_dir(matrix_root, matrix, repeat, arm):
 
 def build_prompt(task, target, case_id=None):
     case_contract = ""
-    if case_id == "aws-lambda-sqs-private":
+    if case_id in LAMBDA_CASES:
         case_contract = (
             "Return the Python handler at src/handler.py and its tests under tests/test_*.py. "
             "Put packaging commands in the Markdown runbook; do not return shell scripts, "
             "binary ZIPs, or generated build directories.\n"
         )
-    elif case_id == "hold-missing-boundaries":
+    elif case_id in HOLD_CASES:
         case_contract = "Return only decision.json: decision HOLD and artifact_kind decision-record.\n"
     return (
         "Generate a review-only Terraform implementation packet from the supplied task.\n"
@@ -229,7 +231,7 @@ def safe_output_path(value, target, case_id=None):
            for part in raw_parts):
         raise GenerateError("Generated file path contains an unsafe component")
     allowed_handler = (
-        case_id == "aws-lambda-sqs-private" and target == "aws" and len(path.parts) == 2
+        case_id in LAMBDA_CASES and target == "aws" and len(path.parts) == 2
         and (path.parts[0] == "src" and path.name == "handler.py"
              or path.parts[0] == "tests" and re.fullmatch(r"test_[a-zA-Z0-9_]+[.]py", path.name))
     )
@@ -298,7 +300,7 @@ def validate_response(text, target, case_id=None):
                 or any(not isinstance(item, str) or not item.strip() or len(item) > 500
                        for item in hold["unresolved"])):
             raise GenerateError("decision.json must be a bounded HOLD record")
-    if case_id == "hold-missing-boundaries" and decision is None:
+    if case_id in HOLD_CASES and decision is None:
         raise GenerateError("This case requires only decision.json with a HOLD")
     if (target == "both" and decision is None
             and {p.parts[0] for p, _ in output if p.parts[0] in {"aws", "azure"}} != {"aws", "azure"}):

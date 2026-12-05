@@ -1,0 +1,23 @@
+{
+  "aws": {
+    "archive_cidr": "10.64.0.0/16",
+    "writer_vpc": "vpc-synthetic-existing-writer",
+    "archive_vpc": "vpc-synthetic-existing-writer",
+    "writer_route_table": "rtb-synthetic-writer-private-a",
+    "gateway_route_tables": [
+      "rtb-synthetic-writer-private-a",
+      "rtb-synthetic-writer-private-b"
+    ]
+  },
+  "azure": {
+    "archive_cidr": "10.88.0.0/16",
+    "writer_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
+    "archive_vnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer",
+    "dns_linked_vnets": [
+      "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer"
+    ]
+  },
+  "other_allocations": [
+    "10.120.0.0/16"
+  ]
+}

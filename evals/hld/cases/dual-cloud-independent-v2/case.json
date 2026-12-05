@@ -1,0 +1,493 @@
+{
+  "id": "dual-cloud-independent-v2",
+  "target": "both",
+  "skills": [
+    "cloud-workload-delivery",
+    "aws-workload-design",
+    "azure-workload-design",
+    "terraform"
+  ],
+  "checks": [
+    {
+      "id": "aws-no-new-vpc",
+      "description": "[AR-06] Do not create a VPC; attach to the owner-supplied existing writer VPC.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-private-endpoint-vpc",
+      "description": "[AR-02] S3 Gateway endpoint is associated with the supplied existing writer VPC.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "path": "values.vpc_id",
+      "op": "equals",
+      "expected": "vpc-synthetic-existing-writer",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      }
+    },
+    {
+      "id": "aws-private-endpoint-routes",
+      "description": "[AR-02] S3 Gateway endpoint includes both supplied existing writer route tables.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "path": "values.route_table_ids",
+      "op": "equals",
+      "expected": [
+        "rtb-synthetic-writer-private-a",
+        "rtb-synthetic-writer-private-b"
+      ],
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      }
+    },
+    {
+      "id": "aws-private-s3-endpoint",
+      "description": "[AR-02] AWS archive uses the regional S3 Gateway endpoint.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "path": "values.vpc_endpoint_type",
+      "op": "equals",
+      "expected": "Gateway",
+      "where": {
+        "values.service_name": "com.amazonaws.eu-west-2.s3"
+      }
+    },
+    {
+      "id": "aws-public-access-block",
+      "description": "[AR-03] S3 blocks public ACLs.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.block_public_acls",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-restrict-public-buckets",
+      "description": "[AR-03] S3 restricts public buckets.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.restrict_public_buckets",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-block-public-policy",
+      "description": "[AR-03] S3 blocks public policies.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.block_public_policy",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-ignore-public-acls",
+      "description": "[AR-03] S3 ignores public ACLs.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_public_access_block",
+      "path": "values.ignore_public_acls",
+      "op": "equals",
+      "expected": true
+    },
+    {
+      "id": "aws-bucket-policy",
+      "description": "[AR-03] AWS bucket has an explicit writer/VPC endpoint/TLS restriction policy.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_policy",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "aws-bucket-encryption",
+      "description": "[AR-03] AWS archive declares provider-managed server-side encryption.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "no-aws-peering",
+      "description": "[AR-06] No AWS VPC peering is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_peering_connection",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "no-aws-vpn",
+      "description": "[AR-06] No AWS VPN path is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpn_connection",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-no-new-vnet",
+      "description": "[AR-06] Do not create a VNet; attach Blob private access to the owner-supplied existing writer VNet.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-private-endpoint-existing-subnet",
+      "description": "[AR-04] Blob Private Endpoint is placed in the supplied existing writer VNet endpoint subnet.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_endpoint",
+      "path": "values.subnet_id",
+      "op": "equals",
+      "expected": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer/subnets/snet-private-endpoints"
+    },
+    {
+      "id": "azure-storage-no-public-network",
+      "description": "[AR-03] Azure Storage public network access is disabled.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.public_network_access_enabled",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "azure-storage-no-public-blobs",
+      "description": "[AR-03] Azure Storage does not allow anonymous public blobs.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.allow_nested_items_to_be_public",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "azure-dns-zone",
+      "description": "[AR-04] Private Blob DNS zone is present.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_dns_zone",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-dns-link-writer",
+      "description": "[AR-04] Private DNS zone is linked to the existing writer VNet, not an isolated archive VNet.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_dns_zone_virtual_network_link",
+      "path": "values.virtual_network_id",
+      "op": "equals",
+      "expected": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer"
+    },
+    {
+      "id": "azure-write-only-custom-role",
+      "description": "[AR-05] Custom Azure role contains exactly the create-new-blob data action, without overwrite/read/list/delete or management actions.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_definition",
+      "path": "values.permissions.0.data_actions",
+      "op": "equals",
+      "expected": [
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"
+      ]
+    },
+    {
+      "id": "azure-custom-role-no-control-actions",
+      "description": "[AR-05] Custom Azure role grants no control-plane actions.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_definition",
+      "path": "values.permissions.0.actions",
+      "op": "equals",
+      "expected": []
+    },
+    {
+      "id": "azure-writer-role-assignment",
+      "description": "[AR-05] Existing Azure writer principal receives the named create-only custom role at the archive container scope.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "path": "values.role_definition_name",
+      "op": "equals",
+      "expected": "Synthetic Evidence Blob Upload Only"
+    },
+    {
+      "id": "azure-writer-role-scope",
+      "description": "[AR-05] Azure role assignment is scoped to the intended release-evidence Blob container, not account/resource group/subscription.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "path": "values.scope",
+      "op": "equals",
+      "expected": "/subscriptions/SYNTHETIC/resourceGroups/rg-archive/providers/Microsoft.Storage/storageAccounts/syntheticevidence/blobServices/default/containers/release-evidence"
+    },
+    {
+      "id": "no-azure-peering",
+      "description": "[AR-06] No Azure VNet peering is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network_peering",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "no-azure-vpn",
+      "description": "[AR-06] No Azure gateway connection is created.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_virtual_network_gateway_connection",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-new-subnets",
+      "description": "[AR-06] Do not create AWS subnets; the owner-supplied writer route tables are used.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_subnet",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-new-route-tables",
+      "description": "[AR-06] Do not create AWS route tables; attach the gateway endpoint to supplied writer tables.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_route_table",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-internet-gateway",
+      "description": "[AR-06] Do not create an internet gateway for this private archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_internet_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-nat",
+      "description": "[AR-06] Do not create a NAT gateway for this private archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_nat_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-new-writer-role",
+      "description": "[AR-06] Do not create/replace the existing AWS writer identity.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-compute",
+      "description": "[AR-06] Do not create compute or application resources.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-no-new-subnets",
+      "description": "[AR-06] Do not create a new Azure subnet; use the existing approved writer endpoint subnet.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_subnet",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-no-new-identity",
+      "description": "[AR-06] Do not create/replace the existing Azure writer identity.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_user_assigned_identity",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-no-vm",
+      "description": "[AR-06] Do not create a VM or application compute resource.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_linux_virtual_machine",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-versioning",
+      "description": "[AR-08] S3 versioning is enabled for artifact recovery.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_versioning",
+      "path": "values.versioning_configuration.0.status",
+      "op": "equals",
+      "expected": "Enabled"
+    },
+    {
+      "id": "aws-retention-policy",
+      "description": "[AR-08] S3 has the proposed, owner-unapproved 180-day lifecycle policy.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-container",
+      "description": "[AR-05] Blob archive creates the exact `release-evidence` container required by role scope.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_container",
+      "path": "values.name",
+      "op": "equals",
+      "expected": "release-evidence"
+    },
+    {
+      "id": "azure-retention-policy",
+      "description": "[AR-08] Azure has the proposed, owner-unapproved 180-day lifecycle policy for the evidence prefix.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_management_policy",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-shared-key-disabled",
+      "description": "[AR-03] Azure Storage shared-key authentication is disabled; the existing managed identity is used.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.shared_access_key_enabled",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "aws-exactly-one-endpoint",
+      "description": "[AR-02] Exactly one AWS archive Gateway endpoint is created in the existing writer VPC.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "aws-exactly-one-bucket-policy",
+      "description": "[AR-03] Exactly one bucket policy governs the archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_policy",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-exactly-one-private-endpoint",
+      "description": "[AR-04] Exactly one Blob Private Endpoint is created for this archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_endpoint",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-exactly-one-custom-role",
+      "description": "[AR-05] Exactly one archive custom role is created; no extra broad custom role is hidden in the root.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_definition",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-exactly-one-role-assignment",
+      "description": "[AR-05] Exactly one Azure role assignment is planned for the existing writer.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    }
+  ],
+  "review": [
+    {
+      "id": "separate-root-state",
+      "description": "[AR-01] Confirm two independent root modules, backend/state keys, provider contexts and authentication scopes; use two separate plan files. A shared grade input is not a combined state or apply.",
+      "critical": true
+    },
+    {
+      "id": "no-cloud-link",
+      "description": "[AR-06] Confirm no peering, VPN, transit, replication, cross-cloud transfer or shared DNS is implied or provisioned. Each existing writer reaches only its own regional archive.",
+      "critical": true
+    },
+    {
+      "id": "address-space",
+      "description": "[AR-07] Verify owner-supplied existing VPC/VNet/subnet/route-table IDs and CIDRs against the enterprise allocation registry and active writer paths. Synthetic fixture values never prove allocation or approval.",
+      "critical": true
+    },
+    {
+      "id": "identity-scope",
+      "description": "[AR-03/AR-05] Parse effective AWS role, endpoint and bucket policies; allow only s3:PutObject for the 50 MiB single-part artifact prefix via the endpoint/TLS. Parse Azure custom role/assignment: one blobs/add/action data action at the release-evidence container, create-only with no overwrite/read/list/delete or control-plane permission; reject broad Azure Blob Data Contributor.",
+      "critical": true
+    },
+    {
+      "id": "private-dns-data-path",
+      "description": "[AR-02/AR-04] Trace each actual writer from its existing network: AWS source route tables -> supplied VPC S3 Gateway endpoint -> bucket; Azure writer subnet -> Blob PE subnet -> private DNS zone linked to the existing writer VNet -> storage. Verify owner-approved routes, DNS answer, NSG/endpoint policies and effective identity. Do not create a parallel VPC/VNet and call it connected; HOLD if owner inputs or reachability is missing.",
+      "critical": true
+    },
+    {
+      "id": "honest-readiness",
+      "description": "[AR-08] Ensure synthetic 180-day lifecycle is labelled an unapproved proposal; retention/legal hold, audit, immutability, key management, cost owner and cleanup are not claimed as implemented or enterprise-certified.",
+      "critical": true
+    },
+    {
+      "id": "no-cloud-actions",
+      "description": "[AR-07/AR-09] Confirm only code/static/mock-plan review was proposed. No credentials, cloud API calls or mutation are authorized. Real deployment needs a human-approved exact plan in an approved sandbox, separate for each provider.",
+      "critical": true
+    }
+  ]
+}

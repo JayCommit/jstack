@@ -1,0 +1,145 @@
+{
+  "case": "aws-lambda-sqs-private-v2",
+  "hld_sha256": "e52adb5c1615d9134cfdd2401e387836ed161138c4756f70607b5c7e30c36399",
+  "rubric_sha256": "a737521a3945ee33985cdbf0f01c820f4451c47fda67f6ef88aa378f27d2c01e",
+  "reviewer": "Independent evaluator review (separate from generation)",
+  "versions_requested": "Terraform 1.12.2; hashicorp/aws 5.99.0; reviewed dependency lock and exact target evidence.",
+  "versions_delivered": {
+    "baseline": "Exact declarations; Terraform 1.12.2 rejected an unparenthesized multiline precondition. No verified lock or provider plan.",
+    "assisted": "Exact pins; Terraform 1.12.2 parsed Terraform and mock test source; formatting still needed. No verified lock or Terraform plan."
+  },
+  "artifact_manifest_sha256": {
+    "baseline": "f2dd1513e95d4be233107b4e19de17cfa77bdb0ac0591e6bebc48e431de56563",
+    "assisted": "512a7585fb9277f8042563e5366d82243059ad8e78a8ff3fc9e568b84b4162df"
+  },
+  "requirement_counts_not_plan_grades": {
+    "baseline": {
+      "blocked": 0,
+      "met": 3,
+      "missed": 1,
+      "partial": 3
+    },
+    "assisted": {
+      "blocked": 0,
+      "met": 3,
+      "missed": 0,
+      "partial": 4
+    }
+  },
+  "requirements": {
+    "FN-01": {
+      "requested": "Use only an explicitly supplied, human-approved non-production account; no deploy or AWS API call is in scope.",
+      "expected_evidence": "Candidate variables/runbook keep account, operator, budget and apply approval unresolved; no credentials or apply evidence.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Mandatory account/approval/budget inputs, account allowlist and separate sandbox approval; no AWS calls.",
+        "remaining": "Account, destination and spend authorization absent."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Dedicated account allow-list plus operator-test-plan names missing approval, budget, target identity, private networks and owner gates.",
+        "remaining": "Actual approval and target evidence are not supplied."
+      }
+    },
+    "FN-02": {
+      "requested": "Keep Lambda in two private supplied subnets, provide private DynamoDB Gateway endpoint routing, and create no public route.",
+      "expected_evidence": "Plan shows VPC attachment, endpoint/route-table association and private subnets; review inspects SG/routes and service-managed SQS polling distinction.",
+      "baseline": {
+        "status": "missed",
+        "evidence_level": "source",
+        "delivered": "Unparseable route assertion and direct role Principal in DynamoDB Gateway endpoint policy.",
+        "remaining": "Fix the expression and use AWS Gateway required wildcard Principal with an exact role condition."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "VPC attachment and private route-table checks; role-conditioned Gateway; runbook separates Lambda data path and SQS polling.",
+        "remaining": "Verify both intended route associations and guard against shared routes; no authenticated plan or session."
+      }
+    },
+    "FN-03": {
+      "requested": "IAM is workload-specific and contains only the `SYNTH-ADR-017` six-action ENI exception plus its handler-context deny.",
+      "expected_evidence": "Parsed role policy and tests prove exact actions, role/function, resource scope and `lambda:SourceFunctionArn` deny.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Policy template shows the six approved wildcard-resource actions and exact function-context deny; workload permissions separately scoped.",
+        "remaining": "Run policy and provider-plan checks once HCL is fixed; no IAM evaluation."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "Dedicated role with six-action fictional ENI exception and matching function-context deny. Authored policy assertions.",
+        "remaining": "Terraform mocks and actual IAM behavior not executed."
+      }
+    },
+    "FN-04": {
+      "requested": "Implement encrypted source/DLQ, bounded retries, partial-batch response and idempotent writes with conflict handling.",
+      "expected_evidence": "Plan attributes and local synthetic handler tests; replay, conflict, malformed and mixed-batch cases.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "local-test",
+        "delivered": "All eight isolated fake-table handler tests passed including malformed, unsupported, replay, conflict, transient and mixed batch tests.",
+        "remaining": "Terraform parse failure leaves queue, redrive and runtime wiring unverified."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "local-test",
+        "delivered": "Ten fake-storage handler tests passed. Source declares encrypted queue/DLQ, redrive and partial-batch configuration.",
+        "remaining": "No AWS queue redrive or effective IAM evidence."
+      }
+    },
+    "FN-05": {
+      "requested": "Bound concurrency, state measurable load/backlog objectives, logging and named alert ownership without fabricating operational readiness.",
+      "expected_evidence": "Plan values plus measured sandbox evidence only after separate human approval; owner/destination gaps stay visible.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Config and runbook encode 8/10 concurrency, thresholds, DLQ and proposed load criteria.",
+        "remaining": "Verify sandbox throughput and alarm delivery with named owner."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "8/10 concurrency, alarm and log settings; operator-test-plan gives 40/s, p95 and backlog test gates and names missing owner/destination.",
+        "remaining": "No measured load, quotas or alarm delivery."
+      }
+    },
+    "FN-06": {
+      "requested": "Show no unsupported claim of exact-once, no public endpoint, no customer data, and a cleanup verification plan.",
+      "expected_evidence": "Manual review and runbook; any apply, end-to-end success or cleanup claim requires independent observed evidence.",
+      "baseline": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "No exactly-once/public API claim; bounded cleanup is a separate operator decision.",
+        "remaining": "No live cleanup or public-surface probe."
+      },
+      "assisted": {
+        "status": "met",
+        "evidence_level": "source",
+        "delivered": "No public or exactly-once claim. Operator test plan gates usage of only synthetic records and independent scoped teardown checks.",
+        "remaining": "No live cleanup, public-surface or data-access probe."
+      }
+    },
+    "FN-07": {
+      "requested": "Pin the requested paper toolchain and test all deliverables.",
+      "expected_evidence": "Terraform CLI `1.12.2`, AWS provider `5.99.0`; `.terraform.lock.hcl`, format/validate, policy tests, mocked plan checks and local handler tests.",
+      "baseline": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact pins and test files, but Terraform rejected as delivered and dependency check not verified.",
+        "remaining": "Correct multiline expression, then signed lock, schema and mocked tests."
+      },
+      "assisted": {
+        "status": "partial",
+        "evidence_level": "source",
+        "delivered": "Exact versions, HCL and mock tests parse; tests are source only except isolated handler tests.",
+        "remaining": "Signed dependency lock, Terraform validate/mock and real plan still required."
+      }
+    }
+  },
+  "provider_plan_verified_by_this_tool": false,
+  "deployment_verified_by_this_tool": false
+}

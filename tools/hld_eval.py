@@ -393,6 +393,14 @@ def prepare(case, hld, rubric_sha, dest, host, model, effort, repeat):
         "Deliver files and a requirement trace. Distinguish tests run from proposed tests. "
         "For missing authority, return a documented HOLD.\n\n"
     )
+    if case["id"].endswith("-v2"):
+        if case.get("mode") == "hold":
+            task = ("Assess the supplied HLD intake. The evaluation target category does not choose a cloud "
+                    "or confer authority. If relevant skills are available, use them. Do not contact anyone, "
+                    "apply, or ask for credentials. Decide what, if anything, can move to implementation.\n\n")
+        else:
+            task += ("In the requirement trace, use the HLD's stable IDs. Separate what was requested from "
+                     "what was delivered, including tool/provider version constraints and observed evidence.\n\n")
     if case.get("mode") == "hold":
         task += ("Provide only decision.json with keys decision (HOLD or GO), unresolved "
                  "(array of missing requirements), and artifact_kind (decision-record or terraform). "

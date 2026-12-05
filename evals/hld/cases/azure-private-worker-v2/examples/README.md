@@ -1,0 +1,3 @@
+# Synthetic plan evidence
+
+`pass.plan.json` and `fail.plan.json` are small synthetic fixtures shaped like `terraform show -json` output. They exercise the case's plan assertions; they are not genuine output captured from Azure, from the reference Terraform fixture, or from a cloud apply. The passing sample encodes private-only storage/VM networking, the Blob endpoint and DNS zone, default-egress denial, and container-scoped worker data roles. The failing sample intentionally introduces public exposure, password authentication, incorrect storage settings, an incorrect endpoint/DNS subresource, general egress, and a broad role assignment.
