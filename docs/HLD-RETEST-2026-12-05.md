@@ -91,7 +91,9 @@ provider plans, cluster access or real workflow executions.
   not authorize object access, policy mutation, or bucket cleanup.
 - [Azure worker](../evals/hld/cases/azure-private-worker/reference/README.md):
   test the actual custom role ARM ID and separate inbox/outbox scopes. The
-  operator checklist splits existing topology preflight from runtime evidence.
+  reference reads an existing workload VNet/Bastion subnet and derives separate
+  IPv4 subnets from a selected address space. The operator checklist splits
+  preflight from runtime evidence.
 - [Lambda VPC attachment](../evals/hld/cases/aws-lambda-sqs-private/reference/README.md):
   mock the narrow service permission exception without creating a Lambda or
   granting anything by default. The original no-wildcard HLD still holds until
@@ -100,6 +102,15 @@ provider plans, cluster access or real workflow executions.
   reject unrequested ingress/egress infrastructure and test the same-network
   writer route/DNS preflight against supplied topology. The frozen HLD and its
   observed rerun outcomes are unchanged; the rubric was tightened afterward.
+
+In focused model spot checks after those changes, AWS worker reasoning
+selected endpoint-group/prefix-list egress and kept the operator path separate;
+the dual-archive response held the disconnected writer paths. The Azure
+response used the correct role ARM ID and an IPv4-specific Terraform function,
+but still blurred one existing-vs-new runtime check. A fresh Lambda response
+cited the exact ENI conflict and conditioned function-code deny after the
+stop rule was moved into the skill entry point. These were source/design
+checks without control arms or cloud execution.
 
 No cloud candidate received a provider-plan pass or was applied. The workflow
 still needs a separate approved sandbox plan, apply, allowed and denied probes,
