@@ -281,6 +281,7 @@ resource "azurerm_role_definition" "outbox_blob_writer" {
   description       = "Writes block blobs without read, delete or container management access."
 
   permissions {
+    actions      = []
     data_actions = ["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"]
   }
 }

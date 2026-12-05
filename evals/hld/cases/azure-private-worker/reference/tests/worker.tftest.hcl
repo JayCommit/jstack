@@ -15,10 +15,21 @@ mock_provider "azurerm" {
     }
   }
 
-  mock_resource "azurerm_storage_container" {
-    defaults = {
-      resource_manager_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/mock"
-    }
+}
+
+override_resource {
+  target          = azurerm_storage_container.inbox
+  override_during = plan
+  values = {
+    resource_manager_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/inbox"
+  }
+}
+
+override_resource {
+  target          = azurerm_storage_container.outbox
+  override_during = plan
+  values = {
+    resource_manager_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-private-worker/providers/Microsoft.Storage/storageAccounts/jstackworker123/blobServices/default/containers/outbox"
   }
 }
 
@@ -117,7 +128,12 @@ run "private_worker_plan_contract" {
   }
 
   assert {
-    condition     = azurerm_role_assignment.outbox_writer.role_definition_id == azurerm_role_definition.outbox_blob_writer.role_definition_resource_id && azurerm_role_assignment.outbox_writer.scope == azurerm_storage_container.outbox.resource_manager_id && azurerm_role_assignment.outbox_writer.principal_id == azurerm_linux_virtual_machine.worker.identity[0].principal_id
+    condition = (
+      azurerm_role_assignment.outbox_writer.role_definition_id == azurerm_role_definition.outbox_blob_writer.role_definition_resource_id &&
+      azurerm_role_assignment.outbox_writer.scope == azurerm_storage_container.outbox.resource_manager_id &&
+      azurerm_role_assignment.outbox_writer.scope != azurerm_role_assignment.inbox_reader.scope &&
+      azurerm_role_assignment.outbox_writer.principal_id == azurerm_linux_virtual_machine.worker.identity[0].principal_id
+    )
     error_message = "Outbox write permissions must be scoped to the outbox container and assigned to the VM identity."
   }
 }
