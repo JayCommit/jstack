@@ -1,0 +1,55 @@
+# DOCUMENTATION ONLY. Every account/resource ID below is a fake sentinel.
+# Replace all values with approved isolated staging inputs; this file must not be applied as-is.
+aws_region = "eu-west-2"
+account_id = "000000000000"
+name_prefix = "harbourlight-staging"
+bucket_name = "harbourlight-staging-placeholder-000000000000"
+
+vpc_id = "vpc-00000000000000000"
+private_subnet_ids = ["subnet-00000000000000001", "subnet-00000000000000002"]
+private_route_table_ids = ["rtb-00000000000000001", "rtb-00000000000000002"]
+
+# Use false only after Cloud Foundation supplies these exact existing endpoint IDs,
+# route/DNS/policy review, endpoint SGs, and the S3 managed prefix-list ID.
+# To create workload-owned endpoints instead, set true and supply an approved change reference.
+create_workload_endpoints = false
+endpoint_change_approval = ""
+shared_endpoint_review_reference = "REPLACE_WITH_CLOUD_FOUNDATION_REVIEW_REFERENCE"
+shared_endpoint_ids = {
+  "ecr.api"         = "vpce-00000000000000001"
+  "ecr.dkr"         = "vpce-00000000000000002"
+  "s3"              = "vpce-00000000000000003"
+  "sqs"             = "vpce-00000000000000004"
+  "logs"            = "vpce-00000000000000005"
+  "bedrock-runtime" = "vpce-00000000000000006"
+  "ssm"             = "vpce-00000000000000007"
+  "ssmmessages"     = "vpce-00000000000000008"
+  "ec2messages"     = "vpce-00000000000000009"
+}
+shared_endpoint_security_group_ids = ["sg-00000000000000001"]
+s3_prefix_list_id = "pl-00000000000000001"
+
+kms_recovery_admin_role_arn = "arn:aws:iam::000000000000:role/REPLACE-APPROVED-RECOVERY-ADMIN"
+terraform_deployer_role_arn = "arn:aws:iam::000000000000:role/REPLACE-TERRAFORM-DEPLOYER"
+queue_recovery_role_arn = "arn:aws:iam::000000000000:role/REPLACE-APPROVED-QUEUE-RECOVERY"
+publisher_trusted_role_arn = "arn:aws:iam::000000000000:role/REPLACE-TRUSTED-PUBLISHER"
+analyst_trusted_role_arn = "arn:aws:iam::000000000000:role/REPLACE-TRUSTED-ANALYST"
+
+ci_oidc_provider_arn = "arn:aws:iam::000000000000:oidc-provider/token.actions.githubusercontent.com"
+ci_oidc_issuer_host = "token.actions.githubusercontent.com"
+ci_oidc_audience = "sts.amazonaws.com"
+ci_oidc_subject = "repo:ORG/REPO:environment:staging"
+
+# Must be an approved pre-baked Linux AMI with SSM Agent and pinned publisher runtime already installed.
+probe_ami_id = "ami-00000000000000000"
+probe_instance_type = "t3.micro"
+
+# Stage 1 leaves the worker off. Do not enable stage 2 until every gate in the runbooks passes.
+deploy_worker = false
+worker_image_digest = ""
+approved_bedrock_model_id = ""
+confirmed_model_concurrency = 0
+on_call_owner = "UNASSIGNED"
+on_call_escalation = "UNASSIGNED"
+alarm_sns_topic_arn = ""
+model_throttle_alarm_min_events = 3

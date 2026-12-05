@@ -1,0 +1,11 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.plan
+terraform/backend/*.hcl
+!terraform/backend/*.hcl.example
+__pycache__/
+.pytest_cache/
+.coverage
+.env

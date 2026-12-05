@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "reference",
+  "project": "harbourlight",
+  "sha256": "1d3170ebc7fb0f41ac6cc79664a872404ac7fc5107f4d107d3c869241639eabd",
+  "terraform_roots": [
+    "terraform"
+  ],
+  "python_probes": [
+    "app/tests/test_entrypoint_probe.py",
+    "app/tests/test_rollout_contract.py",
+    "app/tests/test_lld_queue_contract.py"
+  ]
+}

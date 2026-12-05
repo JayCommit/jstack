@@ -1,0 +1,6 @@
+# Copy to staging.s3.hcl (ignored by git) and replace the bucket placeholder.
+bucket       = "REPLACE_WITH_APPROVED_PRIVATE_STATE_BUCKET"
+key          = "harbourlight/staging/terraform.tfstate"
+region       = "eu-west-2"
+encrypt      = true
+use_lockfile = true

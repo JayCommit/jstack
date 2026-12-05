@@ -6,6 +6,31 @@ lead claim. These Word files are fictional examples, not customer documents.
 
 The three existing briefs are maintained in place as production-shaped scenarios. Start with the [release acceptance guide](RELEASE-ACCEPTANCE.md) before judging deployment readiness. The [first storage-only pilot](PILOT-RESULTS.md) is historical evidence, not a result for the revised documents. See the [full-workload comparison](WORKLOAD-RESULTS.md) and the [same-brief storage rerun](STORAGE-RERUN.md).
 
+## Start with your own Word HLD and LLD
+
+```bash
+python tools/design_packet.py --hld project-HLD.docx --lld project-LLD.docx \
+  --target aws --out ../project-design-packet
+python tools/design_packet.py --verify ../project-design-packet
+```
+
+Repeat either role option for additional documents, or use only the role
+actually supplied. Choose `aws`, `azure`, or `both` only after the requested
+target is clear; omit it to prepare source inputs without installing skills.
+Open the packet in the approved authoring host, ask it to carry out
+`TASK.md`, and let it build in a clean candidate workspace. No document is
+uploaded by this command. It verifies provenance by byte matching
+against the index, not design approval or native skill activation.
+
+The numbered extracts cite paragraphs and simple table rows, not page
+numbers. Review flagged unindexed attachments and supporting parts; some
+unsupported body content causes the tool to stop rather than guess. Keep
+the actual Word files, packet hash, code digest, exact command results and
+an independent requirement trace from both roles. Hold conflicts until
+the owner decides instead of treating the more recent LLD as authority.
+Use [whole-project verification](VERIFY-PROJECT.md) on the actual output.
+An offline pass never authorizes target plans or deployment.
+
 ## Inputs
 
 | Project | Word brief | What a reviewer should see |
@@ -20,6 +45,8 @@ informed by the [Microsoft architecture specification](https://learn.microsoft.c
 and [arc42](https://arc42.org/overview/), not an enterprise certification standard.
 `brief.md` is the source for regenerating each Word fixture, not the model assignment.
 `rubric.json` is for independent reviewers and is not in candidate packets.
+
+Start with [Verify the generated project](VERIFY-PROJECT.md) for the executable whole-project check.
 
 ## Offline regressions
 
