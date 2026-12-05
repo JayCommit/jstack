@@ -18,6 +18,30 @@ mock_provider "aws" {
     defaults = { ingress = [], egress = [] }
   }
 
+  override_resource {
+    target          = aws_subnet.private["eu-west-2a"]
+    override_during = plan
+    values          = { id = "subnet-aaaa0123456789abcde" }
+  }
+
+  override_resource {
+    target          = aws_subnet.private["eu-west-2b"]
+    override_during = plan
+    values          = { id = "subnet-bbbb0123456789abcde" }
+  }
+
+  override_resource {
+    target          = aws_route_table.private["eu-west-2a"]
+    override_during = plan
+    values          = { id = "rtb-aaaa0123456789abcde" }
+  }
+
+  override_resource {
+    target          = aws_route_table.private["eu-west-2b"]
+    override_during = plan
+    values          = { id = "rtb-bbbb0123456789abcde" }
+  }
+
   mock_resource "aws_vpc_endpoint" {
     defaults = {
       id             = "vpce-0123456789abcdef0"

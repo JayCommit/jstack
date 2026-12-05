@@ -2,7 +2,8 @@
 
 This rerun checks the same six HLDs as the [first pilot](HLD-PILOT-2026-12-05.md).
 It tests source artifacts, not deployment readiness. Generated code, state,
-full plans and private traces are not published.
+full plans and private traces are not published. The [evidence index](hld-retest-evidence.json) records task/rubric/package
+and artifact-manifest hashes alongside the aggregate results.
 
 ## Method
 
@@ -81,6 +82,24 @@ provider plans, cluster access or real workflow executions.
   versus a no-wildcard policy, and on the distinction between [AzureRM's
   Terraform role definition ID and Azure Resource Manager ID](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.9.0/website/docs/r/role_definition.html.markdown#attributes-reference).
   The AWS endpoint operator-path and security-group checks, and the Terraform dialect check, were also tightened afterward. These last edits were not in the original rerun packets.
+
+## Follow-up regressions
+
+- [AWS worker](../evals/hld/cases/aws-private-worker/README.md): test exact
+  security-group identities, endpoint-route bindings, and worker-scoped S3
+  policy. Optional, distinct operator policy inspection defaults off and does
+  not authorize object access, policy mutation, or bucket cleanup.
+- [Azure worker](../evals/hld/cases/azure-private-worker/reference/README.md):
+  test the actual custom role ARM ID and separate inbox/outbox scopes. The
+  operator checklist splits existing topology preflight from runtime evidence.
+- [Lambda VPC attachment](../evals/hld/cases/aws-lambda-sqs-private/reference/README.md):
+  mock the narrow service permission exception without creating a Lambda or
+  granting anything by default. The original no-wildcard HLD still holds until
+  its owner accepts an explicit exception or changes the design.
+- [Independent archives](../evals/hld/cases/dual-cloud-independent/README.md):
+  reject unrequested ingress/egress infrastructure and test the same-network
+  writer route/DNS preflight against supplied topology. The frozen HLD and its
+  observed rerun outcomes are unchanged; the rubric was tightened afterward.
 
 No cloud candidate received a provider-plan pass or was applied. The workflow
 still needs a separate approved sandbox plan, apply, allowed and denied probes,
