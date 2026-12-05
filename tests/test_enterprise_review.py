@@ -117,9 +117,21 @@ class EnterpriseReviewTests(unittest.TestCase):
 
     def test_source_only_or_unrun_terraform_never_qualifies(self):
         record = self.record()
-        record["roots"]["aws"]["checks"]["plan"]["executed"] = False
+        check = record["roots"]["aws"]["checks"]["plan"]
+        check["executed"] = False
         with self.assertRaises(tool.ReviewError):
-            tool.grade("fixture-case", record)
+            tool.grade("fixture-case", record)  # An unrun plan cannot report an exit code.
+        check["exit_code"] = None
+        result = tool.grade("fixture-case", record)
+        self.assertEqual(result["qualification"], "not-qualified")
+        self.assertFalse(result["roots"]["aws"]["checks"]["plan"]["executed"])
+
+    def test_reported_skill_read_is_visible_but_not_native_load_evidence(self):
+        record = self.record()
+        record["run"]["skill_load"] = "reported-file-read"
+        result = tool.grade("fixture-case", record)
+        self.assertEqual(result["qualification"], "not-qualified")
+        self.assertFalse(result["qualification_conditions"]["skill_load_condition_verified"])
 
     def test_nonzero_plan_and_requirement_miss_do_not_qualify(self):
         record = self.record(pass_roots=False, pass_reqs=False)

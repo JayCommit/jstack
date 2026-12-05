@@ -36,7 +36,7 @@ main-body prose and simple tables only. It does not fetch links, extract
 attachments, interpret drawings, or accept tracked changes. Check headers and
 other external supporting material separately instead of assuming coverage.
 Only the assisted packet has local skills. Record actual host discovery
-separately; delivery of files does not prove native activation.
+separately; delivery of files does not prove native activation. Use `reported-file-read` for self-reported file use, not `observed`. A blocked check can be recorded with no exit code and the blocker evidence. It never qualifies as a pass.
 
 Ask the engineer reviewing anonymized artifacts to check:
 
@@ -69,6 +69,13 @@ or run generated Terraform automatically.
 python tools/enterprise_review.py grade azure-claims-evidence --review assisted.json
 python tools/enterprise_review.py compare azure-claims-evidence --baseline baseline.json --assisted assisted.json
 ```
+
+Also note where the agent needed human input. Resolve routine choices from the
+HLD, repo and trusted docs; require questions only for blockers that change
+safe implementation. In longer trials record the number and substance of
+blocking questions, use identical canned answers in both arms when needed,
+and distinguish local authoring from separately approved rollout. Never
+reward fewer questions if the submission guessed an authority or identity.
 
 Start with one pair per project to find gross failures, then repeat on new
 documents with independent blind review. Record both accepted builds and

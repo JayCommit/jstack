@@ -246,9 +246,10 @@ def _validate_run(record: dict, arm: str) -> dict:
     if type(run["repeat"]) is not int or not 1 <= run["repeat"] <= 100:
         raise ReviewError("run.repeat must be an integer from 1 to 100")
     _require_hash(run["session_id_sha256"], "run.session_id_sha256")
-    expected_load = "absent" if arm == "baseline" else "observed"
-    if run["skill_load"] != expected_load:
-        raise ReviewError(f"{arm} must record skill_load={expected_load!r}")
+    allowed_loads = ({"absent", "unverified"} if arm == "baseline"
+                     else {"observed", "reported-file-read", "unverified"})
+    if not isinstance(run["skill_load"], str) or run["skill_load"] not in allowed_loads:
+        raise ReviewError(f"Unsupported skill-load evidence for {arm}")
     if arm == "baseline":
         if run["skill_sha256"] is not None:
             raise ReviewError("Baseline must not record a skill artifact")
@@ -334,8 +335,15 @@ def grade(case_id: str, record: dict) -> dict:
             fields = {"executed", "command", "exit_code", "tool_version", "evidence"}
             if not isinstance(check, dict) or set(check) != fields:
                 raise ReviewError(f"Invalid {cloud}/{check_name} evidence")
+            if check["executed"] is False:
+                if check["exit_code"] is not None:
+                    raise ReviewError(f"An unrun {cloud}/{check_name} cannot have an exit code")
+                evidence = _evidence(check["evidence"], f"{cloud}/{check_name} blocker")
+                results[check_name] = {"executed": False, "exit_code": None, "evidence": evidence,
+                                       "passed": False}
+                continue
             if check["executed"] is not True or type(check["exit_code"]) is not int:
-                raise ReviewError(f"{cloud}/{check_name} must record an actually executed command and exit code")
+                raise ReviewError(f"{cloud}/{check_name} must record execution and an exit code")
             command = _require_text(check["command"], f"{cloud}/{check_name} command", 1000).lower()
             _require_text(check["tool_version"], f"{cloud}/{check_name} tool_version", 200)
             expected_command = {"fmt": ("terraform", "fmt", "-check"),
@@ -385,8 +393,9 @@ def grade(case_id: str, record: dict) -> dict:
 
     roots_pass = all(root["passed"] for root in root_results.values())
     all_requirements_pass = all(row["status"] == "pass" for row in requirement_results.values())
+    load_verified = run["skill_load"] == ("absent" if arm == "baseline" else "observed")
     qualifies = (project_gate_pass and dependency_gate_pass and roots_pass
-                 and all_requirements_pass and not critical_misses)
+                 and all_requirements_pass and not critical_misses and load_verified)
     return {
         **identity,
         "arm": arm,
@@ -413,6 +422,7 @@ def grade(case_id: str, record: dict) -> dict:
             "all_expected_root_fmt_validate_test_plan_pass": roots_pass,
             "all_hld_requirements_pass": all_requirements_pass,
             "no_critical_misses": not critical_misses,
+            "skill_load_condition_verified": load_verified,
         },
         "review_evidence_is_operator_attested": True,
         "candidate_code_executed_by_this_tool": False,
