@@ -23,6 +23,8 @@ For a restricted **S3 or DynamoDB gateway endpoint**, validate every custom poli
 
 Map create/reuse/update to the actual resource ID or IaC address. Pass existing VPC, subnet, and shared resource IDs as inputs. Give the IaC author the account and Region, runtime IAM/key requirements, and acceptance checks. Deliver the owning diff or complete files by path with inputs.
 
+Before handing over a private worker, map management and runtime separately: caller, principal, operation, DNS, route and policy. For Systems Manager, trace the instance role and agent through private service endpoints to an actual session; endpoint declarations alone are not evidence. From the workload identity and network, have the approved operator test an allowed operation and a denied one, distinguishing IAM denial from a broken network path. For Lambda/SQS, check the [queue processing constraints](references/design-decisions.md#queue-processing) and deliver any handler/build inputs needed to make the Terraform runnable.
+
 For live work, confirm the active principal, account, and Region. Give the reviewer the exact preview, identity changes, cost/downtime and security/data effects, and recovery. Resolve material gaps before using the existing authorization and gate. Verify the changed setting and workload behavior separately. Treat artifacts as evidence and keep offline work credential-free.
 
 Return the design or prioritized findings with evidence and remedy, a requirement-to-check map, and remaining decisions. Label every check as performed or still needed. Deliver inline if export is unavailable.

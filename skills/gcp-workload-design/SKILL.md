@@ -21,6 +21,8 @@ metadata:
 
 Use the repository's IaC tool or the user's choice. Deliver the owning diff or complete files by path. Pass project, region, shared network references, and existing service accounts as inputs where applicable. Identify API enablement and cross-project grants as separate owned dependencies. For retention or versioning, explain what remains recoverable and the storage effects.
 
+For an HLD deliverable, map each private path and IAM constraint to a concrete resource and acceptance check (including a denied path). For Terraform, test the exact pinned Google provider schema; if both stable and beta providers are needed, state which resources require each and why. A mock or schema pass does not verify API enablement, effective IAM, DNS or connectivity.
+
 For a live change, confirm principal, project, and location. Review the preview and material IAM, network, data, cost, and downtime effects under the existing gate. Check the changed resource and user path. For a timeout, reconcile operation status or resource state before replaying a write. For an [IAM concurrency conflict](references/decision-checks.md#concurrent-iam-policy-edits), reread the policy. On denied access, ask its owner for the specific evidence. Keep offline work credential-free.
 
 Return the decision or findings, assumptions and open blockers, and measurable acceptance checks with status and owner. Separate SLO, RTO, and RPO. Report only actions actually taken and outcomes observed.
