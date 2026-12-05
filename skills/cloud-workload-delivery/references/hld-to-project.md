@@ -70,6 +70,9 @@ Terraform. Do not add an ordinary toggle for a policy violation the owners
 have not approved; leave the safe independent resources usable and identify
 the concrete revision or owner decision required for the blocked path.
 
+For the complete release sequence and evidence at each stage, use the
+[deployment handoff](deployment-handoff.md).
+
 ## Review the build against the original brief before handoff
 
 Do a second pass from the source document, not from your first summary or

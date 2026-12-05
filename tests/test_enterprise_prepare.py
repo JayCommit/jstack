@@ -22,7 +22,13 @@ class TestEnterpriseWord(unittest.TestCase):
                                      {"HLD.docx", "HLD.txt", "TASK.md", "DEPENDENCIES.md"})
                     for file in b.iterdir():
                         self.assertEqual(file.read_bytes(), (a / file.name).read_bytes())
-                    self.assertTrue((a / ".agents/skills/terraform/SKILL.md").is_file())
+                    skills = a / ".agents/skills"
+                    self.assertEqual({p.name for p in skills.iterdir()},
+                                     set(prep.SKILLS[m["target"]]))
+                    self.assertTrue(all((skills / p / "SKILL.md").is_file()
+                                        for p in ("terraform", *prep.RELEASE_SKILLS)))
+                    self.assertEqual(set(m["assisted_skill_sha256"]),
+                                     set(prep.SKILLS[m["target"]]))
                     self.assertGreater(len((a / "HLD.txt").read_text(encoding="utf-8")), 1000)
                     self.assertFalse((a / "rubric.json").exists())
             self.assertEqual(len(list(prep.CASES.glob("*/rubric.json"))), 3)

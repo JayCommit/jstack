@@ -3,9 +3,12 @@
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
+import re
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from docx import Document
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
@@ -13,22 +16,50 @@ ROOT = Path(__file__).resolve().parents[1]
 STAMP = (2026, 12, 5, 0, 0, 0)
 
 
+INLINE = re.compile(r"\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\((https://[^\s)]+)\)")
+
+
+def inline(paragraph, raw):
+    """Render the brief source's small inline subset with native Word runs."""
+    start = 0
+    for token in INLINE.finditer(raw):
+        if token.start() > start:
+            paragraph.add_run(raw[start:token.start()])
+        if token[1]:
+            paragraph.add_run(token[1]).bold = True
+        elif token[2]:
+            paragraph.add_run(token[2])
+        else:
+            link = OxmlElement("w:hyperlink")
+            link.set(qn("r:id"), paragraph.part.relate_to(token[4], RT.HYPERLINK, is_external=True))
+            run = paragraph.add_run(token[3])
+            run.font.underline = True
+            link.append(run._r)
+            paragraph._p.append(link)
+        start = token.end()
+    if start < len(raw):
+        paragraph.add_run(raw[start:])
+
+
 def make(source):
     doc = Document()
-    doc.core_properties.title = "Synthetic platform design brief"
+    doc.core_properties.title = next(
+        (line[2:].strip() for line in source.splitlines() if line.startswith("# ")),
+        "Synthetic platform design brief",
+    )
     doc.core_properties.author = "jstack evaluation fixtures"
     doc.core_properties.created = datetime(*STAMP, tzinfo=timezone.utc)
     doc.core_properties.modified = datetime(*STAMP, tzinfo=timezone.utc)
     section = doc.sections[0]
     section.page_width, section.page_height = Inches(8.5), Inches(11)
     section.top_margin = section.bottom_margin = section.left_margin = section.right_margin = Inches(1)
-    for name, size in (("Normal", 12), ("Title", 18), ("Heading 1", 15), ("Heading 2", 13), ("List Bullet", 12)):
+    for name, size in (("Normal", 11.5), ("Title", 18), ("Heading 1", 15), ("Heading 2", 13), ("List Bullet", 11.5)):
         style = doc.styles[name]
         style.font.name = "Times New Roman"
         style.font.size = Pt(size)
         style.font.color.rgb = RGBColor(0, 0, 0)
-        style.paragraph_format.space_after = Pt(6)
-        style.paragraph_format.line_spacing = 1.1
+        style.paragraph_format.space_after = Pt(5)
+        style.paragraph_format.line_spacing = 1.08
         fonts = style.element.get_or_add_rPr().rFonts
         for key in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
             fonts.attrib.pop(qn("w:" + key), None)
@@ -51,9 +82,15 @@ def make(source):
             lines = lines[1:]
         if lines and all(line.startswith("- ") for line in lines):
             for line in lines:
-                doc.add_paragraph(line[2:], "List Bullet")
+                inline(doc.add_paragraph(style="List Bullet"), line[2:])
+        elif lines and all(re.match(r"^\d+\. ", line) for line in lines):
+            for line in lines:
+                inline(doc.add_paragraph(), line)
+        elif lines and all(line.startswith("**") for line in lines):
+            for line in lines:
+                inline(doc.add_paragraph(), line)
         elif lines:
-            doc.add_paragraph(" ".join(lines).replace("**", "").replace(chr(96), ""))
+            inline(doc.add_paragraph(), " ".join(lines))
     data = BytesIO()
     doc.save(data)
     destination = BytesIO()

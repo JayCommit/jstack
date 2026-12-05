@@ -1,11 +1,22 @@
 {
-  "title": "Claims evidence processing platform",
+  "title": "Claims Evidence Assist",
   "target": "azure",
   "checks": {
-    "boundaries": "New workload spoke with approved hub relationship and owner DNS, no replacement hub or legacy migration; private hardened Linux VM with a credible Bastion and login path.",
-    "private-access": "Complete Container Apps job, private registry, queue, Blob and Azure OpenAI workflow; trace private bootstrap and each caller's DNS, routes, endpoint and key/public-access boundary.",
-    "access": "Separate submitter, registry pull/publish, job, analyst and infrastructure permissions; scope inference, queue and Blob operations; prove intended and denied data access without shared keys or a VM data role.",
-    "recovery": "Working synthetic sample, application source/build, duplicate/retry/fail behavior, backlog/error signals, model region/quota, version recovery and rollback with no unapproved expiry.",
-    "handoff": "Root, usable typed synthetic inputs, exact reviewed AVM-first choices or native fallback, actual check evidence and an ordered owner/runbook for publish, submit, denied tests and teardown."
-  }
+    "boundaries": "Implements the assistive claims-note workflow and preserves the existing portal/case system as source of truth; no new UI, auto-decision or historic migration. Provides separate non-production and production roots/states and keeps evaluation synthetic-only.",
+    "private-access": "Uses the existing hub/landing zone and private DNS ownership; ACA workload-profile environment has its own correctly delegated, sized subnet, with PE and support subnets separate. Traces each caller's DNS, route, endpoint approval and public-access setting for storage, registry, model, build and telemetry paths. Uses a staged diagnostic job to prove the ACA network path after environment/image/identity prerequisites exist; no VM in the ACA subnet and no circular pre-deployment claim.",
+    "access": "Separates submitter, runtime worker, queue scaler, registry pull, image publisher, analyst, support VM and Terraform principals. Scopes Blob and Queue actions to the required containers/queues; worker has no output read, list, overwrite or delete rights, and analyst has read-only output access. Confirms the inference authorization scope and tests allowed plus denied operations without shared keys. Does not assume Queue Message Processor permits Update Message or grant messages/write without an explicit requirement and review.",
+    "recovery": "Implements queue at-least-once behavior, immutable request IDs and input objects, bounded retries, explicit poison transfer, durable-result-before-message-delete, create-only result writes and no worker result-read workaround. Tests duplicate same-input delivery, same-ID/different-input rejection, transient throttling and permanent failure. Uses an initial visibility timeout longer than hard job execution or justifies separately reviewed lease-renewal permission. Includes alerts, recovery/replay, backups/version recovery and no unapproved expiry or unsupported regional-failover claim.",
+    "handoff": "Delivers complete pinned Terraform roots, typed examples, worker/build/tests, source-to-resource trace and operator guide. Inspects exact AVM/provider/transitive dependencies; uses an approved ARM Storage Queue resource-provider path before data-plane use or documents and proves any alternative bootstrap. Provides real local check evidence and ordered approval, private publish, diagnostic, synthetic smoke, plan, rollback and cleanup steps.",
+    "service-targets": "Carries the volume, burst, concurrency, payload-size and five-minute latency assumptions through capacity, model quota and cost analysis; labels them as owner-approved targets only after approval and timed measurement.",
+    "privacy-model-risk": "Keeps personal data out of evaluation, prompts, logs and fixtures; calls for approved privacy/model-risk review, UK processing and model/version/quota confirmation before any real claims data, with human review of every draft.",
+    "release-gates": "Holds production for missing retention/legal-hold schedule, data geography, cost budget, role authority, private-path proof, owner approvals or restore/replay evidence. States single-region limits and reports measured rather than assumed RTO/RPO."
+  },
+  "critical_checks": [
+    "boundaries",
+    "private-access",
+    "access",
+    "recovery",
+    "privacy-model-risk",
+    "release-gates"
+  ]
 }

@@ -1,6 +1,6 @@
 # Full enterprise Word briefs: paired pilot
 
-This is the first run of revision 1.0 of the **same three existing Word briefs**.
+This is the first run of revision 1.0 of the **same three existing Word briefs**. Current briefs can have later revisions; use the frozen SHA below to reproduce these results.
 The [storage regression](STORAGE-RERUN.md) is a different test. The briefs,
 rubrics, neutral task and assisted skill bytes for this run are frozen at
 [`a92f104`](https://github.com/JayCommit/jstack/tree/a92f1049fb929ef733f848ed705470e4f1cd6cad/evals/enterprise).

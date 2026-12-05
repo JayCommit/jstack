@@ -19,3 +19,13 @@ Thumbs.db
 .idea/
 .vscode/
 evals/private/
+
+# Terraform runtime artifacts and real environment inputs; commit reviewed lockfiles.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
