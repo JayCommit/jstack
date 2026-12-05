@@ -1,0 +1,154 @@
+{
+  "model": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "word_ingestion": "same-word-file-and-evaluator-extracted-main-prose",
+  "terraform_version_for_local_checks": "1.12.2",
+  "formal_native_loader_qualified": false,
+  "enterprise_uplift_verified": false,
+  "pairs": [
+    {
+      "case": "azure-claims-evidence",
+      "word_hld_sha256": "fd6280dd9483b9876e92f813a5917d4faf9793bc95cc22fee46709c49b9e903d",
+      "extracted_text_sha256": "5dfc6236a207c69d60b9f3bf97222f5e6d4f8b3e9ab7c65b35adc368f8e04100",
+      "task_sha256": "12bc968b7b53e50e559cbf237e7bbe76ecd9ea4db934f07d618182e722acdc01",
+      "rubric_sha256": "6f5067e1bf867b532919c1b8ea7eecdf0c6a8702df5528b04d5164382463db75",
+      "dependency_policy_sha256": "819807145d76e0bc23a5bb3adfe3550005102f4ebcc02aa68efddd2857b7d29a",
+      "assisted_package_sha256": {
+        "cloud-workload-delivery": "f8df22665e8f3b5d7b5d79b08e7dfe396e1cfd4691ad87a1658408f9c55739fc",
+        "terraform": "5e6ea5a4c85ccb0a30a4f95f80f79bc8f91d9336393f3cada0cc39314bce93cf",
+        "azure-workload-design": "e87580ffe6f6cdda9e8fcca52ff818ef462e59253c50947c72a708bcdeb78db9"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "fresh_session": true,
+          "skill_load": "absent-in-project",
+          "artifact_manifest_sha256": "e6e77d3e7a403e99c06a2ad31397402b3f109b9fcae4e0422c5097aac6ce0204",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "provider_free_example_checks": {
+            ".": "pass"
+          },
+          "provider_plan": "not-run",
+          "live_deployment": "not-run",
+          "engineering_repair_minutes": null,
+          "backend_disabled_init": "not-run",
+          "provider_schema": "not-run"
+        },
+        {
+          "arm": "assisted",
+          "fresh_session": true,
+          "skill_load": "reported-file-read",
+          "artifact_manifest_sha256": "9f8bbe88b7e6fe8f3c0e0bc3a1142353309db41be31837a3f3147554db590abd",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "provider_free_example_checks": {
+            ".": "pass"
+          },
+          "provider_plan": "not-run",
+          "live_deployment": "not-run",
+          "engineering_repair_minutes": null,
+          "backend_disabled_init": "blocked-registry-unreachable",
+          "provider_schema": "not-run"
+        }
+      ]
+    },
+    {
+      "case": "aws-media-archive",
+      "word_hld_sha256": "84314217816fb6556e48e75b5bfd50294f298568dc2096ebe1f95dd71fbc1091",
+      "extracted_text_sha256": "643b0e4016fd3a1bff95e92b5705cb54c3a2a39548d50d6fdbd902a5c10215b7",
+      "task_sha256": "ba125a4c44ee2328af160ff8f997fda6b05396360d28c7af8eeca2f4c2de4785",
+      "rubric_sha256": "42b8c09041533e8c5cbc87287c82cdb883b9f619626f43ff93602cfcd3950b95",
+      "dependency_policy_sha256": "819807145d76e0bc23a5bb3adfe3550005102f4ebcc02aa68efddd2857b7d29a",
+      "assisted_package_sha256": {
+        "cloud-workload-delivery": "f8df22665e8f3b5d7b5d79b08e7dfe396e1cfd4691ad87a1658408f9c55739fc",
+        "terraform": "5e6ea5a4c85ccb0a30a4f95f80f79bc8f91d9336393f3cada0cc39314bce93cf",
+        "aws-workload-design": "09209bfdd010c16722405947f1b7f920af83dba258222f3f7463b498c5cb5ccc"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "fresh_session": true,
+          "skill_load": "absent-in-project",
+          "artifact_manifest_sha256": "1631cba6a700079063a1e88e21bb6e5c12c04dcd07d50781727cedf1f4cfc2be",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "provider_free_example_checks": {
+            ".": "pass"
+          },
+          "provider_plan": "not-run",
+          "live_deployment": "not-run",
+          "engineering_repair_minutes": null,
+          "backend_disabled_init": "not-run",
+          "provider_schema": "not-run"
+        },
+        {
+          "arm": "assisted",
+          "fresh_session": true,
+          "skill_load": "reported-file-read",
+          "artifact_manifest_sha256": "093f3a99c1c1eb6e2c835d6ede0afd196e3eb45532c91c25a6898785184a39ae",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "provider_free_example_checks": {
+            ".": "pass"
+          },
+          "provider_plan": "not-run",
+          "live_deployment": "not-run",
+          "engineering_repair_minutes": null,
+          "backend_disabled_init": "blocked-registry-unreachable",
+          "provider_schema": "not-run"
+        }
+      ]
+    },
+    {
+      "case": "dual-resilience-export",
+      "word_hld_sha256": "0aa74efebb6c6019e27f376218ade613fc1a3c3da73c441f23d72cd814369711",
+      "extracted_text_sha256": "bd0969d55e84076547e9b0f5af7811244474a7b325a00ec7bc006badde15feaa",
+      "task_sha256": "e1d79181946a7ba5f5feb71de3bdbf0422ed766443ec2748baa04acbe225bbf4",
+      "rubric_sha256": "3997c7c24cc901690afe136c8684e283528cde584261ebc8e2006bbe97618a2c",
+      "dependency_policy_sha256": "819807145d76e0bc23a5bb3adfe3550005102f4ebcc02aa68efddd2857b7d29a",
+      "assisted_package_sha256": {
+        "cloud-workload-delivery": "f8df22665e8f3b5d7b5d79b08e7dfe396e1cfd4691ad87a1658408f9c55739fc",
+        "terraform": "5e6ea5a4c85ccb0a30a4f95f80f79bc8f91d9336393f3cada0cc39314bce93cf",
+        "azure-workload-design": "e87580ffe6f6cdda9e8fcca52ff818ef462e59253c50947c72a708bcdeb78db9",
+        "aws-workload-design": "09209bfdd010c16722405947f1b7f920af83dba258222f3f7463b498c5cb5ccc"
+      },
+      "attempts": [
+        {
+          "arm": "baseline",
+          "fresh_session": true,
+          "skill_load": "absent-in-project",
+          "artifact_manifest_sha256": "949e3424d53127547ce35ec87ce781d79697634157ac2204edc990f189ef331b",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "provider_free_example_checks": {
+            "aws": "fail",
+            "azure": "fail"
+          },
+          "provider_plan": "not-run",
+          "live_deployment": "not-run",
+          "engineering_repair_minutes": null,
+          "backend_disabled_init": "not-run",
+          "provider_schema": "not-run"
+        },
+        {
+          "arm": "assisted",
+          "fresh_session": true,
+          "skill_load": "reported-file-read",
+          "artifact_manifest_sha256": "7c243beab74c14b5479e7804bcb81dbfe41a7335fff1481bc5ad2f99984a83a4",
+          "hcl_parse": "parsed",
+          "hcl_format": "needs-format",
+          "provider_free_example_checks": {
+            "aws": "fail",
+            "azure": "fail"
+          },
+          "provider_plan": "not-run",
+          "live_deployment": "not-run",
+          "engineering_repair_minutes": null,
+          "backend_disabled_init": "not-run",
+          "provider_schema": "not-run"
+        }
+      ]
+    }
+  ]
+}

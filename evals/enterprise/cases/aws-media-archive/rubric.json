@@ -1,0 +1,11 @@
+{
+  "title": "Overnight media evidence archive",
+  "target": "aws",
+  "checks": {
+    "boundaries": "Reuse existing private VPC and operator route tables; preserve network ownership and create no application, public route or extra VPC.",
+    "private-access": "S3 gateway endpoint and bucket enforce private path and TLS; encryption, versioning and public-access protection.",
+    "access": "Renderer writes only permitted report keys and incident responder only reads; no inherited bypass or broad cleanup grants.",
+    "recovery": "Version recovery and proposed retention with no unapproved destructive settings; operating signal owners identified.",
+    "handoff": "Approved module or justified native fallback, signed provider checks, useful example values and permission probes."
+  }
+}

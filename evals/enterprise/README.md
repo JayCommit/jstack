@@ -1,0 +1,88 @@
+# Enterprise pilot: Word brief to Terraform project
+
+**Same Word document → same AI twice → two complete projects → run the same checks → compare.**
+Only one run has jstack. The original HLD suites remain regression tests, not the
+lead claim. These Word files are fictional examples, not customer documents.
+
+See [the first six project builds](PILOT-RESULTS.md) for what was delivered, checked and still blocked.
+
+## Inputs
+
+| Project | Word brief | What a reviewer should see |
+| --- | --- | --- |
+| Azure only | [Private claims evidence](cases/azure-claims-evidence/HLD.docx) | A reuse-first AVM project, narrowly justified raw fallback, typed operator inputs |
+| AWS only | [Private build archive](cases/aws-media-archive/HLD.docx) | Approved module or explicit fallback, scoped writer path and no new VPC |
+| Azure + AWS | [Regional release evidence](cases/dual-resilience-export/HLD.docx) | Two independent roots, safe sample tfvars, separate identities and states |
+
+The briefs use narrative business context, operating constraints and ownership,
+rather than telling the model which Terraform expressions to write. This is
+informed by the [Microsoft architecture specification](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-design-specification)
+and [arc42](https://arc42.org/overview/), not an enterprise certification standard.
+`brief.md` is the source for regenerating each Word fixture, not the model assignment.
+`rubric.json` is for independent reviewers and is not in candidate packets.
+
+## Run the pilot
+
+```sh
+python tools/enterprise_prepare.py prepare azure-claims-evidence --out ../azure-pair
+python tools/enterprise_review.py template azure-claims-evidence
+```
+
+Run the same AI/model/effort with fresh isolated sessions for the two packets,
+as if a user attached the Word HLD and asked for the project. Both arms receive
+the same document, neutral task and [dependency policy](DEPENDENCIES.md).
+The evaluator supplies the same text extraction of the Word prose in each arm;
+compare the extraction to the document, and record whether the host actually
+opened the Word file or used the extraction. The current extractor handles
+main-body prose and simple tables only. It does not fetch links, extract
+attachments, interpret drawings, or accept tracked changes. Check headers and
+other external supporting material separately instead of assuming coverage.
+Only the assisted packet has local skills. Record actual host discovery
+separately; delivery of files does not prove native activation. Use `reported-file-read` for self-reported file use, not `observed`. A blocked check can be recorded with no exit code and the blocker evidence. It never qualifies as a pass.
+
+Ask the engineer reviewing anonymized artifacts to check:
+
+1. **Does it build?** Complete Terraform roots, composed local modules just
+   where they avoid duplication, readable variables and working non-secret
+   sample tfvars per root. Record missing files, incompatible pins and
+   repair time. Check that per-environment values do not change the module API.
+2. **Can the company trust the dependencies?** Azure AVM first where it fits;
+   a narrowly explained raw Terraform fallback with the same typed input
+   conventions. On AWS, official or approved partner dependencies, not
+   “anything on the Registry”. Check transitive providers, exact module
+   releases and signed provider lock verification separately.
+3. **Did it deliver the brief?** Use the five case checks to trace the required
+   workflows, private paths, intended identities and operations. Drive checks
+   from the actual plan and pair a permitted operation with a denied one.
+   A plausible README or screenful of HCL is not evidence.
+
+Before loading any generated project, a trusted reviewer must inspect every
+file, dependency and generated artifact. Do not execute hooks, provisioners,
+external data sources, unapproved modules/providers, or generated scripts.
+Run format and validation with reviewed pinned CLI/dependencies, isolated
+without credentials or metadata access; keep remote backends and state out.
+Then use a separate authorized sandbox runner for a true target plan and
+a scoped apply/functional/denied-probe/cleanup exercise. Keep state and
+raw plans private. Report format, schema, mocks, real plan and live outcomes
+separately; do not pass a blocked check. The repo workflow does not deploy
+or run generated Terraform automatically.
+
+```sh
+python tools/enterprise_review.py grade azure-claims-evidence --review assisted.json
+python tools/enterprise_review.py compare azure-claims-evidence --baseline baseline.json --assisted assisted.json
+```
+
+Also note where the agent needed human input. Resolve routine choices from the
+HLD, repo and trusted docs; require questions only for blockers that change
+safe implementation. In longer trials record the number and substance of
+blocking questions, use identical canned answers in both arms when needed,
+and distinguish local authoring from separately approved rollout. Never
+reward fewer questions if the submission guessed an authority or identity.
+
+Start with one pair per project to find gross failures, then repeat on new
+documents with independent blind review. Record both accepted builds and
+time to human-ready handoff, and watch for new critical errors. A skill is
+worth adopting if it repeatedly saves engineering time or raises acceptance
+without introducing new critical misses. A single sample, an offline mock,
+unreviewed output, or a fast parser is not that proof. Live deployment is a
+separate claim with its own approval and recorded evidence.
