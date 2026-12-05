@@ -37,3 +37,40 @@ publication, or deployments were used. Actual IAM/RBAC and routing,
 capacity under approved quota, monitoring delivery, drift, recovery and
 production change approval remain separate gates. See
 [release acceptance](RELEASE-ACCEPTANCE.md).
+
+## Shutdown and partial-failure follow-up
+
+On [`237a44c`](https://github.com/JayCommit/jstack/commit/237a44ccf38f9eff716c6911688f4083e1624a3d),
+all three actual Terraform roots and both worker images passed
+[whole-project CI](https://github.com/JayCommit/jstack/actions/runs/47522366321).
+That CI checked the following source digests:
+
+- Harbourlight: `24c06365e10234ecd61de74e205eba8f582f163f9fd1c80c0c5afeaca4fbeee2`
+- Claims Evidence: `098051d1912fb96627d4268059a861009d9948b31d04bfe186d5f7407e47ab61`
+
+- **AWS:** The shipping entrypoint now stops starting new work once it
+  observes SIGTERM. The probe delivers the real signal without networking
+  while a long poll, input fetch, model call, write conflict, confirmed write
+  or ambiguous write is in flight. It verifies no new expensive work at the
+  next checkpoint and no acknowledgement of an uncertain write. The
+  retained receipt can replay without reading or overwriting the durable
+  report. Removing the shutdown checks makes the probe fail.
+- **Azure:** The old worker sent poison twice on the final delivery if the
+  first transfer succeeded but source acknowledgement timed out. The new
+  entrypoint test requires one transfer and a redacted failure event. With
+  the real pinned Queue SDK and fake transport, an ambiguous send made four
+  attempts under the old defaults and one under the explicit retry policy.
+  The actual image now requires that SDK probe; it cannot silently skip it.
+  Duplicate poison records across separate deliveries remain possible.
+- **Local checks:** AWS 22 tests, Azure 33 with pinned packages, repository
+  158 passed and 2 skipped. All nine skill packages rebuilt identically in
+  two clean candidate builds. No deployment, target plan, native-agent
+  benchmark or release publication was performed in this follow-up.
+
+The [worker stop API](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_StopTask.html)
+and [queue visibility](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+govern live AWS behavior; a signal probe cannot establish real scheduler
+timing. Azure’s [retry policy](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-retry-policy-python)
+and [receipt rules](https://learn.microsoft.com/en-us/rest/api/storageservices/delete-message2)
+do not make send/delete atomic. Verify real rollout, queue visibility, alert
+delivery, and timed recovery only under an approved sandbox change.
