@@ -25,6 +25,20 @@ public access/shared keys are disabled. Do not silently allow public access
 or use account keys to bootstrap it. Confirm the exact module or provider
 implementation and separate platform creation permissions from writer rights.
 
+Apply the same checks to a private Queue, not only Blob. With provider
+releases that create queues over the data plane, either use a reviewed ARM
+resource path or establish private DNS, network and the deployment identity's
+Queue permissions before Terraform first calls that API; never assume
+resource-parent creation makes the endpoint ready. For a role assignment,
+use the queue's exported ARM `resource_manager_id` where the selected
+AzureRM release exports it, not a queue URL in `id`. Check the exact
+[AzureRM queue release interface](https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.9.0/website/docs/r/storage_queue.html.markdown#attributes-reference)
+and how it obtains authorization. Keep the runtime's message roles separate
+from Terraform queue provisioning. For a network-integrated app environment,
+verify its required infrastructure subnet and delegation independently from
+the private endpoint subnet; pass a real workspace ID where a workspace is
+required, not a DNS zone ID.
+
 For a **create-only** block-blob writer, verify the exact client operations at
 the chosen upload size and settings. For single-request Put Blob, Microsoft
 lists `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action`
