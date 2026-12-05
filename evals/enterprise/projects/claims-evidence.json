@@ -2,7 +2,7 @@
   "schema_version": 1,
   "scope": "reference",
   "project": "claims-evidence",
-  "sha256": "ddb8bfd865fb8aae0ac2d1234ec39d50f00d2886bd8baffd5886e64b1e1717a6",
+  "sha256": "18eb514ff18235a46fc7e15a406bab27709bd62b6b6bd2048fb028573dcda3fc",
   "terraform_roots": [
     "envs/nonprod",
     "envs/prod"

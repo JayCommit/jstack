@@ -563,6 +563,11 @@ resource "azurerm_role_assignment" "custom_data" {
   principal_id                     = each.value.principal_id
   principal_type                   = each.value.principal_type
   skip_service_principal_aad_check = each.value.principal_type == "ServicePrincipal"
+
+  # Blob List is a suboperation of blobs/read, not a separate data action.
+  # Limit these two assignments to non-list reads within their containers.
+  condition_version = contains(["blob_read", "blob_analyst_read"], each.value.role_key) ? "2.0" : null
+  condition         = contains(["blob_read", "blob_analyst_read"], each.value.role_key) ? "!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})" : null
 }
 
 resource "azurerm_role_assignment" "built_in" {
