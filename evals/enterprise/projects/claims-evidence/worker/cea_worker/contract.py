@@ -31,6 +31,23 @@ class InvalidDraft(ValueError):
     pass
 
 
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("duplicate_json_field")
+        fields[key] = value
+    return fields
+
+
+def _invalid_constant(_: str) -> Any:
+    raise ValueError("non_json_constant")
+
+
+def strict_json(raw: str) -> Any:
+    return json.loads(raw, object_pairs_hook=_unique_fields, parse_constant=_invalid_constant)
+
+
 def _uuid4(value: Any) -> str:
     if not isinstance(value, str):
         raise InvalidMessage("request_id_missing")
@@ -45,8 +62,8 @@ def _uuid4(value: Any) -> str:
 
 def parse_work_message(raw: str) -> WorkItem:
     try:
-        obj = json.loads(raw)
-    except (TypeError, json.JSONDecodeError):
+        obj = strict_json(raw)
+    except (TypeError, ValueError, RecursionError):
         raise InvalidMessage("message_not_json") from None
     if not isinstance(obj, dict):
         raise InvalidMessage("message_not_object")
@@ -77,8 +94,8 @@ def parse_source_bundle(raw: bytes) -> tuple[Source, ...]:
         raise InvalidInput("input_size_invalid")
     try:
         decoded = raw.decode("utf-8", errors="strict")
-        obj = json.loads(decoded)
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        obj = strict_json(decoded)
+    except (ValueError, RecursionError):
         raise InvalidInput("input_not_utf8_json") from None
     if not isinstance(obj, dict) or set(obj) != {"sources"}:
         raise InvalidInput("input_schema_invalid")

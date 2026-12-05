@@ -143,3 +143,20 @@ For a VPC-attached Lambda function, separate workload permissions from the permi
 Use the brief's SLO/window, load, latency, RTO/RPO, retention, and boundary requirements. Define a check and evidence for each: request success/latency under specified load, denial of an unauthorized principal, failed access across a forbidden data boundary, recovery from a dated restore point, or backpressure and duplicate-job handling. Document unprovided thresholds as decisions for the owner; do not invent an agreement.
 
 Identify quota headroom, service/Region prerequisites, and priced usage as verification dependencies. Avoid promising that a design meets a contractual SLA, a monetary ceiling, or a compliance regime from an architecture diagram alone. If a current fact cannot be checked, provide a conditional design and state which decision depends on it.
+
+
+## Replica floor and rollout capacity
+
+Translate an HLD's minimum healthy capacity and maximum task/model concurrency into both steady-state and replacement constraints. ECS rolling deployment uses `ceil(desiredCount × minimumHealthyPercent / 100)` and `floor(desiredCount × maximumPercent / 100)`. Check **every permitted desired count**, including the autoscaler minimum and maximum: the planned healthy floor must meet the requirement, a replacement must have a free slot or be allowed to stop at least one old task, and running/pending overlap must remain under the approved ceiling. A desired count of two with 50% minimum allows a planned one-task dip; 100%/100% can deadlock; 100%/200% at an autoscale maximum of 20 can temporarily allow 40 tasks. Do not silently relax a floor, spend ceiling or model quota to make rollout work.
+
+Choose the simplest feasible budgeted configuration. For example, when the requirement is **at least two** tasks and **at most 20**, a steady/autoscale minimum of three with minimumHealthy=66 and maximum=100 permits bounded stop-first replacement while preserving a planned floor of at least two for desired=3…20. It intentionally pays for an extra steady task. This is an example, not a universal preset: obtain owner acceptance of cost and throughput choices and test the actual provider configuration and deployment controller. If exact constraints are infeasible, mark a deployment blocker instead of asserting availability.
+
+For an in-place upgrade, verify effective desired count has entered the safe
+range before changing the image/configuration; a Terraform ignored
+`desired_count` is not proof that changing the autoscaling minimum took
+effect. Separate the capacity-only adjustment from workload rollout when
+that ordering matters.
+
+Add an independent assertion on the delivered configuration or resolved plan, exhaustively checking the supported count range and mutation-testing the old failure. Verify controller strategy, autoscaler ownership, availability-zone placement, shutdown/drain and health signals separately. ECS automatic Availability Zone rebalancing requires surge; do not combine it with a 100% maximum. If using bounded stop-first replacement, make rebalancing behavior explicit and verify observed spread as an independent acceptance gate. These arithmetic checks are not a guarantee against an AZ outage, failing processes, depleted IP/quota capacity, or out-of-band scaling. Distinguish the planned replica floor from observed healthy processing capacity. A worker enable/disable flag may mean destruction rather than pause: show exact plan effects and protect routine rollback/pause from accidental service or data retirement.
+
+Sources: [ECS deployment configuration](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_DeploymentConfiguration.html), [ECS task replacement](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html), [AZ balancing](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-rebalancing.html).

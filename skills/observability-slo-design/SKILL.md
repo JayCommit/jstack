@@ -21,7 +21,7 @@ metadata:
 
 Edit the authoritative rule, dashboard, or IaC using actual platform metrics. If the schema is missing, give the signal definition and expected cases for the owning team. Check healthy traffic, a brief and sustained breach, missing data, and recovery against the actual evaluation interval and pending duration. Test routing with a test receiver unless live paging is authorized.
 
-For queue workers, trace accepted work through completion, retry and dead-letter outcomes. Name backlog age and terminal failures separately, with dimensions and an owner action for each. Verify the metric exists for the provider and resource being monitored, state what an empty or missing series means, and plan a synthetic success, retry and dead-letter probe without paging production.
+For queue workers, trace accepted work through completion, retry and dead-letter outcomes. Name backlog age and terminal failures separately, with dimensions and an owner action for each. Verify the provider metric counts the intended population: visible backlog, leased/in-flight, delayed, retrying and terminal work are different. A queue peek cannot prove the oldest accepted unfinished item is young. Check event coverage from durable acceptance to terminal result or handoff; test an aged invisible job, a genuinely empty backlog and stale/missing progress telemetry separately. Do not turn an unknown age into zero. For incomplete coverage, alert on loss of signal or explicitly hold the claim.
 
 For a live change, present the rule, receiver, expected volume, telemetry effects, and rollback under the existing gate. Verify signal ingestion and routing with safe test signals.
 

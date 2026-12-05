@@ -96,16 +96,19 @@ resource "aws_ecs_task_definition" "worker" {
 }
 
 resource "aws_ecs_service" "worker" {
-  count                              = var.deploy_worker ? 1 : 0
-  name                               = "${var.name_prefix}-worker"
-  cluster                            = aws_ecs_cluster.worker.id
-  task_definition                    = aws_ecs_task_definition.worker[0].arn
-  desired_count                      = 2
+  count           = var.deploy_worker ? 1 : 0
+  name            = "${var.name_prefix}-worker"
+  cluster         = aws_ecs_cluster.worker.id
+  task_definition = aws_ecs_task_definition.worker[0].arn
+  # Three steady tasks reserve one replacement slot while retaining two.
+  # max=100 prevents rollout surge past the 20-task/model-concurrency ceiling.
+  desired_count                      = 3
   launch_type                        = "FARGATE"
   platform_version                   = "1.4.0"
   enable_execute_command             = false
-  deployment_minimum_healthy_percent = 50
+  deployment_minimum_healthy_percent = 66
   deployment_maximum_percent         = 100
+  availability_zone_rebalancing      = "DISABLED"
 
   deployment_circuit_breaker {
     enable   = true
@@ -152,14 +155,17 @@ resource "aws_ecs_service" "worker" {
       )
       error_message = "Before enablement, Cloud Foundation must approve created endpoints or verify all shared endpoint IDs, security groups, policies, private DNS, routes, and the S3 prefix list."
     }
-    ignore_changes = [desired_count]
+    # deploy_worker=false after enablement must not silently remove the service.
+    # A separately approved retirement change must remove this guard explicitly.
+    prevent_destroy = true
+    ignore_changes  = [desired_count]
   }
 }
 
 resource "aws_appautoscaling_target" "worker" {
   count              = var.deploy_worker ? 1 : 0
   max_capacity       = 20
-  min_capacity       = 2
+  min_capacity       = 3
   resource_id        = "service/${aws_ecs_cluster.worker.name}/${aws_ecs_service.worker[0].name}"
   scalable_dimension = "ecs:service:DesiredCount"
   service_namespace  = "ecs"

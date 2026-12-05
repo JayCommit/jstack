@@ -8,9 +8,9 @@ import os
 import unittest
 import uuid
 from datetime import datetime, timezone
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from cea_worker.contract import parse_work_message
+from cea_worker.contract import InvalidInput, parse_source_bundle, parse_work_message
 from cea_worker.contracts import AlreadyExists, Draft, QueueMessage, TemporaryModelError
 from cea_worker.entrypoint import main
 from cea_worker.monitor import run_monitor
@@ -125,7 +125,7 @@ class WorkerTests(unittest.TestCase):
         blobs, queue, model = FakeBlobs(), FakeQueue(), FakeModel()
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            result = Worker(blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
+            result = Worker(pending_tracker=Mock(), blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
         self.assertEqual(result, "completed")
         self.assertEqual(queue.receive_visibility, 900)
         self.assertEqual(len(blobs.results), 1)
@@ -138,7 +138,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_output_conflict_is_not_read_and_duplicate_message_is_completed(self):
         blobs, queue, model = FakeBlobs(result_exists=True), FakeQueue(), FakeModel()
-        result = Worker(blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
+        result = Worker(pending_tracker=Mock(), blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
         self.assertEqual(result, "completed")
         self.assertEqual(blobs.result_reads, 0)
         self.assertEqual(queue.deleted, [("msg-opaque-1", "pop-opaque")])
@@ -147,19 +147,35 @@ class WorkerTests(unittest.TestCase):
         queue = FakeQueue(raw='{"secret":"do not log this evidence"}')
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            result = Worker(blobs=FakeBlobs(), queue=queue, model=FakeModel(), clock=FakeClock()).run_once()
+            result = Worker(pending_tracker=Mock(), blobs=FakeBlobs(), queue=queue, model=FakeModel(), clock=FakeClock()).run_once()
         self.assertEqual(result, "poisoned")
         self.assertEqual(len(queue.poison), 1)
         self.assertEqual(queue.deleted[0][0], "msg-opaque-1")
         self.assertNotIn("do not log this evidence", queue.poison[0])
         self.assertNotIn("do not log this evidence", output.getvalue())
 
+    def test_ambiguous_duplicate_fields_never_reach_business_processing(self):
+        work = json.dumps({"input_blob": f"requests/{REQ}/input.json", "request_id": REQ,
+                           "source_sha256": hashlib.sha256(SOURCE).hexdigest(),
+                           "correlation_id": CORR, "created_at": NOW.isoformat()})
+        ambiguous = '{"request_id":"not-a-uuid",' + work[1:]
+        blobs, queue, model = FakeBlobs(), FakeQueue(raw=ambiguous), FakeModel()
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = Worker(pending_tracker=Mock(), blobs=blobs, queue=queue, model=model,
+                            clock=FakeClock()).run_once()
+        self.assertEqual(result, "poisoned")
+        self.assertEqual(model.calls, 0)
+        self.assertEqual(blobs.create_calls, [])
+        self.assertNotIn("not-a-uuid", queue.poison[0])
+        with self.assertRaises(InvalidInput):
+            parse_source_bundle(b'{"sources":[{"source_id":"s","text":"a","text":"b"}]}')
+
     def test_digest_mismatch_is_quarantined_before_model_or_output(self):
         raw = json.dumps({"input_blob": f"requests/{REQ}/input.json", "request_id": REQ,
                           "source_sha256": "0" * 64, "correlation_id": CORR,
                           "created_at": NOW.isoformat()})
         blobs, queue, model = FakeBlobs(), FakeQueue(raw=raw), FakeModel()
-        result = Worker(blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
+        result = Worker(pending_tracker=Mock(), blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
         self.assertEqual(result, "poisoned")
         self.assertEqual(model.calls, 0)
         self.assertEqual(blobs.create_calls, [])
@@ -169,7 +185,7 @@ class WorkerTests(unittest.TestCase):
         queue = FakeQueue(raw="not json", poison_failure=True)
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            result = Worker(blobs=FakeBlobs(), queue=queue, model=FakeModel(), clock=FakeClock()).run_once()
+            result = Worker(pending_tracker=Mock(), blobs=FakeBlobs(), queue=queue, model=FakeModel(), clock=FakeClock()).run_once()
         self.assertEqual(result, "poison_transfer_failed")
         self.assertEqual(queue.deleted, [])
         self.assertNotIn("private backend response", output.getvalue())
@@ -177,7 +193,7 @@ class WorkerTests(unittest.TestCase):
     def test_model_throttle_has_bounded_in_process_retry(self):
         blobs, queue = FakeBlobs(), FakeQueue()
         model = FakeModel([TemporaryModelError(), TemporaryModelError()])
-        result = Worker(blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
+        result = Worker(pending_tracker=Mock(), blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
         self.assertEqual(result, "completed")
         self.assertEqual(model.calls, 3)
         self.assertEqual(len(blobs.results), 1)
@@ -188,7 +204,7 @@ class WorkerTests(unittest.TestCase):
         blobs = FakeBlobs()
         for delivery in range(1, 6):
             last_queue = FakeQueue(dequeue_count=delivery)
-            result = Worker(blobs=blobs, queue=last_queue, model=FakeModel([TemporaryModelError(), TemporaryModelError(), TemporaryModelError()]), clock=FakeClock()).run_once()
+            result = Worker(pending_tracker=Mock(), blobs=blobs, queue=last_queue, model=FakeModel([TemporaryModelError(), TemporaryModelError(), TemporaryModelError()]), clock=FakeClock()).run_once()
             outcomes.append(result)
             if delivery < 5:
                 self.assertEqual(last_queue.deleted, [])
@@ -200,7 +216,7 @@ class WorkerTests(unittest.TestCase):
     def test_invalid_model_citation_never_publishes_a_result(self):
         blobs, queue = FakeBlobs(), FakeQueue()
         model = FakeModel([Draft("A note", ({"source_id": "email-1", "excerpt": "invented fact"},))])
-        result = Worker(blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
+        result = Worker(pending_tracker=Mock(), blobs=blobs, queue=queue, model=model, clock=FakeClock()).run_once()
         self.assertEqual(result, "deferred")
         self.assertEqual(blobs.create_calls, [])
         self.assertEqual(queue.deleted, [])
@@ -208,11 +224,11 @@ class WorkerTests(unittest.TestCase):
     def test_submitter_rejects_same_id_different_payload_before_queue_send(self):
         writer, sender = FakeSubmitterWriter(), FakeSender()
         prepare_submission(request_id=REQ, correlation_id=CORR, payload=SOURCE,
-                           input_writer=writer, work_sender=sender, now=NOW)
+                           input_writer=writer, work_sender=sender, pending_tracker=Mock(), now=NOW)
         changed = b'{"sources":[{"source_id":"email-1","text":"different content"}]}'
         with self.assertRaises(SubmissionConflict):
             prepare_submission(request_id=REQ, correlation_id=CORR, payload=changed,
-                               input_writer=writer, work_sender=sender, now=NOW)
+                               input_writer=writer, work_sender=sender, pending_tracker=Mock(), now=NOW)
         # A conditional create can be attempted again, but no second object is committed.
         self.assertEqual(len(writer.items), 1)
         self.assertEqual(len(sender.messages), 1)
@@ -220,9 +236,9 @@ class WorkerTests(unittest.TestCase):
     def test_same_id_same_digest_recovery_requires_durable_portal_proof(self):
         writer, sender = FakeSubmitterWriter(), FakeSender()
         digest = prepare_submission(request_id=REQ, correlation_id=CORR, payload=SOURCE,
-                                    input_writer=writer, work_sender=sender, now=NOW)
+                                    input_writer=writer, work_sender=sender, pending_tracker=Mock(), now=NOW)
         digest2 = prepare_submission(request_id=REQ, correlation_id=CORR, payload=SOURCE,
-                                     input_writer=writer, work_sender=sender,
+                                     input_writer=writer, work_sender=sender, pending_tracker=Mock(),
                                      previously_committed_sha256=digest, now=NOW)
         self.assertEqual(digest2, digest)
         self.assertEqual(len(writer.calls), 1)
@@ -231,11 +247,11 @@ class WorkerTests(unittest.TestCase):
 
     def test_queue_monitor_emits_metadata_only(self):
         class Monitor:
-            def observe(self, now):
-                return 4, 301
+            def depth(self):
+                return 4
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            depth, age = run_monitor(Monitor(), NOW)
+            depth, age = run_monitor(Monitor(), type("Pending", (), {"observe": lambda self, now: (4, 301)})(), NOW)
         self.assertEqual((depth, age), (4, 301))
         self.assertIn('"event":"queue_observed"', out.getvalue())
         self.assertIn('"event":"message_age_over_300"', out.getvalue())
@@ -243,7 +259,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_real_cli_entrypoint_runs_worker_and_commits_result(self):
         blobs, queue, model = FakeBlobs(), FakeQueue(), FakeModel()
-        worker = Worker(blobs=blobs, queue=queue, model=model, clock=FakeClock())
+        worker = Worker(pending_tracker=Mock(), blobs=blobs, queue=queue, model=model, clock=FakeClock())
         with patch.dict(os.environ, {"RUN_MODE": "worker"}), patch("cea_worker.entrypoint.build_worker", return_value=worker):
             self.assertEqual(main(), 0)
         self.assertEqual(model.calls, 1)

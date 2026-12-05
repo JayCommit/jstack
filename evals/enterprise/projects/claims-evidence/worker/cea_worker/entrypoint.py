@@ -6,6 +6,7 @@ from .adapters import AzureBlobStore, AzureQueueMonitor, AzureQueuePort
 from .diagnostic import DiagnosticConfig, emit_diagnostic_result, inspect_dns, openai_host
 from .model import AzureOpenAIModel
 from .monitor import run_monitor
+from .pending import AzurePendingTracker
 from .worker import Worker
 
 
@@ -50,10 +51,12 @@ def build_worker() -> Worker:
     queue_endpoint = _required("QUEUE_ENDPOINT")
     work = _queue_client(queue_endpoint, _required("WORK_QUEUE_NAME"), credential)
     poison = _queue_client(queue_endpoint, _required("POISON_QUEUE_NAME"), credential)
-    blobs = AzureBlobStore(_blob_client(blob_endpoint, credential),
+    blob_service = _blob_client(blob_endpoint, credential)
+    blobs = AzureBlobStore(blob_service,
                            _required("INPUT_CONTAINER"), _required("OUTPUT_CONTAINER"))
     model = _model(_required("AZURE_OPENAI_ENDPOINT"), _required("AZURE_OPENAI_DEPLOYMENT"), credential)
-    return Worker(blobs=blobs, queue=AzureQueuePort(work, poison), model=model)
+    pending = AzurePendingTracker(blob_service.get_container_client(_required("PENDING_CONTAINER")))
+    return Worker(blobs=blobs, queue=AzureQueuePort(work, poison), model=model, pending_tracker=pending)
 
 
 def _run_worker() -> str:
@@ -98,7 +101,8 @@ def _run_diagnostic() -> None:
 def _run_monitor() -> None:
     credential = _credential(_required("QUEUE_MONITOR_IDENTITY_CLIENT_ID"))
     queue = _queue_client(_required("QUEUE_ENDPOINT"), _required("WORK_QUEUE_NAME"), credential)
-    run_monitor(AzureQueueMonitor(queue))
+    pending = AzurePendingTracker(_blob_client(_required("BLOB_ENDPOINT"), credential).get_container_client(_required("PENDING_CONTAINER")))
+    run_monitor(AzureQueueMonitor(queue), pending)
 
 
 def main() -> int:

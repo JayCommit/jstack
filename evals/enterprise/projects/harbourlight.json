@@ -2,11 +2,12 @@
   "schema_version": 1,
   "scope": "reference",
   "project": "harbourlight",
-  "sha256": "d6ce5e078986632159abddb3f1eab5bb10eb80442fd6bd3c4187368bca0c478a",
+  "sha256": "65ec0c411c02acafc221087df509aeb007d186b8c83264a51b69451214374a30",
   "terraform_roots": [
     "terraform"
   ],
   "python_probes": [
-    "app/tests/test_entrypoint_probe.py"
+    "app/tests/test_entrypoint_probe.py",
+    "app/tests/test_rollout_contract.py"
   ]
 }

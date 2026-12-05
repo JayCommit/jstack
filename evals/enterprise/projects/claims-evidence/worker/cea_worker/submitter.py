@@ -24,7 +24,7 @@ class WorkSender(Protocol):
 
 def prepare_submission(
     *, request_id: str, correlation_id: str, payload: bytes,
-    input_writer: InputWriter, work_sender: WorkSender,
+    input_writer: InputWriter, work_sender: WorkSender, pending_tracker,
     previously_committed_sha256: str | None = None,
     now: datetime | None = None,
 ) -> str:
@@ -64,6 +64,9 @@ def prepare_submission(
         "correlation_id": correlation_id,
         "created_at": stamped,
     }
+    # A marker must exist before an enqueue can become invisible to Queue peek.
+    # Failed sends leave a marker: alert and reconcile; never silently discard it.
+    pending_tracker.begin(parsed_id, now or datetime.now(timezone.utc))
     # Acceptance is not acknowledged until this add succeeds.
     work_sender.send_work(json.dumps(message, separators=(",", ":")))
     return digest

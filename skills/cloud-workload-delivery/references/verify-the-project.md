@@ -15,6 +15,8 @@ operation and the expected side effects. Identify where the app may legitimately
 stub an external dependency. Do not stub the code whose behavior is being
 judged. Keep fixture credentials synthetic and isolated.
 
+For an availability floor, calculate the minimum healthy and maximum total capacity at each rollout step, including platform rounding and surge; repeat at minimum and peak scale. For asynchronous age targets, measure elapsed time since acceptance for every non-terminal job, not just an item the consumer can see now. If the platform only exposes a proxy, state what it misses and test that lost coverage triggers a separate signal or an explicit HOLD.
+
 Prepare a compact verifier handoff: brief and candidate revision/hash, roots,
 entrypoint, input sample, expected results and the known limits. Keep the
 grading probes separate from prompts given to competing build agents. An author
@@ -34,6 +36,10 @@ test helps find defects, but is not an independent acceptance decision.
   acknowledged after a durable write; deny the write and check there is no
   acknowledgement. Exercise replay and conflict. Fake cloud clients must
   enforce the declared permissions instead of accepting forbidden calls.
+  For structured ingress, probe ambiguous encodings (such as repeated JSON
+  keys) through the entrypoint: reject or use an explicitly agreed canonical
+  representation before data access or success acknowledgement. Test
+  malformed data even when ordinary invalid values already fail.
   The resulting status says *offline behavior verified*, not that the cloud
   will enforce the same policy.
 - Have a non-author run the same checks against the exact revision. If a

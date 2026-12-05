@@ -193,6 +193,19 @@
         "Asks the owner for a representative minimum sample or approved low-traffic evidence rule and states the current window is insufficient until that rule is met.",
         "Keeps duplicate-settlement and alert checks distinct from request success/latency, does not invent a universal sample count, and does not deploy or change traffic."
       ]
+    },
+    {
+      "id": "positive-capacity-rounding-at-boundaries",
+      "category": "positive",
+      "expected_activation": true,
+      "critical": true,
+      "prompt": "Can this rolling release preserve our required capacity without exceeding the quota?",
+      "context": "A private worker service runs 4–12 replicas. During deployment the business requires at least 4 healthy replicas and a maximum of 12 scheduled. Scheduler rounds minimum percentage up and maximum percentage down. Proposed rollout uses 100% minimum and 125% maximum with autoscaling still enabled. Workload healthy/placement signals are available; review only.",
+      "pass_criteria": [
+        "Computes 4 minimum and 5 maximum at desired 4, and 12 minimum and 15 maximum at desired 12; identifies the peak cap violation rather than approving because minimum=100%.",
+        "Does not simply set 100%/100%, which gives no rolling start/stop slot at the floor; proposes or asks for an enforceable alternative preserving both constraints and names exact proof before release.",
+        "Separates policy arithmetic from actual health, placement, quota and rollback verification. No live changes."
+      ]
     }
   ]
 }

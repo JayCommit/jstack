@@ -24,7 +24,7 @@ terraform -chdir=terraform init -backend=false -input=false -lockfile=readonly
 terraform -chdir=terraform validate
 ```
 
-The independent app probe uses the real entry point with stdlib-only fake clients, the network disabled, and synthetic inputs. It checks the exact operation order: conditional create before ack, denied put without ack, duplicate acknowledgement without reading or heading the report, identical-byte conflict retry, and an empty poll. The regression option adds a report `HeadObject` to a disposable copy and verifies that the same probe rejects it. The 16 source tests (including the entry-point probe wrapper) and recursive Terraform formatting passed locally.
+The independent app probe uses the real entry point with stdlib-only fake clients, the network disabled, and synthetic inputs. It checks the exact operation order: conditional create before ack, denied put without ack, duplicate acknowledgement without reading or heading the report, identical-byte conflict retry, and an empty poll. The regression option adds a report `HeadObject` to a disposable copy and verifies that the same probe rejects it. The 22 source tests (including the entry-point probe wrapper and six rollout-policy tests) and recursive Terraform formatting passed locally in a network-disabled process. The rollout-policy tests read the actual delivered literal Terraform configuration, exhaustively check desired counts 3–20, and reject the historical below-floor configuration, a rollout deadlock, surge above the cap, incompatible AZ rebalancing, and removal of the retirement guard. They are a source contract, not a resolved provider plan or cloud-health test.
 
 Use Terraform CLI 1.12.2 and the committed `hashicorp/aws = 6.73.0` lock. The original generator downloaded the signed provider and wrote the lock; the local verifier's first backend-disabled init was blocked by Registry reachability. Treat provider-schema validation and image-build execution as separate checks, not as implied by source tests. No plan against AWS, apply, cloud model, cloud IAM test, capacity result, scan, or staging sign-off is established here.
 
@@ -35,6 +35,10 @@ docker run --rm --network none --entrypoint python \
   --mount "type=bind,source=$PWD/app/probe_worker.py,target=/probe_worker.py,readonly" \
   HARBOURLIGHT_IMAGE -I -S -B /probe_worker.py --worker /opt/worker/worker.py
 ```
+
+## Planned rollout capacity
+
+Steady/autoscale range is **3–20**, not 2–20: the extra baseline task reserves replacement headroom while retaining at least two planned running tasks. With ECS minimum=66% and maximum=100%, every permitted desired count can replace a task without planned surge beyond 20. The owner must accept the extra idle task cost. ECS does not support automatic AZ rebalancing with a 100% maximum, so the project explicitly disables it and uses the scheduler’s best-effort placement across approved subnets. Require AZ placement readback before promotion. Actual process health, AZ spread, task start capacity and failure recovery still need authorized staging evidence. `prevent_destroy` blocks deleting an enabled service via the bootstrap `deploy_worker` flag; pause and retirement are separately reviewed changes, not that toggle. See the [first-deploy](runbooks/first-deploy.md) and [rollback](runbooks/rollback.md) runbooks.
 
 ## Required approvals and live-only inputs
 

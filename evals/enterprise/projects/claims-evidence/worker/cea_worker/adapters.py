@@ -72,16 +72,8 @@ class AzureQueueMonitor:
     def __init__(self, work_queue: Any) -> None:
         self.work = work_queue
 
-    def observe(self, now: datetime) -> tuple[int, int | None]:
-        props = self.work.get_queue_properties()
-        depth = int(props.approximate_message_count or 0)
-        oldest = None
-        # Peek only. Do not inspect or log the message content.
-        for message in self.work.peek_messages(max_messages=32):
-            inserted = getattr(message, "inserted_on", None)
-            if inserted is not None:
-                if inserted.tzinfo is None:
-                    inserted = inserted.replace(tzinfo=timezone.utc)
-                age = max(0, int((now - inserted).total_seconds()))
-                oldest = max(oldest or 0, age)
-        return depth, oldest
+    def depth(self) -> int:
+        count = self.work.get_queue_properties().approximate_message_count
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            raise RuntimeError("queue_depth_unknown")
+        return count

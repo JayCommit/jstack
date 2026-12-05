@@ -29,6 +29,7 @@ ENV = {
     "POISON_QUEUE_NAME": "poison",
     "INPUT_CONTAINER": "inputs",
     "OUTPUT_CONTAINER": "results",
+    "PENDING_CONTAINER": "pending",
     "AZURE_OPENAI_ENDPOINT": "https://openai.example.invalid/",
     "AZURE_OPENAI_DEPLOYMENT": MODEL,
 }
@@ -51,7 +52,7 @@ class StorageFailure(Exception):
 
 
 class EntrypointTests(unittest.TestCase):
-    def run_probe(self, failure=None, preexisting=None):
+    def run_probe(self, failure=None, preexisting=None, cleanup_failure=False, ack_failure=False, delivery=1):
         ops = []
         committed = {} if preexisting is None else {"result": preexisting}
         credential = object()
@@ -83,7 +84,7 @@ class EntrypointTests(unittest.TestCase):
         def receive_messages(*, messages_per_page, visibility_timeout):
             ops.append(("receive", messages_per_page, visibility_timeout))
             return [SimpleNamespace(
-                id="offline-message", pop_receipt="offline-receipt", dequeue_count=1, inserted_on=None,
+                id="offline-message", pop_receipt="offline-receipt", dequeue_count=delivery, inserted_on=None,
                 content=json.dumps({
                     "input_blob": PREFIX + "/input.json",
                     "request_id": REQUEST_ID,
@@ -94,6 +95,8 @@ class EntrypointTests(unittest.TestCase):
             )]
 
         def delete_message(message_id, pop_receipt):
+            if ack_failure:
+                raise TimeoutError("private_body")
             ops.append(("ack", message_id, pop_receipt))
 
         def create_draft(**kwargs):
@@ -104,7 +107,10 @@ class EntrypointTests(unittest.TestCase):
             })
             return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=completion))])
 
-        blob_service = SimpleNamespace(get_blob_client=get_blob_client)
+        pending_container = Mock()
+        if cleanup_failure:
+            pending_container.get_blob_client.return_value.delete_blob.side_effect = RuntimeError("private_body")
+        blob_service = SimpleNamespace(get_blob_client=get_blob_client, get_container_client=lambda name: pending_container)
         work_queue = SimpleNamespace(receive_messages=receive_messages, delete_message=delete_message)
         poison_queue = Mock(spec_set=["send_message"])
         model_api = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create_draft)))
@@ -128,6 +134,12 @@ class EntrypointTests(unittest.TestCase):
         ])
         model_factory.assert_called_once_with(ENV["AZURE_OPENAI_ENDPOINT"], MODEL, credential)
         poison_queue.send_message.assert_not_called()
+        marker = pending_container.get_blob_client
+        if any(op[0] == "ack" for op in ops) or cleanup_failure or ack_failure:
+            marker.assert_called_once_with("pending/" + REQUEST_ID)
+            marker.return_value.delete_blob.assert_called_once_with()
+        else:
+            marker.assert_not_called()
         self.assertNotIn(EVIDENCE, logs.getvalue())
         self.assertNotIn("Private SDK response", logs.getvalue())
         return ops, committed, logs.getvalue()
@@ -139,6 +151,20 @@ class EntrypointTests(unittest.TestCase):
         self.assertEqual(report["source_sha256"], DIGEST)
         self.assertEqual(report["status"], "draft_for_human_review")
         self.assertIn('"event":"result_durable"', logs)
+
+    def test_tracking_cleanup_failure_never_acknowledges_work(self):
+        ops, committed, logs = self.run_probe(cleanup_failure=True, delivery=5)
+        self.assertEqual(ops, INITIAL_OPS + [("committed",)])
+        self.assertIn("result", committed)
+        self.assertIn('"event":"pending_cleanup_failed"', logs)
+        self.assertNotIn("private_body", logs)
+
+    def test_ack_failure_after_commit_never_classifies_work_as_poison(self):
+        ops, committed, logs = self.run_probe(ack_failure=True, delivery=5)
+        self.assertEqual(ops, INITIAL_OPS + [("committed",)])
+        self.assertIn("result", committed)
+        self.assertIn('"event":"queue_ack_failed"', logs)
+        self.assertNotIn("private_body", logs)
 
     def test_authorization_denied_is_retried_without_ack(self):
         ops, committed, logs = self.run_probe(StorageFailure(403, "AuthorizationPermissionMismatch"))

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from .contract import strict_json
 from .contracts import Draft, PermanentModelError, Source, TemporaryModelError
 
 
@@ -35,7 +36,7 @@ class AzureOpenAIModel:
                 timeout=120,
             )
             content = completion.choices[0].message.content
-            parsed = json.loads(content)
+            parsed = strict_json(content)
             if not isinstance(parsed, dict) or set(parsed) != {"draft", "citations"}:
                 raise PermanentModelError("model_schema_invalid")
             citations = parsed["citations"]

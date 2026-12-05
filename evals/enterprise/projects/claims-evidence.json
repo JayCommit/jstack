@@ -2,12 +2,13 @@
   "schema_version": 1,
   "scope": "reference",
   "project": "claims-evidence",
-  "sha256": "18eb514ff18235a46fc7e15a406bab27709bd62b6b6bd2048fb028573dcda3fc",
+  "sha256": "483443cdf4da3c7b4c56ac333e62f0e335acd86ac012903ab9132129494f430f",
   "terraform_roots": [
     "envs/nonprod",
     "envs/prod"
   ],
   "python_probes": [
-    "worker/tests/test_entrypoint.py"
+    "worker/tests/test_entrypoint.py",
+    "worker/tests/test_pending.py"
   ]
 }

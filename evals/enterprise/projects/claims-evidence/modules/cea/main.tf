@@ -7,6 +7,7 @@ locals {
   sub_scope          = "/subscriptions/${var.subscription_id}"
   blob_add           = "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"
   blob_read          = "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read"
+  blob_delete        = "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete"
   queue_read         = "Microsoft.Storage/storageAccounts/queueServices/queues/read"
   queue_msg_read     = "Microsoft.Storage/storageAccounts/queueServices/queues/messages/read"
   queue_msg_add      = "Microsoft.Storage/storageAccounts/queueServices/queues/messages/add/action"
@@ -16,6 +17,16 @@ locals {
 
   # Custom roles are deliberately exact. No wildcard and no output write/read/delete grant.
   custom_roles = {
+    pending_delete = {
+      description  = "CEA worker deletes terminal content-free watchdog markers only."
+      actions      = []
+      data_actions = [local.blob_delete]
+    }
+    pending_list = {
+      description  = "CEA monitor lists content-free pending markers only."
+      actions      = []
+      data_actions = [local.blob_read]
+    }
     input_create = {
       description  = "CEA submitter may create new input blobs only; no read, overwrite, list or delete."
       actions      = []
@@ -57,9 +68,9 @@ locals {
       data_actions = [local.queue_msg_add]
     }
     queue_monitor_read = {
-      description  = "CEA monitor may read queue metadata and peek messages only; no process or update."
+      description  = "CEA monitor may read queue properties only; no message data access."
       actions      = [local.queue_read]
-      data_actions = [local.queue_msg_read]
+      data_actions = []
     }
   }
 
@@ -79,6 +90,24 @@ locals {
       }
     },
     local.app_enabled ? {
+      submitter_pending = {
+        principal_id   = var.settings.submitter_principal_id
+        principal_type = "ServicePrincipal"
+        scope          = module.storage.containers["pending"].id
+        role_key       = "input_create"
+      }
+      worker_pending = {
+        principal_id   = azurerm_user_assigned_identity.worker.principal_id
+        principal_type = "ServicePrincipal"
+        scope          = module.storage.containers["pending"].id
+        role_key       = "pending_delete"
+      }
+      monitor_pending = {
+        principal_id   = azurerm_user_assigned_identity.queue_monitor[0].principal_id
+        principal_type = "ServicePrincipal"
+        scope          = module.storage.containers["pending"].id
+        role_key       = "pending_list"
+      }
       submitter_input = {
         principal_id   = var.settings.submitter_principal_id
         principal_type = "ServicePrincipal"
@@ -298,6 +327,7 @@ module "storage" {
   containers = {
     inputs  = { name = "inputs", public_access = "None" }
     results = { name = "results", public_access = "None" }
+    pending = { name = "pending", public_access = "None" }
   }
   queues = {
     work   = { name = "work" }
@@ -565,9 +595,14 @@ resource "azurerm_role_assignment" "custom_data" {
   skip_service_principal_aad_check = each.value.principal_type == "ServicePrincipal"
 
   # Blob List is a suboperation of blobs/read, not a separate data action.
-  # Limit these two assignments to non-list reads within their containers.
-  condition_version = contains(["blob_read", "blob_analyst_read"], each.value.role_key) ? "2.0" : null
-  condition         = contains(["blob_read", "blob_analyst_read"], each.value.role_key) ? "!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})" : null
+  condition_version = contains(["blob_read", "blob_analyst_read", "pending_list"], each.value.role_key) ? "2.0" : null
+  condition = (
+    each.value.role_key == "pending_list"
+    ? "(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})"
+    : contains(["blob_read", "blob_analyst_read"], each.value.role_key)
+    ? "!(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND SubOperationMatches{'Blob.List'})"
+    : null
+  )
 }
 
 resource "azurerm_role_assignment" "built_in" {
@@ -595,16 +630,52 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "worker_events" {
   enabled             = true
   # The console table is created by first log ingestion; prove query behavior in the authorized smoke test.
   skip_query_validation = true
-  evaluation_frequency  = "PT5M"
-  window_duration       = "PT5M"
-  scopes                = [azurerm_log_analytics_workspace.ops.id]
-  severity              = 2
+  # Azure 1-minute log rules require table data before creation. Keep bootstrap independent of first ingestion.
+  evaluation_frequency = "PT5M"
+  window_duration      = "PT5M"
+  scopes               = [azurerm_log_analytics_workspace.ops.id]
+  severity             = 2
   criteria {
     query                   = <<-KQL
       ContainerAppConsoleLogs_CL
       | where TimeGenerated > ago(5m)
       | extend evt = parse_json(Log_s)
-      | where tostring(evt.event) in ("message_age_over_300", "poison_transferred", "poison_transfer_failed", "retry_deferred", "worker_failure")
+      | where tostring(evt.event) in ("message_age_over_300", "poison_transferred", "poison_transfer_failed", "retry_deferred", "worker_failure", "pending_evidence_unknown", "pending_cleanup_failed", "queue_ack_failed")
+    KQL
+    time_aggregation_method = "Count"
+    threshold               = 0
+    operator                = "GreaterThan"
+    failing_periods {
+      minimum_failing_periods_to_trigger_alert = 1
+      number_of_evaluation_periods             = 1
+    }
+  }
+  action { action_groups = [var.settings.alert_action_group_id] }
+  tags = local.tags
+}
+
+# Missing monitor evidence must alert even when no worker runs and the queue is empty.
+resource "azurerm_monitor_scheduled_query_rules_alert_v2" "pending_monitor_missing" {
+  count                 = local.app_enabled ? 1 : 0
+  name                  = "${var.settings.name_prefix}-pending-monitor-missing"
+  resource_group_name   = azurerm_resource_group.workload.name
+  location              = azurerm_resource_group.workload.location
+  description           = "No complete pending-work observation in five minutes; investigate observer or ingestion failure."
+  enabled               = true
+  skip_query_validation = true
+  # Azure 1-minute log rules require table data before creation. Keep bootstrap independent of first ingestion.
+  evaluation_frequency = "PT5M"
+  window_duration      = "PT5M"
+  scopes               = [azurerm_log_analytics_workspace.ops.id]
+  severity             = 2
+  criteria {
+    query                   = <<-KQL
+      ContainerAppConsoleLogs_CL
+      | where TimeGenerated > ago(5m)
+      | extend evt = parse_json(Log_s)
+      | where tostring(evt.event) == "queue_observed"
+      | summarize beats = count()
+      | where beats == 0
     KQL
     time_aggregation_method = "Count"
     threshold               = 0
@@ -768,6 +839,7 @@ resource "azapi_resource" "worker_job" {
             { name = "QUEUE_ENDPOINT", value = "https://${module.storage.fqdn.queue}/" },
             { name = "INPUT_CONTAINER", value = "inputs" },
             { name = "OUTPUT_CONTAINER", value = "results" },
+            { name = "PENDING_CONTAINER", value = "pending" },
             { name = "WORK_QUEUE_NAME", value = "work" },
             { name = "POISON_QUEUE_NAME", value = "poison" },
             { name = "AZURE_OPENAI_ENDPOINT", value = azurerm_cognitive_account.openai.endpoint },
@@ -823,6 +895,8 @@ resource "azapi_resource" "queue_monitor_job" {
           env = [
             { name = "RUN_MODE", value = "monitor" },
             { name = "QUEUE_MONITOR_IDENTITY_CLIENT_ID", value = azurerm_user_assigned_identity.queue_monitor[0].client_id },
+            { name = "BLOB_ENDPOINT", value = "https://${module.storage.fqdn.blob}/" },
+            { name = "PENDING_CONTAINER", value = "pending" },
             { name = "QUEUE_ENDPOINT", value = "https://${module.storage.fqdn.queue}/" },
             { name = "WORK_QUEUE_NAME", value = "work" },
           ]

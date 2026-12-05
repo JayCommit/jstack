@@ -40,8 +40,9 @@ def _log(event: str, **fields: object) -> None:
 class Worker:
     def __init__(
         self, *, blobs: BlobStore, queue: QueuePort, model: ModelPort,
-        clock: Clock | None = None, sleeper: Callable[[float], None] | None = None,
+        pending_tracker, clock: Clock | None = None, sleeper: Callable[[float], None] | None = None,
     ) -> None:
+        self.pending_tracker = pending_tracker
         self.blobs = blobs
         self.queue = queue
         self.model = model
@@ -82,7 +83,18 @@ class Worker:
                     # Never read or overwrite the result. The trusted submitter's immutable
                     # ID->digest contract and the matching input digest make this duplicate safe.
                     _log("result_already_exists", request_id=work.request_id, correlation_id=work.correlation_id)
-                self.queue.delete(message.message_id, message.pop_receipt)
+                # The result is already durable. Follow-up failures are not a failed job
+                # and must not enter the data/model poison path, even on the last delivery.
+                try:
+                    self.pending_tracker.complete(work.request_id)
+                except Exception:
+                    _log("pending_cleanup_failed")
+                    return "pending_cleanup_failed"
+                try:
+                    self.queue.delete(message.message_id, message.pop_receipt)
+                except Exception:
+                    _log("queue_ack_failed")
+                    return "queue_ack_failed"
                 _log("result_durable", request_id=work.request_id, correlation_id=work.correlation_id)
                 return "completed"
             except (TemporaryModelError, PermanentModelError, InvalidDraft, TimeoutError) as exc:
@@ -140,6 +152,12 @@ class Worker:
                  correlation_id=work.correlation_id if work else None,
                  reason=self._safe_code(exc))
             return "poison_transfer_failed"
+        if work is not None:
+            try:
+                self.pending_tracker.complete(work.request_id)
+            except Exception:
+                _log("pending_cleanup_failed")
+                return "pending_cleanup_failed"
         # A message is deleted only after durable result or successful poison transfer.
         self.queue.delete(message.message_id, message.pop_receipt)
         _log("poison_transferred", request_id=work.request_id if work else None,
