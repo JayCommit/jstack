@@ -22,6 +22,8 @@ Use the [AWS queue starter](examples/aws-queue/README.md) for a runnable root wi
 
 When a validation, precondition, or mock-test assertion spans lines, parenthesize the full boolean expression rather than ending a bare assignment line with `&&` or `||`. If safe to run, check the entire candidate tree with `terraform fmt -check -recursive` (including test files), then separately check provider schema and plan behavior. In quoted regex patterns use HCL-compatible escaping (for literal dots, a character class such as `[.]` avoids an invalid quoted escape). If tools are unavailable, do not claim the HCL parsed.
 
+When a dependency lookup or compatibility check fails, look for a fitting approved release or a small provider-native implementation before asking the user. Leave exact pins and a testable examples contract, not a menu of unreviewed options.
+
 ### Finish each runnable root
 
 1. Inventory all roots and files referenced by the configuration: local modules, templates, application sources, and build inputs. Deliver them or name the exact dependency and a reproducible preparation step. Never substitute a placeholder artifact in a runnable claim.

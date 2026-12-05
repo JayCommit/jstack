@@ -4,6 +4,8 @@
 Only one run has jstack. The original HLD suites remain regression tests, not the
 lead claim. These Word files are fictional examples, not customer documents.
 
+See [the first six project builds](PILOT-RESULTS.md) for what was delivered, checked and still blocked.
+
 ## Inputs
 
 | Project | Word brief | What a reviewer should see |
