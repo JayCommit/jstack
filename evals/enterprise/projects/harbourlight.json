@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "scope": "reference",
+  "project": "harbourlight",
+  "sha256": "e54f1a3e3e36a1547c7b5b5613e313f399ac9ff7446118f88437060b214f9bd6",
+  "terraform_roots": [
+    "terraform"
+  ],
+  "python_probes": [
+    "app/tests/test_entrypoint_probe.py"
+  ]
+}

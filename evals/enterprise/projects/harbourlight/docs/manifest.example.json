@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "submission_id": "synthetic-20261205-0001",
+  "shots": [
+    {
+      "shot_id": "SYNTH-001",
+      "brightness_mean": 0.52,
+      "focus_score": 0.86,
+      "black_frame_ratio": 0.0,
+      "audio_peak_dbfs": -12.0
+    }
+  ]
+}

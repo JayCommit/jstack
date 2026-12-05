@@ -21,6 +21,8 @@ and [arc42](https://arc42.org/overview/), not an enterprise certification standa
 `brief.md` is the source for regenerating each Word fixture, not the model assignment.
 `rubric.json` is for independent reviewers and is not in candidate packets.
 
+Start with [Verify the generated project](VERIFY-PROJECT.md) for the executable whole-project check.
+
 ## Offline regressions
 
 - [Conditional write-only worker contract](reference/worker/README.md):

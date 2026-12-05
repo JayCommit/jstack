@@ -1,0 +1,94 @@
+name: Verify generated enterprise projects
+
+on:
+  pull_request:
+    paths:
+      - evals/enterprise/projects/**
+      - tools/verify_workload.py
+      - tests/test_verify_workload.py
+      - skills/cloud-workload-delivery/**
+      - .github/workflows/enterprise-project-verification.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Official Docker Hub library/python OCI index, retrieved for 3.12-slim-bookworm.
+  REVIEWED_PYTHON: python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+  CHECKPOINT_DISABLE: '1'
+  TF_IN_AUTOMATION: '1'
+  AWS_EC2_METADATA_DISABLED: 'true'
+
+jobs:
+  terraform:
+    name: Exact Terraform roots (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [harbourlight, claims-evidence]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch checksum-pinned Terraform
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --max-time 90 --output terraform.zip https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip
+          echo '1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437  terraform.zip' | sha256sum --check --strict
+          unzip -q terraform.zip terraform -d verified-bin
+      - name: Validate the whole reviewed project without its backend
+        env:
+          PROJECT: ${{ matrix.project }}
+        shell: bash
+        run: |
+          receipt="$RUNNER_TEMP/$PROJECT-terraform.json"
+          set +e
+          python3 -B tools/verify_workload.py check             --manifest "evals/enterprise/projects/$PROJECT.json"             --phase terraform --execute-reviewed --allow-public-dependency-downloads             --terraform "$RUNNER_TEMP/verified-bin/terraform" --receipt "$receipt"
+          status=$?
+          [ ! -f "$receipt" ] || cat "$receipt"
+          exit "$status"
+
+  application:
+    name: Actual image and offline entrypoint (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [harbourlight, claims-evidence]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the exact reviewed source digest before building
+        env:
+          PROJECT: ${{ matrix.project }}
+        shell: bash
+        run: |
+          python3 -B tools/verify_workload.py check             --manifest "evals/enterprise/projects/$PROJECT.json"             --receipt "$RUNNER_TEMP/$PROJECT-inventory.json"
+      - name: Run independent source probes without network
+        env:
+          PROJECT: ${{ matrix.project }}
+        shell: bash
+        run: |
+          docker run --rm --platform linux/amd64 --network none --read-only             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --cap-drop ALL             --security-opt no-new-privileges --user 65532:65532             -v "${GITHUB_WORKSPACE}:/source:ro" -w /source "$REVIEWED_PYTHON"             sh -c 'python -B tools/verify_workload.py check --manifest "evals/enterprise/projects/$1.json" --phase app --execute-reviewed --receipt /tmp/receipt.json; code=$?; [ ! -f /tmp/receipt.json ] || cat /tmp/receipt.json; exit "$code"'             verify "$PROJECT"
+      - name: Build and drive the actual Harbourlight image
+        if: matrix.project == 'harbourlight'
+        shell: bash
+        run: |
+          project="$GITHUB_WORKSPACE/evals/enterprise/projects/harbourlight"
+          docker build --platform linux/amd64 --build-arg "PYTHON_BASE_IMAGE=$REVIEWED_PYTHON" -t jstack-harbourlight-verification "$project"
+          docker image inspect --format '{{.Id}}' jstack-harbourlight-verification
+          docker run --rm --network none --read-only             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --cap-drop ALL             --security-opt no-new-privileges --user 10001:10001             -v "$project/app/probe_worker.py:/probe_worker.py:ro"             --entrypoint python jstack-harbourlight-verification             -I -S -B /probe_worker.py --worker /opt/worker/worker.py --prove-regression
+      - name: Build and drive the actual Claims Evidence image
+        if: matrix.project == 'claims-evidence'
+        shell: bash
+        run: |
+          project="$GITHUB_WORKSPACE/evals/enterprise/projects/claims-evidence/worker"
+          docker build --platform linux/amd64 --build-arg "PYTHON_BASE_IMAGE=$REVIEWED_PYTHON" -t jstack-claims-verification "$project"
+          docker image inspect --format '{{.Id}}' jstack-claims-verification
+          docker run --rm --network none --read-only             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --cap-drop ALL             --security-opt no-new-privileges --user 10001:10001             -v "$project/tests:/app/tests:ro" --entrypoint python             jstack-claims-verification -B -m unittest discover -s /app/tests -v

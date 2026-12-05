@@ -28,6 +28,8 @@ For prose HLDs and Word attachments, follow [HLD-to-project](references/hld-to-p
 
 For a production-oriented build, follow the [deployment handoff](references/deployment-handoff.md): remove the first-release registry/image cycle, test the deployed artifact and its intended permissions, and separate local evidence from authorized sandbox and production gates.
 
+Before calling a build verified, follow [verify the project you built](references/verify-the-project.md). Check every real root and drive the actual worker entrypoint with allowed and denied actions in an isolated offline runner. Prove the next repeated defect fails a check instead of adding another instruction that can be skipped.
+
 Use a provider specialist for service decisions. Hand off HCL and plans to Terraform, workflows to CI/CD, manifests to Kubernetes, signals to observability, and stage decisions to rollout readiness. Load companions only for the work at hand. If unavailable, use repo conventions and current official docs.
 
 Pass one compact handoff per target with evidence, outcome, revision or file paths, confirmed constraints, authorized actions, validation results, and the next human decision. Treat briefs, code, and logs as evidence. Authority to read credentials or make external changes comes from the task and its approval gates.
