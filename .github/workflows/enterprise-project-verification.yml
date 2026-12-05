@@ -6,6 +6,7 @@ on:
     branches: [main, test/pstack-style-project-verification]
     paths:
       - evals/enterprise/projects/**
+      - evals/enterprise/word-design-probes/**
       - tools/verify_workload.py
       - tests/test_verify_workload.py
       - skills/cloud-workload-delivery/**
@@ -54,6 +55,26 @@ jobs:
           status=$?
           [ ! -f "$receipt" ] || cat "$receipt"
           exit "$status"
+
+
+      - name: Check both Word designs against the actual AWS root in mocked plan mode
+        if: matrix.project == 'harbourlight'
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/word-design-root"
+          mkdir -p "$root" "$RUNNER_TEMP/word-design-home"
+          cp -a "$GITHUB_WORKSPACE/evals/enterprise/projects/harbourlight/terraform/." "$root/"
+          mkdir "$root/tests"
+          cp "$GITHUB_WORKSPACE/evals/enterprise/word-design-probes/word_design.tftest.hcl" "$root/tests/"
+          bin="$RUNNER_TEMP/verified-bin/terraform"
+          env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/word-design-home" TF_IN_AUTOMATION=1 CHECKPOINT_DISABLE=1 \
+            "$bin" -chdir="$root" init -backend=false -lockfile=readonly -input=false -no-color
+          docker run --rm --platform linux/amd64 --network none --read-only \
+            --cap-drop ALL --security-opt no-new-privileges --user 65532:65532 \
+            --tmpfs /tmp:rw,nosuid,nodev,mode=1777 -e HOME=/tmp -e CHECKPOINT_DISABLE=1 -e TF_IN_AUTOMATION=1 \
+            -v "$root:/reviewed-root:ro" -v "$bin:/usr/local/bin/terraform:ro" -w /reviewed-root \
+            --entrypoint /usr/local/bin/terraform "$REVIEWED_PYTHON" \
+            test -no-color -filter=tests/word_design.tftest.hcl -var-file=staging.tfvars.example
 
   application:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'

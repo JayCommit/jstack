@@ -172,7 +172,7 @@ resource "aws_s3_bucket_policy" "data" {
 
 resource "aws_sqs_queue" "dlq" {
   name                      = local.dlq_name
-  message_retention_seconds = 1209600 # 14 days, longer than the 4-day work queue.
+  message_retention_seconds = 864000 # LLD-01:005: 10 days, longer than the 5-day work queue.
   sqs_managed_sse_enabled   = true
   redrive_allow_policy = jsonencode({
     redrivePermission = "byQueue"
@@ -183,8 +183,8 @@ resource "aws_sqs_queue" "dlq" {
 
 resource "aws_sqs_queue" "work" {
   name                       = local.queue_name
-  visibility_timeout_seconds = 900 # Bounded <5-minute attempt plus recovery margin.
-  message_retention_seconds  = 345600
+  visibility_timeout_seconds = 720 # LLD-01:005: bounded attempt plus recovery margin.
+  message_retention_seconds  = 432000
   receive_wait_time_seconds  = 20
   sqs_managed_sse_enabled    = true
   redrive_policy = jsonencode({
