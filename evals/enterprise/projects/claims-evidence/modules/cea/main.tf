@@ -728,10 +728,10 @@ resource "azapi_resource" "worker_job" {
         eventTriggerConfig = {
           parallelism            = 1
           replicaCompletionCount = 1
-          pollingInterval        = 30
           scale = {
-            minExecutions = 0
-            maxExecutions = 20
+            pollingInterval = 30
+            minExecutions   = 0
+            maxExecutions   = 20
             rules = [{
               name     = "work-queue"
               type     = "azure-queue"

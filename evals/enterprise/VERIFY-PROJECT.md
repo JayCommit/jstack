@@ -21,9 +21,10 @@ production approval, or a general benchmark result for the skills.
 2. **Check without execution first.** A hash mismatch ends the run.
 3. **Run with an explicit reviewed input in an isolated runner** with no
    cloud credentials, metadata access or customer data. The repo's workflow
-   does this for named source trees only. Fork and unrelated PR workflows do
-   not execute these jobs; the same-repo verification branch, reviewed main
-   changes and a deliberate manual run are the entry paths. Application checks run without
+   does this for named source trees only. Pull requests do not
+   trigger these networked jobs. The entry paths are a push to the specific
+   maintainer-owned verification branch, a reviewed main-branch push, or a
+   deliberate manual run on main. Application checks run without
    network; the Terraform job explicitly allows reviewed public dependency
    downloads and disables the backend. There is no target plan or apply.
 
