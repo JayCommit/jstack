@@ -140,14 +140,17 @@ resource "aws_vpc_endpoint" "s3" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Sid       = "ListOnlyInputs"
         Effect    = "Allow"
         Principal = "*"
         Action    = ["s3:ListBucket"]
         Resource  = aws_s3_bucket.worker.arn
-        Condition = { StringLike = { "s3:prefix" = ["inputs/*"] } }
+        Condition = {
+          ArnEquals  = { "aws:PrincipalArn" = aws_iam_role.worker.arn }
+          StringLike = { "s3:prefix" = ["inputs/", "inputs/*"] }
+        }
       },
       {
         Sid       = "ReadInputs"
@@ -155,6 +158,7 @@ resource "aws_vpc_endpoint" "s3" {
         Principal = "*"
         Action    = ["s3:GetObject"]
         Resource  = "${aws_s3_bucket.worker.arn}/inputs/*"
+        Condition = { ArnEquals = { "aws:PrincipalArn" = aws_iam_role.worker.arn } }
       },
       {
         Sid       = "WriteOutputs"
@@ -162,9 +166,24 @@ resource "aws_vpc_endpoint" "s3" {
         Principal = "*"
         Action    = ["s3:PutObject"]
         Resource  = "${aws_s3_bucket.worker.arn}/outputs/*"
+        Condition = { ArnEquals = { "aws:PrincipalArn" = aws_iam_role.worker.arn } }
       }
-    ]
+      ], var.operator_review_role_arn == null ? [] : [{
+        Sid       = "InspectBucketPolicy"
+        Effect    = "Allow"
+        Principal = "*"
+        Action    = ["s3:GetBucketPolicy", "s3:GetBucketPolicyStatus"]
+        Resource  = aws_s3_bucket.worker.arn
+        Condition = { ArnEquals = { "aws:PrincipalArn" = var.operator_review_role_arn } }
+    }])
   })
+
+  lifecycle {
+    precondition {
+      condition     = var.operator_review_role_arn == null || var.operator_review_role_arn != aws_iam_role.worker.arn
+      error_message = "Endpoint policy inspection requires an operator role distinct from the worker role."
+    }
+  }
 
   tags = merge(local.tags, { Name = "private-worker-s3" })
 }
@@ -242,7 +261,7 @@ resource "aws_iam_role_policy" "s3_prefix_access" {
         Action   = ["s3:ListBucket"]
         Resource = aws_s3_bucket.worker.arn
         Condition = {
-          StringLike = { "s3:prefix" = ["inputs/*"] }
+          StringLike = { "s3:prefix" = ["inputs/", "inputs/*"] }
         }
       },
       {

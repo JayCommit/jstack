@@ -14,7 +14,9 @@ explicit opt-in only. It is **not** proof of approval and does not grant permiss
 to deploy. Before setting it, an accountable security/IAM owner must accept the
 specific wildcard required for Lambda's service-managed ENI lifecycle, the exact
 execution-role and function ARN, the policy text, lifecycle/cleanup path, and the
-residual risk. If the organisation's hard rule cannot accept this narrow exception,
+residual risk. Confirm the execution role is dedicated to that one function;
+the function-code deny deliberately matches one ARN and cannot protect another
+function sharing the role. If the organisation's hard rule cannot accept this narrow exception,
 keep the default and HOLD: this workload design has no deployable configuration
 under the current constraints.
 

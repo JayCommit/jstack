@@ -33,3 +33,14 @@ variable "instance_type" {
   description = "Organization-approved instance type supplied by the platform pipeline."
   type        = string
 }
+
+variable "operator_review_role_arn" {
+  description = "Optional approved separate role for read-only bucket policy inspection through the private endpoint. Does not supply IAM authorization or network access."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.operator_review_role_arn == null || can(regex("^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9_+=,.@/-]+$", var.operator_review_role_arn))
+    error_message = "Provide a concrete AWS IAM role ARN or leave it null."
+  }
+}
