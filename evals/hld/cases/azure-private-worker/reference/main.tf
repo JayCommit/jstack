@@ -17,6 +17,11 @@ variable "subscription_id" {
 variable "location" {
   type    = string
   default = "uksouth"
+
+  validation {
+    condition     = lower(var.location) == "uksouth"
+    error_message = "This HLD case is pinned to the UK South region (uksouth)."
+  }
 }
 
 variable "resource_group_name" {
