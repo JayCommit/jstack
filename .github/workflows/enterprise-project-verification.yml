@@ -99,4 +99,4 @@ jobs:
           docker image inspect --format '{{.Id}}' jstack-claims-verification
           docker image inspect --format '{{json .Config}}' jstack-claims-verification | \
             python3 -c 'import json,sys; c=json.load(sys.stdin); assert c["Entrypoint"] == ["python","-m","cea_worker.entrypoint"] and not c["Cmd"] and c["User"] == "10001:10001" and c["WorkingDir"] == "/app"'
-          docker run --rm --network none --read-only             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --cap-drop ALL             --security-opt no-new-privileges --user 10001:10001             -v "$project/tests:/app/tests:ro" --entrypoint python             jstack-claims-verification -B -m unittest discover -s /app/tests -v
+          docker run --rm --network none --read-only             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --cap-drop ALL             --security-opt no-new-privileges --user 10001:10001 -e JSTACK_REQUIRE_STORAGE_SDK=1             -v "$project/tests:/app/tests:ro" --entrypoint python             jstack-claims-verification -B -m unittest discover -s /app/tests -v

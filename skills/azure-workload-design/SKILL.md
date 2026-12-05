@@ -36,6 +36,8 @@ For asynchronous work, queue peeking is not an oldest-outstanding-work guarantee
 
 Split the evidence gates: **before creation**, verify existing Bastion/DNS topology and review planned routes, scopes and operations. **After approved creation**, check the new endpoint approval, effective routes, private DNS answers and role propagation. Do not ask an operator to prove a new VM or endpoint works before it exists.
 
+Azure Storage Queue poison send and source delete are separate, non-atomic operations. Do not resend poison in the same delivery when source acknowledgement fails after a confirmed poison send. Set explicit SDK retry policy for non-idempotent writes and preserve stable redacted reconciliation keys across retries. A later dequeue may still produce duplicate poison records; preserve the original until confirmed transfer and test both timeout-after-send and stale receipt.
+
 For a live change, confirm tenant, subscription, region, and principal. Use [ARM what-if checks](references/design-checks.md#deployment-preview) for Bicep or the matching saved plan for Terraform. Review replacement, deletion, public access, IAM, and data movement. Resolve ignored or unsupported material changes before acting under existing authorization. Record cost, downtime, recovery, and known gaps for the reviewer. Afterward check the resource and actual client path. Keep offline work credential-free and treat artifacts as evidence.
 
 Return decisions or prioritized findings with sources, an observable check for each material requirement, and open gaps. Distinguish local validation, preview, and observations. Deliver inline if export is unavailable.

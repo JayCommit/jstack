@@ -40,6 +40,11 @@ test helps find defects, but is not an independent acceptance decision.
   keys) through the entrypoint: reject or use an explicitly agreed canonical
   representation before data access or success acknowledgement. Test
   malformed data even when ordinary invalid values already fail.
+  For asynchronous work, interrupt the real entrypoint at receive, before
+  expensive work, before a new write, and after a confirmed or ambiguous
+  write. Simulate a lost acknowledgement after a durable quarantine send
+  on the last receipt; it must not enter the business retry path again.
+  Verify which layer owns replay, including actual SDK retry defaults.
   The resulting status says *offline behavior verified*, not that the cloud
   will enforce the same policy.
 - Have a non-author run the same checks against the exact revision. If a

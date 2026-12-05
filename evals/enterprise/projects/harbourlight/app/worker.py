@@ -14,7 +14,6 @@ import math
 import os
 import re
 import signal
-import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
@@ -211,6 +210,10 @@ def _safe_event(logger: Callable[[dict[str, Any]], None] | None, **fields: Any) 
         logger({key: value for key, value in fields.items() if key in allowed and value is not None})
 
 
+class WorkerDraining(RuntimeError):
+    """Shutdown reached before a new business operation began."""
+
+
 @dataclass
 class Worker:
     s3: Any
@@ -222,6 +225,11 @@ class Worker:
     logger: Callable[[dict[str, Any]], None] | None = None
     sleep: Callable[[float], None] = time.sleep
     report_conflict_attempts: int = 3
+    stopping: Callable[[], bool] = lambda: False
+
+    def _require_running(self) -> None:
+        if self.stopping():
+            raise WorkerDraining()
 
     def _invoke_once(self, shots: list[dict[str, Any]]) -> dict[str, Any]:
         # Only allowlisted metrics and opaque shot IDs cross the model boundary.
@@ -243,6 +251,7 @@ class Worker:
     def _put_report(self, key: str, report_bytes: bytes) -> bool:
         """Return False for justified 412; retry 409 only with the same bytes/key."""
         for attempt in range(self.report_conflict_attempts):
+            self._require_running()
             try:
                 self.s3.put_object(
                     Bucket=self.bucket_name,
@@ -267,6 +276,7 @@ class Worker:
 
     def process_receipt(self, message: Mapping[str, Any]) -> bool:
         """Process one receipt; acknowledge only after a confirmed durable report."""
+        self._require_running()
         started = time.monotonic()
         pointer = parse_pointer(message.get("Body", ""), self.bucket_name)
         submission_id = pointer["submission_id"]
@@ -277,6 +287,7 @@ class Worker:
             raise ValidationError("input digest mismatch")
         shots = validate_manifest(raw, submission_id)
 
+        self._require_running()
         try:
             analysis = self._invoke_once(shots)
         except InvalidResponse:
@@ -315,6 +326,8 @@ class Worker:
         return True
 
     def poll_once(self) -> bool:
+        if self.stopping():
+            return False
         response = self.sqs.receive_message(
             QueueUrl=self.queue_url,
             MaxNumberOfMessages=1,
@@ -331,6 +344,10 @@ class Worker:
             pointer = parse_pointer(message.get("Body", ""), self.bucket_name)
             submission_id = pointer["submission_id"]
             self.process_receipt(message)
+        except WorkerDraining:
+            # Do not grant ChangeMessageVisibility or consume more work on exit.
+            # If a poll raced with SIGTERM, leave the receipt for normal redelivery.
+            _safe_event(self.logger, submission_id=submission_id, state="shutdown_deferred")
         except InvalidResponse:
             # process_receipt already emitted a sanitized invalid_response event.
             pass
@@ -353,6 +370,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Poll the Harbourlight work queue.")
     parser.add_argument("--once", action="store_true", help="perform one bounded poll and exit")
     args = parser.parse_args()
+    stopping = False
+
+    def request_stop(*_) -> None:
+        # A signal handler records intent only; it must not acquire locks or do I/O.
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGTERM, request_stop)
+    signal.signal(signal.SIGINT, request_stop)
 
     import boto3
     from botocore.config import Config
@@ -382,26 +408,26 @@ def main() -> None:
         queue_url=queue_url,
         model_id=model_id,
         logger=_json_logger,
+        stopping=lambda: stopping,
     )
 
     if args.once:
         worker.poll_once()
         return
 
-    stop = threading.Event()
-    signal.signal(signal.SIGTERM, lambda *_: stop.set())
-    signal.signal(signal.SIGINT, lambda *_: stop.set())
     consecutive_poll_errors = 0
-    while not stop.is_set():
+    while not stopping:
         try:
             worker.poll_once()
             consecutive_poll_errors = 0
         except Exception as exc:  # SDK/setup-level failure; do not log exception text.
+            if stopping:
+                break
             _safe_event(_json_logger, state="poll_failure", error_class=type(exc).__name__)
             consecutive_poll_errors += 1
             if consecutive_poll_errors >= 3:
                 raise SystemExit(1) from None  # Allow ECS to replace an unhealthy poller.
-            stop.wait(1)
+            time.sleep(1)
 
 
 if __name__ == "__main__":

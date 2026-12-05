@@ -145,6 +145,24 @@ Use the brief's SLO/window, load, latency, RTO/RPO, retention, and boundary requ
 Identify quota headroom, service/Region prerequisites, and priced usage as verification dependencies. Avoid promising that a design meets a contractual SLA, a monetary ceiling, or a compliance regime from an architecture diagram alone. If a current fact cannot be checked, provide a conditional design and state which decision depends on it.
 
 
+
+## Queue worker shutdown and replay
+
+Trace the task stop signal, worker entrypoint and receive lease. The signal
+handler only records a stop request. Do not start a new poll or expensive
+step once it is recorded; exercise the race where the current long poll
+returns a receipt after the signal. Acknowledge only after a committed
+conditional write or verified same-job replay. If a write is ambiguous,
+let visibility expire and reconcile by the stable key without granting
+result reads, queue visibility changes, or receipt purging just for
+deployment. Distinguish socket read/connect settings from an end-to-end
+deadline; compare the external stop budget, queue visibility, retries and
+max receive count. Deployments that interrupt leases consume deliveries and
+can change DLQ behavior, so verify this under a controlled rollout.
+
+See [ECS task stopping](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_StopTask.html)
+and [SQS visibility](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html).
+
 ## Replica floor and rollout capacity
 
 Translate an HLD's minimum healthy capacity and maximum task/model concurrency into both steady-state and replacement constraints. ECS rolling deployment uses `ceil(desiredCount × minimumHealthyPercent / 100)` and `floor(desiredCount × maximumPercent / 100)`. Check **every permitted desired count**, including the autoscaler minimum and maximum: the planned healthy floor must meet the requirement, a replacement must have a free slot or be allowed to stop at least one old task, and running/pending overlap must remain under the approved ceiling. A desired count of two with 50% minimum allows a planned one-task dip; 100%/100% can deadlock; 100%/200% at an autoscale maximum of 20 can temporarily allow 40 tasks. Do not silently relax a floor, spend ceiling or model quota to make rollout work.

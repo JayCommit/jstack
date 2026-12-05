@@ -64,3 +64,22 @@ The monitor follows SDK continuation pages and fails closed above 5,000 active m
 The one-minute monitor emits `queue_observed` only after complete enumeration; known pending age >300 seconds emits an age event. Unknown evidence is critical. A separate scheduled-query alert detects no complete observation for five minutes, including observer/ingestion loss. The observer runs each minute; the alerts evaluate every five minutes (one-minute log rules require the table to already have data). The age threshold is five minutes, not a delivery-time guarantee: allow the observation interval, ingestion delay and alert evaluation interval. Confirm these delays are acceptable before promotion. Verify initial console-table ingestion, queries and action-group delivery in the future authorized environment; the checked Terraform `skip_query_validation` is not that evidence.
 
 Sources: [Queue peek limit/visibility](https://learn.microsoft.com/en-us/rest/api/storageservices/peek-messages), [Blob list metadata and continuation](https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs), [Python ContainerClient](https://learn.microsoft.com/en-us/python/api/azure-storage-blob/azure.storage.blob.containerclient?view=azure-python), and [Azure Monitor log alert intervals](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule). No cloud identity, timing or alert-delivery verification is claimed by the offline tests.
+
+
+## Partial failure during poison transfer
+
+Only the application/queue owns replay of a poison transfer. The pinned
+Storage clients disable implicit transport retries; the connection and read
+settings are not a full job deadline. If a send response is missing,
+preserve the original receipt and watchdog marker. If send succeeded but
+source deletion fails, emit `poison_ack_failed` for the on-call alert, and
+do not repeat the transition in that invocation. The poison and work queues
+do not share a transaction. A later dequeue, lost send response, or
+competing worker can still yield duplicate poison records. Reconcile using
+the original `message_id` plus `message_sha256` already recorded in the
+poison record, not the pop receipt or a second copy of the original data.
+Do not purge or re-drive blindly. Verify actual alert delivery and recovery
+in the authorized environment.
+
+References: [Azure Storage retry options](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-retry-policy-python)
+and [Queue Delete Message receipt rules](https://learn.microsoft.com/en-us/rest/api/storageservices/delete-message2).

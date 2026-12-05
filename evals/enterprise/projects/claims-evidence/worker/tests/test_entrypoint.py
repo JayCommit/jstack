@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import sys
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -33,10 +34,13 @@ ENV = {
     "AZURE_OPENAI_ENDPOINT": "https://openai.example.invalid/",
     "AZURE_OPENAI_DEPLOYMENT": MODEL,
 }
-INITIAL_OPS = [
+INPUT_OPS = [
     ("receive", 1, 900),
     ("blob", "inputs", PREFIX + "/input.json"),
     ("download-input", 0, MAX_INPUT_BYTES + 1),
+]
+INITIAL_OPS = [
+    *INPUT_OPS,
     ("model", MODEL),
     ("blob", "results", PREFIX + "/result.json"),
     ("upload", "BlockBlob", False),
@@ -52,7 +56,8 @@ class StorageFailure(Exception):
 
 
 class EntrypointTests(unittest.TestCase):
-    def run_probe(self, failure=None, preexisting=None, cleanup_failure=False, ack_failure=False, delivery=1):
+    def run_probe(self, failure=None, preexisting=None, cleanup_failure=False,
+                  ack_failure=False, delivery=1, digest_invalid=False, poison_send_ambiguous=False):
         ops = []
         committed = {} if preexisting is None else {"result": preexisting}
         credential = object()
@@ -88,7 +93,7 @@ class EntrypointTests(unittest.TestCase):
                 content=json.dumps({
                     "input_blob": PREFIX + "/input.json",
                     "request_id": REQUEST_ID,
-                    "source_sha256": DIGEST,
+                    "source_sha256": "0" * 64 if digest_invalid else DIGEST,
                     "correlation_id": "offline-correlation",
                     "created_at": "2026-12-05T12:00:00Z",
                 }),
@@ -111,8 +116,15 @@ class EntrypointTests(unittest.TestCase):
         if cleanup_failure:
             pending_container.get_blob_client.return_value.delete_blob.side_effect = RuntimeError("private_body")
         blob_service = SimpleNamespace(get_blob_client=get_blob_client, get_container_client=lambda name: pending_container)
-        work_queue = SimpleNamespace(receive_messages=receive_messages, delete_message=delete_message)
+        work_queue = SimpleNamespace(receive_messages=receive_messages, delete_message=Mock(wraps=delete_message))
         poison_queue = Mock(spec_set=["send_message"])
+
+        def send_poison(body):
+            ops.append(("poison", json.loads(body)))
+            if poison_send_ambiguous:
+                raise TimeoutError("private_body")
+
+        poison_queue.send_message.side_effect = send_poison
         model_api = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create_draft)))
         model = AzureOpenAIModel(model_api, MODEL)
         logs = io.StringIO()
@@ -125,7 +137,7 @@ class EntrypointTests(unittest.TestCase):
             patch("socket.socket", side_effect=AssertionError("network forbidden in this probe")),
             contextlib.redirect_stdout(logs),
         ):
-            self.assertEqual(entrypoint.main(), 0)
+            status = entrypoint.main()
         credentials.assert_called_once_with("offline-worker")
         blob_factory.assert_called_once_with(ENV["BLOB_ENDPOINT"], credential)
         self.assertEqual([c.args for c in queues.call_args_list], [
@@ -133,7 +145,12 @@ class EntrypointTests(unittest.TestCase):
             (ENV["QUEUE_ENDPOINT"], "poison", credential),
         ])
         model_factory.assert_called_once_with(ENV["AZURE_OPENAI_ENDPOINT"], MODEL, credential)
-        poison_queue.send_message.assert_not_called()
+        if digest_invalid:
+            self.assertEqual(poison_queue.send_message.call_count, 1)
+            self.assertEqual(work_queue.delete_message.call_count, int(not poison_send_ambiguous))
+        else:
+            poison_queue.send_message.assert_not_called()
+        self.assertEqual(status, 0)
         marker = pending_container.get_blob_client
         if any(op[0] == "ack" for op in ops) or cleanup_failure or ack_failure:
             marker.assert_called_once_with("pending/" + REQUEST_ID)
@@ -165,6 +182,39 @@ class EntrypointTests(unittest.TestCase):
         self.assertIn("result", committed)
         self.assertIn('"event":"queue_ack_failed"', logs)
         self.assertNotIn("private_body", logs)
+
+    def test_poison_ack_timeout_does_not_repeat_transfer_on_last_delivery(self):
+        ops, committed, logs = self.run_probe(digest_invalid=True, ack_failure=True, delivery=5)
+        self.assertEqual(ops[:-1], INPUT_OPS)
+        self.assertEqual(ops[-1][0], "poison")
+        self.assertEqual(ops[-1][1]["reason"], "input_digest_mismatch")
+        self.assertFalse(committed)
+        self.assertIn('"event":"poison_ack_failed"', logs)
+        self.assertNotIn('"event":"poison_transferred"', logs)
+        self.assertNotIn("private_body", logs)
+
+    def test_ambiguous_poison_send_does_not_ack_or_remove_pending(self):
+        ops, committed, logs = self.run_probe(digest_invalid=True, poison_send_ambiguous=True, delivery=5)
+        self.assertEqual(ops[:-1], INPUT_OPS)
+        self.assertEqual(ops[-1][0], "poison")
+        self.assertFalse(committed)
+        self.assertIn('"event":"poison_transfer_failed"', logs)
+        self.assertNotIn("private_body", logs)
+
+    def test_storage_client_setup_disallows_hidden_transport_retries(self):
+        queue_module = SimpleNamespace(QueueClient=Mock())
+        blob_module = SimpleNamespace(BlobServiceClient=Mock())
+        credential = object()
+        with patch.dict(sys.modules, {"azure.storage.queue": queue_module, "azure.storage.blob": blob_module}):
+            entrypoint._queue_client("https://queue.invalid", "poison", credential)
+            entrypoint._blob_client("https://blob.invalid", credential)
+        settings = dict(retry_total=0, retry_connect=0, retry_read=0,
+                        retry_status=0, retry_to_secondary=False,
+                        connection_timeout=5, read_timeout=25)
+        queue_module.QueueClient.assert_called_once_with(
+            account_url="https://queue.invalid", queue_name="poison", credential=credential, **settings)
+        blob_module.BlobServiceClient.assert_called_once_with(
+            account_url="https://blob.invalid", credential=credential, **settings)
 
     def test_authorization_denied_is_retried_without_ack(self):
         ops, committed, logs = self.run_probe(StorageFailure(403, "AuthorizationPermissionMismatch"))

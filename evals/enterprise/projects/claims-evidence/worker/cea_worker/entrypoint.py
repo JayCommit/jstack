@@ -10,6 +10,19 @@ from .pending import AzurePendingTracker
 from .worker import Worker
 
 
+# The queue receipt and application own replay. SDK retries on a timed-out
+# Send Message can add another poison record before the app sees the failure.
+_STORAGE_OPTIONS = {
+    "retry_total": 0,
+    "retry_connect": 0,
+    "retry_read": 0,
+    "retry_status": 0,
+    "retry_to_secondary": False,
+    "connection_timeout": 5,
+    "read_timeout": 25,
+}
+
+
 def _required(name: str) -> str:
     value = os.environ.get(name, "")
     if not value:
@@ -24,12 +37,12 @@ def _credential(client_id: str):
 
 def _queue_client(account_url: str, queue_name: str, credential):
     from azure.storage.queue import QueueClient
-    return QueueClient(account_url=account_url, queue_name=queue_name, credential=credential)
+    return QueueClient(account_url=account_url, queue_name=queue_name, credential=credential, **_STORAGE_OPTIONS)
 
 
 def _blob_client(endpoint: str, credential):
     from azure.storage.blob import BlobServiceClient
-    return BlobServiceClient(account_url=endpoint, credential=credential)
+    return BlobServiceClient(account_url=endpoint, credential=credential, **_STORAGE_OPTIONS)
 
 
 def _model(endpoint: str, deployment: str, credential) -> AzureOpenAIModel:

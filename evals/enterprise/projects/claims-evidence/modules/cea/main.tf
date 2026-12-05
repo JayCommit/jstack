@@ -640,7 +640,7 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "worker_events" {
       ContainerAppConsoleLogs_CL
       | where TimeGenerated > ago(5m)
       | extend evt = parse_json(Log_s)
-      | where tostring(evt.event) in ("message_age_over_300", "poison_transferred", "poison_transfer_failed", "retry_deferred", "worker_failure", "pending_evidence_unknown", "pending_cleanup_failed", "queue_ack_failed")
+      | where tostring(evt.event) in ("message_age_over_300", "poison_transferred", "poison_transfer_failed", "retry_deferred", "worker_failure", "pending_evidence_unknown", "pending_cleanup_failed", "queue_ack_failed", "poison_ack_failed")
     KQL
     time_aggregation_method = "Count"
     threshold               = 0

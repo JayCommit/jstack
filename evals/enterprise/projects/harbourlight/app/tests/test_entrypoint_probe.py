@@ -18,3 +18,5 @@ class RealEntrypointTests(unittest.TestCase):
         self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
         self.assertIn("5 offline entry-point scenarios passed", process.stdout)
         self.assertIn("historical output HeadObject regression was caught", process.stdout)
+        self.assertIn("six shutdown checkpoints and immutable redelivery", process.stdout)
+        self.assertIn("shutdown regression was caught", process.stdout)

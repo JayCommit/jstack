@@ -2,7 +2,7 @@
   "schema_version": 1,
   "scope": "reference",
   "project": "harbourlight",
-  "sha256": "65ec0c411c02acafc221087df509aeb007d186b8c83264a51b69451214374a30",
+  "sha256": "24c06365e10234ecd61de74e205eba8f582f163f9fd1c80c0c5afeaca4fbeee2",
   "terraform_roots": [
     "terraform"
   ],

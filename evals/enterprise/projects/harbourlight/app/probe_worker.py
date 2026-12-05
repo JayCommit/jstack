@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import signal
 import sys
 import tempfile
 import types
@@ -66,7 +67,11 @@ class Driver:
         self.input_key = f"incoming/{submission}/{self.digest}.json"
         self.report_key = f"reports/{submission}/{self.digest}.json"
         self.receipt = f"receipt-for-{submission}"
-        self.behaviors = [409] if outcome == "conflict" else []
+        self.behaviors = [409] if outcome in {"conflict", "drain:conflict"} else []
+
+    def interrupt_at(self, stage):
+        if self.outcome == f"drain:{stage}":
+            signal.raise_signal(signal.SIGTERM)
 
     def client(self, name, *, region_name, config):
         assert region_name == "eu-west-2" and isinstance(config, FakeConfig)
@@ -88,11 +93,13 @@ class Driver:
             "key": self.input_key,
             "sha256": self.digest,
         })
+        self.interrupt_at("receive")
         return {"Messages": [{"Body": pointer, "ReceiptHandle": self.receipt}]}
 
     def get_object(self, *, Bucket, Key):
         self.events.append(f"get:{Key.split('/')[0]}")
         assert (Bucket, Key) == (BUCKET, self.input_key)
+        self.interrupt_at("input")
         return {"Body": io.BytesIO(self.manifest), "ContentLength": len(self.manifest)}
 
     def converse(self, *, modelId, messages, system, inferenceConfig):
@@ -100,6 +107,7 @@ class Driver:
         assert modelId == MODEL and system and messages[0]["role"] == "user"
         assert inferenceConfig == {"maxTokens": 512, "temperature": 0}
         assert json.loads(messages[0]["content"][0]["text"]) == [SHOT]
+        self.interrupt_at("model")
         return {"output": {"message": {"content": [{"text": json.dumps({
             "summary": "Synthetic report.",
             "flagged_shot_ids": [],
@@ -121,11 +129,16 @@ class Driver:
             raise ResponseError(403, "AccessDenied")
         if self.behaviors:
             assert self.behaviors.pop(0) == 409
+            self.interrupt_at("conflict")
             raise ResponseError(409, "ConditionalRequestConflict")
         if Key in self.reports:
             self.events.append("conflict:already-exists")
             raise ResponseError(412, "PreconditionFailed")
         self.reports[Key] = Body
+        self.interrupt_at("put")
+        if self.outcome == "drain:ambiguous-put":
+            self.interrupt_at("ambiguous-put")
+            raise TimeoutError(PRIVATE_MARKER)
         return {"ETag": '"synthetic-only"'}
 
     def delete_message(self, *, QueueUrl, ReceiptHandle):
@@ -149,13 +162,19 @@ def exercise(worker_script, driver, submission, outcome, wanted, log_state):
     config.Config = FakeConfig
     env = {"AWS_REGION": "eu-west-2", "BUCKET_NAME": BUCKET, "QUEUE_URL": QUEUE, "MODEL_ID": MODEL}
     captured = io.StringIO()
-    with (
-        patch.dict(os.environ, env, clear=True),
-        patch.dict(sys.modules, {"boto3": boto3, "botocore": botocore, "botocore.config": config}),
-        patch.object(sys, "argv", [str(worker_script), "--once"]),
-        redirect_stdout(captured),
-    ):
-        runpy.run_path(str(worker_script), run_name="__main__")
+    old_signals = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}
+    argv = [str(worker_script)] if outcome.startswith("drain:") else [str(worker_script), "--once"]
+    try:
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.dict(sys.modules, {"boto3": boto3, "botocore": botocore, "botocore.config": config}),
+            patch.object(sys, "argv", argv),
+            redirect_stdout(captured),
+        ):
+            runpy.run_path(str(worker_script), run_name="__main__")
+    finally:
+        for sig, previous in old_signals.items():
+            signal.signal(sig, previous)
     assert driver.events == ["client:s3", "client:sqs", "client:bedrock-runtime", "receive", *wanted], driver.events
     logs = captured.getvalue()
     events = [json.loads(line) for line in logs.splitlines()]
@@ -169,7 +188,7 @@ def exercise(worker_script, driver, submission, outcome, wanted, log_state):
         assert driver.report_key not in driver.reports
     if outcome == "conflict":
         assert driver.sent_bytes[0] == driver.sent_bytes[1]
-    if outcome in {"duplicate", "deny", "empty"}:
+    if outcome in {"duplicate", "deny", "empty", "drain:receive", "drain:input", "drain:model", "drain:conflict"}:
         assert driver.reports == original_reports
     print(f"PASS: {outcome}")
 
@@ -197,6 +216,41 @@ def prove_historical_regression_rejected(worker_script, driver):
     print("PASS: historical output HeadObject regression was caught (mutated source was not kept)")
 
 
+
+def exercise_shutdown(worker_script, driver):
+    work = ["get:incoming", "converse"]
+    defer = "shutdown_deferred"
+    success = "durable_report_acknowledged"
+    exercise(worker_script, driver, "stop-poll", "drain:receive", [], defer)
+    exercise(worker_script, driver, "stop-read", "drain:input", work[:1], defer)
+    exercise(worker_script, driver, "stop-model", "drain:model", work, defer)
+    exercise(worker_script, driver, "stop-conflict", "drain:conflict", [*work, "put"], defer)
+    exercise(worker_script, driver, "stop-confirmed", "drain:put", [*work, "put", "ack"], success)
+    exercise(worker_script, driver, "stop-ambiguous", "drain:ambiguous-put",
+             [*work, "put"], "task_failure")
+    exercise(worker_script, driver, "stop-ambiguous", "duplicate",
+             [*work, "put", "conflict:already-exists", "ack"], success)
+    print("PASS: six shutdown checkpoints and immutable redelivery")
+
+
+def prove_shutdown_regression_rejected(worker_script):
+    # Retain real signal handling but disable only cooperative pre-step checks.
+    anchor = "        if self.stopping():\n            raise WorkerDraining()"
+    source = worker_script.read_text(encoding="utf-8")
+    assert source.count(anchor) == 1
+    with tempfile.TemporaryDirectory(prefix="harbourlight-drain-regression-") as tmp:
+        mutant = Path(tmp) / "worker.py"
+        mutant.write_text(source.replace(anchor, "        return None"), encoding="utf-8")
+        driver = Driver()
+        try:
+            exercise(mutant, driver, "stop-poll", "drain:receive", [], "shutdown_deferred")
+        except AssertionError:
+            assert "converse" in driver.events and "ack" in driver.events
+        else:
+            raise AssertionError("probe accepted starting work after shutdown")
+    print("PASS: shutdown regression was caught")
+
+
 def main():
     if not __debug__ or not sys.flags.isolated or not sys.flags.no_site:
         raise SystemExit("Run this probe with python3 -I -S -B app/probe_worker.py")
@@ -217,8 +271,10 @@ def main():
     exercise(worker_script, driver, "conflict", "conflict", [*work, "put", "put", "ack"], success)
     exercise(worker_script, driver, "empty", "empty", [], None)
     print("5 offline entry-point scenarios passed; no AWS SDK, network, or cloud deployment used.")
+    exercise_shutdown(worker_script, driver)
     if args.prove_regression:
         prove_historical_regression_rejected(worker_script, driver)
+        prove_shutdown_regression_rejected(worker_script)
 
 
 if __name__ == "__main__":

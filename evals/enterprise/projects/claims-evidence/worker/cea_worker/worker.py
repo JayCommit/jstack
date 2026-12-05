@@ -158,8 +158,13 @@ class Worker:
             except Exception:
                 _log("pending_cleanup_failed")
                 return "pending_cleanup_failed"
-        # A message is deleted only after durable result or successful poison transfer.
-        self.queue.delete(message.message_id, message.pop_receipt)
+        # Do not feed acknowledgement errors back into the business retry path.
+        # At max deliveries that could send a second poison record in this invocation.
+        try:
+            self.queue.delete(message.message_id, message.pop_receipt)
+        except Exception:
+            _log("poison_ack_failed", request_id=work.request_id if work else None)
+            return "poison_ack_failed"
         _log("poison_transferred", request_id=work.request_id if work else None,
              correlation_id=work.correlation_id if work else None, reason=reason[:64])
         return "poisoned"

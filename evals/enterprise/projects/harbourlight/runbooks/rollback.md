@@ -9,3 +9,20 @@ A rollback changes compute code; it does not reverse already-written reports or 
 5. **Data/key/retention event:** preserve all object versions. Do not delete markers/versions, rotate/recreate the key, or change lifecycle/retention as an ad-hoc rollback. Use the separate Records Management and key recovery procedure.
 
 Capture the exact old/new digest, plan, queue age/depth, DLQ count, recovered service state and outstanding jobs. If health cannot be established, remain paused and escalate to the named on-call owner.
+
+
+## Drain during a rolling change
+
+The image handles ECS SIGTERM cooperatively. A poll already in flight may
+consume a receive before returning; do not start input/model work for that
+receipt after shutdown is observed. Stop before new model/write work and
+before another conditional-write conflict retry. A confirmed result may
+still be acknowledged; an ambiguous write or failed acknowledgement is
+resolved on natural redelivery. Do not grant visibility-change or result
+read permissions for drain and do not purge the queue. The stop timeout is
+not a guarantee an in-flight SDK call will finish.
+
+Before promotion, measure stop-window/visibility behavior, attempts consumed
+by interrupted receipts, oldest-job age, and any DLQ growth during a
+controlled authorized rollout. An offline SIGTERM probe proves dispatch
+boundaries, not the live scheduler or retry timing.
