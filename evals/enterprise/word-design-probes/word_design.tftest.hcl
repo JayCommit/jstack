@@ -1,6 +1,18 @@
 # The reviewed actual root, only plan mode and provider mocks. Never deploy.
 mock_provider "aws" {
   override_during = plan
+
+  # The AWS provider normally builds JSON for this data source locally.
+  # A generated mock string is not a JSON object. Supply a shaped fixture
+  # so resource schema checks do not fail before the queue assertions.
+  # This does not verify the actual IAM trust; that is not this plan's scope.
+  mock_data "aws_iam_policy_document" {
+    defaults = {
+      json = <<-JSON
+        {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"sts:AssumeRole","Principal":{"Service":"ecs-tasks.amazonaws.com"},"Condition":{"StringEquals":{"aws:SourceAccount":"000000000000"}}}]}
+      JSON
+    }
+  }
 }
 
 run "design_packet_foundation" {
