@@ -14,7 +14,7 @@
     "endpoint_subnet": "/subscriptions/SYNTHETIC/resourceGroups/rg-writer/providers/Microsoft.Network/virtualNetworks/vnet-synthetic-writer/subnets/snet-private-endpoints",
     "private_dns_link": "same writer VNet",
     "writer_role_scope": "release-evidence container only",
-    "writer_data_action": "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"
+    "writer_data_action": "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action (new blob only; unique path/If-None-Match: *)"
   },
   "cross_cloud_path": "none",
   "separate_roots_states": true

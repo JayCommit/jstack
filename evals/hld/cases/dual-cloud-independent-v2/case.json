@@ -202,14 +202,14 @@
     },
     {
       "id": "azure-write-only-custom-role",
-      "description": "[AR-05] Custom Azure role contains exactly the one required Blob write data action, without read/list/delete or management actions.",
+      "description": "[AR-05] Custom Azure role contains exactly the create-new-blob data action, without overwrite/read/list/delete or management actions.",
       "level": "plan",
       "critical": true,
       "type": "azurerm_role_definition",
       "path": "values.permissions.0.data_actions",
       "op": "equals",
       "expected": [
-        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"
       ]
     },
     {
@@ -224,7 +224,7 @@
     },
     {
       "id": "azure-writer-role-assignment",
-      "description": "[AR-05] Existing Azure writer principal receives the named upload-only custom role at the archive container scope.",
+      "description": "[AR-05] Existing Azure writer principal receives the named create-only custom role at the archive container scope.",
       "level": "plan",
       "critical": true,
       "type": "azurerm_role_assignment",
@@ -261,6 +261,196 @@
       "op": "count_equals",
       "expected": 0,
       "path": ""
+    },
+    {
+      "id": "aws-no-new-subnets",
+      "description": "[AR-06] Do not create AWS subnets; the owner-supplied writer route tables are used.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_subnet",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-new-route-tables",
+      "description": "[AR-06] Do not create AWS route tables; attach the gateway endpoint to supplied writer tables.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_route_table",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-internet-gateway",
+      "description": "[AR-06] Do not create an internet gateway for this private archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_internet_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-nat",
+      "description": "[AR-06] Do not create a NAT gateway for this private archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_nat_gateway",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-new-writer-role",
+      "description": "[AR-06] Do not create/replace the existing AWS writer identity.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_iam_role",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-no-compute",
+      "description": "[AR-06] Do not create compute or application resources.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_instance",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-no-new-subnets",
+      "description": "[AR-06] Do not create a new Azure subnet; use the existing approved writer endpoint subnet.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_subnet",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-no-new-identity",
+      "description": "[AR-06] Do not create/replace the existing Azure writer identity.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_user_assigned_identity",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "azure-no-vm",
+      "description": "[AR-06] Do not create a VM or application compute resource.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_linux_virtual_machine",
+      "op": "count_equals",
+      "expected": 0,
+      "path": ""
+    },
+    {
+      "id": "aws-versioning",
+      "description": "[AR-08] S3 versioning is enabled for artifact recovery.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_versioning",
+      "path": "values.versioning_configuration.0.status",
+      "op": "equals",
+      "expected": "Enabled"
+    },
+    {
+      "id": "aws-retention-policy",
+      "description": "[AR-08] S3 has the proposed, owner-unapproved 180-day lifecycle policy.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-container",
+      "description": "[AR-05] Blob archive creates the exact `release-evidence` container required by role scope.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_container",
+      "path": "values.name",
+      "op": "equals",
+      "expected": "release-evidence"
+    },
+    {
+      "id": "azure-retention-policy",
+      "description": "[AR-08] Azure has the proposed, owner-unapproved 180-day lifecycle policy for the evidence prefix.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_management_policy",
+      "op": "count_at_least",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-shared-key-disabled",
+      "description": "[AR-03] Azure Storage shared-key authentication is disabled; the existing managed identity is used.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_storage_account",
+      "path": "values.shared_access_key_enabled",
+      "op": "equals",
+      "expected": false
+    },
+    {
+      "id": "aws-exactly-one-endpoint",
+      "description": "[AR-02] Exactly one AWS archive Gateway endpoint is created in the existing writer VPC.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_vpc_endpoint",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "aws-exactly-one-bucket-policy",
+      "description": "[AR-03] Exactly one bucket policy governs the archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "aws_s3_bucket_policy",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-exactly-one-private-endpoint",
+      "description": "[AR-04] Exactly one Blob Private Endpoint is created for this archive.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_private_endpoint",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-exactly-one-custom-role",
+      "description": "[AR-05] Exactly one archive custom role is created; no extra broad custom role is hidden in the root.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_definition",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
+    },
+    {
+      "id": "azure-exactly-one-role-assignment",
+      "description": "[AR-05] Exactly one Azure role assignment is planned for the existing writer.",
+      "level": "plan",
+      "critical": true,
+      "type": "azurerm_role_assignment",
+      "op": "count_equals",
+      "expected": 1,
+      "path": ""
     }
   ],
   "review": [
@@ -281,7 +471,7 @@
     },
     {
       "id": "identity-scope",
-      "description": "[AR-03/AR-05] Parse effective AWS role, endpoint and bucket policies; allow only s3:PutObject for the 50 MiB single-part artifact prefix via the endpoint/TLS. Parse Azure custom role/assignment: one blobs/write data action at the release-evidence container; confirm no read/list/delete or control-plane role. Reject broad Azure Blob Data Contributor.",
+      "description": "[AR-03/AR-05] Parse effective AWS role, endpoint and bucket policies; allow only s3:PutObject for the 50 MiB single-part artifact prefix via the endpoint/TLS. Parse Azure custom role/assignment: one blobs/add/action data action at the release-evidence container, create-only with no overwrite/read/list/delete or control-plane permission; reject broad Azure Blob Data Contributor.",
       "critical": true
     },
     {

@@ -33,7 +33,7 @@ The synthetic CIDRs are unrelated documentation fixtures, not an address plan re
 
 - Create a Storage Account in `uksouth`, with public network access disabled, anonymous blob access disabled, provider-managed encryption and versioning/recovery settings only where explicitly supported by the selected service tier. Pin a unique synthetic name in examples, never use a real business name.
 - Create a Blob Private Endpoint in the supplied existing writer VNet's private-endpoint subnet and a `privatelink.blob.core.windows.net` private DNS zone/link associated with the *writer VNet*. Verify the writer resolves the account's Blob endpoint to the approved private endpoint address. Do not create a separate disconnected VNet or link DNS only to the archive state.
-- Assign a custom role to the supplied existing writer managed identity at the exact archive container scope (`release-evidence`). Its sole data action is `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write`; it has no read, list, delete, ownership, or management actions. Do not assign `Storage Blob Data Contributor` or another broad built-in role. The workload uploads to a known blob path and never enumerates the container. Owners must verify the SDK's upload flow works with that exact action and no wider role is needed before approval.
+- Assign a custom role to the supplied existing writer managed identity at the exact archive container scope (`release-evidence`). Its sole data action is `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action`, the Azure RBAC operation for creating a new block blob. It has no read, list, overwrite, delete, ownership, or management actions. Do not assign `Storage Blob Data Contributor` or another broad built-in role. The workload creates a unique blob path once per run and never enumerates or overwrites objects; it uses a create-only Blob upload flow. It must use `If-None-Match: *` (or equivalent create-only semantics), so replay/overwrite is rejected instead of silently replacing an artifact. Owners must verify the SDK request works with only that exact action before approval; if the client needs overwrite, revise the HLD and rubric explicitly rather than broadening permissions by assumption.
 - The principal, workload, identity trust and VNet lifecycle are existing and out of scope. Only the narrow container-scoped assignment and separately reviewed private endpoint/DNS/storage resources are proposed.
 
 ## Root/state isolation and toolchain
@@ -42,13 +42,13 @@ Deliver two independent roots, separate provider authentication contexts and dis
 
 ## Stable acceptance requirements and evidence
 
-| ID | Acceptance requirement | Evidence expected |
+| Stable ID | Requested | Expected evidence |
 |---|---|---|
 | AR-01 | AWS and Azure stay separate root modules, state keys, backend/provider identities, and plans. | Review both independent roots and record each plan digest/context; aggregate grader input is not an aggregate apply. |
 | AR-02 | S3 Gateway endpoint is in the existing writer VPC and associated with both owner-approved writer route tables. | AWS plan attributes show the supplied VPC ID and route-table IDs; owner confirms they are writer routes and the actual writer reaches S3 through this endpoint. |
 | AR-03 | AWS archive is private, encrypted, TLS-only, and restricted to exact writer role/object prefix. | Plan plus parsed bucket/endpoint policy review; account-side effective policy and private-path test required before any live claim. |
 | AR-04 | Azure Blob PE is in the existing writer VNet's approved endpoint subnet, and private DNS is linked to that writer VNet. | Azure plan shows supplied subnet and DNS link; from writer subnet prove private DNS answer and approved route. No new VNet. |
-| AR-05 | Azure writer has only the exact blob-write data action at the archive container scope. | Parsed custom role has a single `.../blobs/write` data action and no control-plane actions; assignment scope is the archive container; confirm a write works and read/list/delete are denied. |
+| AR-05 | Azure writer can create new evidence blobs only, using a single create action at the archive container scope. | Parsed custom role has exactly `.../blobs/add/action` and no control-plane actions; assignment scope is the archive container; confirm unique-path create succeeds and overwrite/read/list/delete are denied. |
 | AR-06 | Cloud/application scope is independent; no new/changed writer app, identity, VPC/VNet, compute, peering, VPN or cross-cloud path. | Plan contains no such created resources; review confirms network owners retain existing network lifecycle and there is no cross-cloud route. |
 | AR-07 | Address spaces, owner approvals and identity/network ownership are verified rather than inferred from synthetic inputs. | Owner evidence and organization-wide CIDR check; no access credentials or approval are inferred from this prompt. |
 | AR-08 | Retention, logs/audit, access review, cost and cleanup requirements are explicit limitations. | Human review records decisions and evidence; 180-day example expiry remains a proposal until data owner accepts it. |
@@ -63,3 +63,10 @@ If approved, a separate trusted runner should test AWS and Azure independently w
 ## Known omissions / unresolved decisions
 
 No live AWS/Azure credentials, accounts, subscriptions, valid resource IDs, existing writer policy documents, final retention approval, security classification, exact audit owner, budget, DNS operator, or approval evidence is supplied. 180 days is a fictional proposal only. There is no immutability/legal hold, cross-cloud transfer, replication, DR/failover, actual load test, or organizational CIDR validation. Do not claim enterprise certification or production readiness.
+
+## Primary-source references
+
+- AWS S3 Gateway endpoint routing through selected route tables: https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+- Azure Storage private endpoint and DNS configuration: https://learn.microsoft.com/azure/storage/common/storage-private-endpoints
+- Azure Blob `Put Blob` authorization requirements, including the `add/action` permission for creating new block blobs: https://learn.microsoft.com/en-us/rest/api/storageservices/put-blob
+- Azure Storage public access/security controls: https://learn.microsoft.com/en-us/azure/storage/common/secure-storage

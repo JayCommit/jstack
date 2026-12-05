@@ -16,7 +16,8 @@
             "route_table_ids": [
               "rtb-synthetic-unrelated"
             ],
-            "vpc_id": "vpc-synthetic-unrelated-archive"
+            "vpc_id": "vpc-synthetic-unrelated-archive",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"OnlyApprovedWriterPrefix\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/synthetic-existing-writer\"},\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\"}]}"
           }
         },
         {
@@ -50,7 +51,7 @@
           "provider_name": "registry.terraform.io/hashicorp/aws",
           "values": {
             "bucket": "synthetic-evidence-archive",
-            "policy": "<synthetic-policy-fixture>"
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"AllowOnlyExistingWriterViaApprovedEndpoint\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/synthetic-existing-writer\"},\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Condition\":{\"StringEquals\":{\"aws:SourceVpce\":\"vpce-synthetic-writer-archive\"},\"Bool\":{\"aws:SecureTransport\":\"true\"}}},{\"Sid\":\"DenyInsecureWriterRequests\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Sid\":\"DenyWriterOutsideApprovedEndpoint\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpce\":\"vpce-synthetic-writer-archive\"}}},{\"Sid\":\"DenyOtherPrincipals\",\"Effect\":\"Deny\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::synthetic-evidence-archive/release-evidence/*\",\"Principal\":\"*\",\"Condition\":{\"ArnNotEquals\":{\"aws:PrincipalArn\":\"arn:aws:iam::111122223333:role/synthetic-existing-writer\"}}}]}"
           }
         },
         {
@@ -74,7 +75,8 @@
             "name": "syntheticevidence",
             "public_network_access_enabled": true,
             "allow_nested_items_to_be_public": false,
-            "location": "uksouth"
+            "location": "uksouth",
+            "shared_access_key_enabled": true
           }
         },
         {
