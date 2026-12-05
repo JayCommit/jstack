@@ -19,6 +19,11 @@ observations that only exist after Azure resources have been created.
   connected/on-prem networks; a distinct number only prevents overlap between
   these two equally sized subnets. If names are occupied, CIDRs overlap, or
   ownership is unclear, stop and resolve it before planning a create.
+- Confirm the VNet owner does not also manage its subnets inline in a separate
+  `azurerm_virtual_network` configuration. AzureRM [documents standalone
+  subnet resources and inline VNet subnets as mutually conflicting management
+  models](https://registry.terraform.io/providers/hashicorp/azurerm/4.9.0/docs/resources/virtual_network);
+  coordinate ownership with the network stack before adding subnet resources.
 - Decide and approve the topology before apply: the Bastion may be in the same
   VNet or in a separately connected hub VNet. Confirm the already-approved
   peering/routing/firewall path, if needed, and its direction and effective
