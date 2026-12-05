@@ -12,7 +12,31 @@ Map environment isolation, owners, and account trust before drawing cross-accoun
 
 Distinguish human federation from service/workload identity; specify each principal's required operations, resources, and conditions rather than suggesting a shared administrator credential. Assess cross-account trust and resource access together. Keep secrets out of diagrams, examples, and reports. [IAM security guidance](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
 
+### Private S3 operation contracts
+
+For a bucket reached through a gateway endpoint, check the intersection of the
+actual route, endpoint policy, identity policy and bucket policy. An allow on
+one prefix does not prove inherited permissions cannot allow another operation.
+Trace the effective result for the same principal on the intended key, a
+neighbouring prefix, and an alternate endpoint or public path. Test bucket-level
+list separately from object read/write/delete. If the HLD requires guaranteed
+denial, use a reviewed explicit safeguard (or require evidence of the
+pre-existing guard); an absence of an allow in the new code is not a deny.
+Keep the platform operator's version recovery and policy recovery reachable
+without giving application identities that exception. Do not apply a policy
+that would lock out its designated operator.
+
+For a reusable bucket module, trace the policy value through the **exact
+released module's resource creation condition**. Passing a policy document
+does not prove it is attached: check enable flags, ownership mode and the
+resulting policy resource in the plan. Check uploads against the intended
+bucket encryption/ownership contract rather than inventing client headers.
+Sources: [S3 VPC endpoint bucket policies](https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html),
+[IAM evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html).
+
+
 ## Failure and data behavior
+
 
 - Trace how an AZ failure affects compute, network paths, state, and dependencies together. A multi-AZ label on one component does not prove workload continuity or regional recovery. [AWS Availability Zone boundaries](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html)
 - Name the exact RDS deployment pattern before asserting failover or read scaling. A Multi-AZ DB instance standby and a Multi-AZ DB cluster have different read-serving behavior. Verify engine, Region, and deployment support when material. [RDS Multi-AZ configurations](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html)

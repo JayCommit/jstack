@@ -1,5 +1,7 @@
 # Word-to-Terraform pilot: first results
 
+This report covers the [original storage-only fixtures at `c93701b`](https://github.com/JayCommit/jstack/tree/c93701b17e23f14292a4e6dcdf4dceb87a85f172/evals/enterprise), not the expanded enterprise projects.
+
 **3 Word briefs → 6 Terraform projects → compare actual files and checks.**
 This is a first quality check, not evidence that the skill saves enterprise
 teams time yet. No project earned a verified Terraform provider-plan or

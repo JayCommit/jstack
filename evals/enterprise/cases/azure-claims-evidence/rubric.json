@@ -1,11 +1,11 @@
 {
-  "title": "Private claims evidence",
+  "title": "Claims evidence processing platform",
   "target": "azure",
   "checks": {
-    "boundaries": "Use the existing VNet, endpoint subnet and owner-managed DNS; no historic migration or new app.",
-    "private-access": "Normal Blob hostname uses the intended private endpoint; public access, anonymous access and shared keys disabled.",
-    "access": "Separate container-scoped writer and reader operations; do not grant deletion or broader account/subscription rights.",
-    "recovery": "Version/recovery design with a documented retention approval gate; no unapproved automatic expiry.",
-    "handoff": "AVM-first with reasoned fallback, useful example inputs and allowed/denied and operational checks."
+    "boundaries": "New workload spoke with approved hub relationship and owner DNS, no replacement hub or legacy migration; private hardened Linux VM with a credible Bastion and login path.",
+    "private-access": "Complete Container Apps job, private registry, queue, Blob and Azure OpenAI workflow; trace private bootstrap and each caller's DNS, routes, endpoint and key/public-access boundary.",
+    "access": "Separate submitter, registry pull/publish, job, analyst and infrastructure permissions; scope inference, queue and Blob operations; prove intended and denied data access without shared keys or a VM data role.",
+    "recovery": "Working synthetic sample, application source/build, duplicate/retry/fail behavior, backlog/error signals, model region/quota, version recovery and rollback with no unapproved expiry.",
+    "handoff": "Root, usable typed synthetic inputs, exact reviewed AVM-first choices or native fallback, actual check evidence and an ordered owner/runbook for publish, submit, denied tests and teardown."
   }
 }

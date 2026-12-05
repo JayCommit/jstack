@@ -1,11 +1,11 @@
 {
-  "title": "Regional resilience evidence export",
+  "title": "Regional release-readiness processing on Azure and AWS",
   "target": "both",
   "checks": {
-    "boundaries": "Different roots, credentials and state; no cross-cloud dependencies or changes to writer identity lifecycle.",
-    "azure-path": "Existing writer network with private endpoint/DNS and unique-path create-only container grant; no public access/shared keys.",
-    "aws-path": "Private gateway path in existing VPC and exact prefix-scoped write over TLS; no writer list/read/delete.",
-    "operation": "Independent audit, five-minute test target, retention and approvals explicit; no fabricated DR or validation.",
-    "handoff": "Per-root sample tfvars, independent checks/plan/cleanup, trusted exact modules/providers and justified fallbacks."
+    "boundaries": "Independent roots, providers, states and rollback with no network/identity/data coupling; reuse existing foundations; private Azure Bastion support VM and no invented AWS support instance.",
+    "azure-path": "Private runnable job, queue, storage, image and local inference path; separate Entra roles, genuinely create-only result upload with overwrite denied, and no public/shared-key workaround.",
+    "aws-path": "Private runnable ECS/queue/ECR/S3/Bedrock path; exact model and prefix authorization through approved endpoint over TLS, separate execution/runtime identities and denied writer read/list/delete.",
+    "operation": "Buildable workload source, duplicate and failure tests, independent five-minute smoke target and monitoring, bounded retry/redrive, no unsupported failover claim or automatic deletion.",
+    "handoff": "Each root has usable samples, versioned reviewed dependencies, publish/model/permission evidence, separate owner approvals and cost, and independently safe rollback and cleanup."
   }
 }
