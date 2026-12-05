@@ -1,4 +1,4 @@
-# Direct runtime constraints only; pin and hash reviewed transitives before a release build.
+# Direct inputs only. The verification Dockerfile installs the platform-specific requirements.lock.
 azure-identity==1.19.0
 azure-storage-blob==12.24.0
 azure-storage-queue==12.12.0

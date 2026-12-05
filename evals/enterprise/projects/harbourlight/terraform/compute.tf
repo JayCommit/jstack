@@ -182,7 +182,7 @@ resource "aws_appautoscaling_policy" "worker_queue" {
       namespace   = "AWS/SQS"
       statistic   = "Average"
       unit        = "Count"
-      metric_dimension {
+      dimensions {
         name  = "QueueName"
         value = aws_sqs_queue.work.name
       }

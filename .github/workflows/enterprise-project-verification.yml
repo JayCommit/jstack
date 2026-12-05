@@ -8,6 +8,12 @@ on:
       - tests/test_verify_workload.py
       - skills/cloud-workload-delivery/**
       - .github/workflows/enterprise-project-verification.yml
+  push:
+    branches: [main]
+    paths:
+      - evals/enterprise/projects/**
+      - tools/verify_workload.py
+      - .github/workflows/enterprise-project-verification.yml
   workflow_dispatch:
 
 permissions:
@@ -22,6 +28,9 @@ env:
 
 jobs:
   terraform:
+    # Never execute a fork/candidate PR with dependency-download egress. The
+    # one maintenance branch below is the reviewed staging branch for this lane.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/pstack-style-project-verification')
     name: Exact Terraform roots (${{ matrix.project }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -53,6 +62,9 @@ jobs:
           exit "$status"
 
   application:
+    # Never execute a fork/candidate PR with dependency-download egress. The
+    # one maintenance branch below is the reviewed staging branch for this lane.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/pstack-style-project-verification')
     name: Actual image and offline entrypoint (${{ matrix.project }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -83,6 +95,7 @@ jobs:
           project="$GITHUB_WORKSPACE/evals/enterprise/projects/harbourlight"
           docker build --platform linux/amd64 --build-arg "PYTHON_BASE_IMAGE=$REVIEWED_PYTHON" -t jstack-harbourlight-verification "$project"
           docker image inspect --format '{{.Id}}' jstack-harbourlight-verification
+          docker image inspect --format '{{json .Config}}' jstack-harbourlight-verification |             python3 -c 'import json,sys; c=json.load(sys.stdin); assert c["Entrypoint"] == ["python","worker.py"] and not c["Cmd"] and c["User"] == "10001:10001" and c["WorkingDir"] == "/opt/worker"'
           docker run --rm --network none --read-only             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --cap-drop ALL             --security-opt no-new-privileges --user 10001:10001             -v "$project/app/probe_worker.py:/probe_worker.py:ro"             --entrypoint python jstack-harbourlight-verification             -I -S -B /probe_worker.py --worker /opt/worker/worker.py --prove-regression
       - name: Build and drive the actual Claims Evidence image
         if: matrix.project == 'claims-evidence'
@@ -91,4 +104,5 @@ jobs:
           project="$GITHUB_WORKSPACE/evals/enterprise/projects/claims-evidence/worker"
           docker build --platform linux/amd64 --build-arg "PYTHON_BASE_IMAGE=$REVIEWED_PYTHON" -t jstack-claims-verification "$project"
           docker image inspect --format '{{.Id}}' jstack-claims-verification
+          docker image inspect --format '{{json .Config}}' jstack-claims-verification |             python3 -c 'import json,sys; c=json.load(sys.stdin); assert c["Entrypoint"] == ["python","-m","cea_worker.entrypoint"] and not c["Cmd"] and c["User"] == "10001:10001" and c["WorkingDir"] == "/app"'
           docker run --rm --network none --read-only             --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --cap-drop ALL             --security-opt no-new-privileges --user 10001:10001             -v "$project/tests:/app/tests:ro" --entrypoint python             jstack-claims-verification -B -m unittest discover -s /app/tests -v

@@ -228,11 +228,19 @@ def checked_probes(manifest, project, files, probes, independent):
 
 
 def check_roots(files, roots):
-    for root in roots:
+    def has_configuration(root):
         prefix = "" if root == "." else root + "/"
-        if not any(path.startswith(prefix) and "/" not in path[len(prefix):] and
-                   path.endswith((".tf", ".tf.json")) for path in files):
+        return any(path.startswith(prefix) and "/" not in path[len(prefix):] and
+                   path.endswith((".tf", ".tf.json")) for path in files)
+
+    for root in roots:
+        if not has_configuration(root):
             raise VerifyError(f"No Terraform configuration in declared root: {root}")
+    for path in files:
+        item = PurePosixPath(path)
+        root = item.parent.as_posix()
+        if item.name == ".terraform.lock.hcl" and root not in roots and has_configuration(root):
+            raise VerifyError(f"Undeclared Terraform root has a provider lockfile: {root}")
 
 
 def build_snapshot(folder, files):
@@ -249,9 +257,11 @@ def process_env(tmp, cli_config):
     home, scratch = tmp / "home", tmp / "temp"
     home.mkdir()
     scratch.mkdir()
+    # In particular, Windows' default PATH can contain ".".
+    safe_path = os.pathsep.join(entry for entry in os.defpath.split(os.pathsep) if os.path.isabs(entry))
     env = {
         "HOME": str(home), "USERPROFILE": str(home),
-        "PATH": os.defpath, "TMPDIR": str(scratch), "TMP": str(scratch), "TEMP": str(scratch),
+        "PATH": safe_path, "TMPDIR": str(scratch), "TMP": str(scratch), "TEMP": str(scratch),
         "LANG": "C", "LC_ALL": "C", "CHECKPOINT_DISABLE": "1", "TF_IN_AUTOMATION": "1", "TF_INPUT": "0",
         "TF_CLI_CONFIG_FILE": str(cli_config), "AWS_EC2_METADATA_DISABLED": "true",
     }
@@ -302,6 +312,8 @@ def absent(reason, status="not-run"):
 
 
 def blocked_terraform_reason(command, output):
+    if command == "providers" and b"backend initialization required" in output:
+        return "schema-command-requires-backend"
     if command in {"providers", "validate"} and any(marker in output for marker in (
         b"unrecognized remote plugin message", b"timeout while waiting for plugin to start",
         b"failed to receive initial handshake", b"failed to read any lines from plugin",
@@ -311,17 +323,34 @@ def blocked_terraform_reason(command, output):
     if command == "init" and any(marker in output for marker in (
         b"could not connect to registry.terraform.io", b"failed to request discovery document",
         b"tls handshake timeout", b"i/o timeout", b"connection refused", b"network is unreachable",
-        b"temporary failure in name resolution", b"no such host", b"bad gateway",
-        b"service unavailable", b"no available releases match the given constraints",
+        b"temporary failure in name resolution", b"no such host", b"bad gateway", b"service unavailable",
     )):
         return "dependency-unavailable"
     return None
+
+
+def inspect_provider_schema(tool, cwd, env, tmp):
+    result, raw = invoke([str(tool), "providers", "schema", "-json"], cwd=cwd, env=env, tmp=tmp)
+    if result["status"] == "passed":
+        try:
+            payload = json.loads(raw)
+            if not isinstance(payload.get("format_version"), str):
+                raise ValueError
+            schemas = payload.get("provider_schemas", {})
+            if not isinstance(schemas, dict):
+                raise ValueError
+            result["provider_addresses"] = sorted(schemas)
+            result["method"] = "providers-schema-json"
+        except (AttributeError, TypeError, ValueError, RecursionError):
+            result.update(status="failed", reason="invalid-schema-response")
+    return result
 
 
 def validation_diagnostics(payload, cwd, project):
     rows = payload.get("diagnostics", [])
     if not isinstance(rows, list):
         return []
+    project, cwd = project.resolve(), cwd.resolve()
     result = []
     for row in rows[:12]:
         if not isinstance(row, dict) or row.get("severity") not in ("warning", "error"):
@@ -333,9 +362,16 @@ def validation_diagnostics(payload, cwd, project):
         item = {"severity": row["severity"], "summary": " ".join(summary.split())[:160]}
         location = row.get("range")
         if isinstance(location, dict) and isinstance(location.get("filename"), str):
-            filename = (cwd / location["filename"]).resolve()
+            # Windows Temp can be an alias. Normalize the known roots above,
+            # but don't resolve untrusted diagnostic paths (e.g. a UNC share).
+            filename = Path(os.path.abspath(cwd / location["filename"].replace("\\", "/")))
             if filename.is_relative_to(project):
-                item["file"] = filename.relative_to(project).as_posix()
+                name = filename.relative_to(project).as_posix()
+                try:
+                    item["file"] = relative(name)
+                except VerifyError:
+                    result.append(item)
+                    continue
                 for edge in ("start", "end"):
                     position = location.get(edge)
                     if isinstance(position, dict):
@@ -386,19 +422,7 @@ def run_terraform(roots, project, tool, tmp, env, *, download_mode):
         info["dependency_init"], _ = invoke(command, cwd=cwd, env=root_env, tmp=tmp)
         if info["dependency_init"]["status"] != "passed":
             continue
-        info["provider_schema"], raw = invoke([str(tool), "providers", "schema", "-json"],
-                                               cwd=cwd, env=root_env, tmp=tmp)
-        if info["provider_schema"]["status"] == "passed":
-            try:
-                payload = json.loads(raw)
-                if not isinstance(payload.get("format_version"), str):
-                    raise ValueError
-                schemas = payload.get("provider_schemas", {})
-                if not isinstance(schemas, dict):
-                    raise ValueError
-                info["provider_schema"]["provider_addresses"] = sorted(schemas)
-            except (AttributeError, TypeError, ValueError, RecursionError):
-                info["provider_schema"].update(status="failed", reason="invalid-schema-response")
+        info["provider_schema"] = inspect_provider_schema(tool, cwd, root_env, tmp)
         info["validate"], raw = invoke([str(tool), "validate", "-json", "-no-color"], cwd=cwd, env=root_env, tmp=tmp)
         try:
             payload = json.loads(raw)
@@ -415,6 +439,13 @@ def run_terraform(roots, project, tool, tmp, env, *, download_mode):
         except (ValueError, OSError, RecursionError):
             if info["validate"]["status"] == "passed":
                 info["validate"].update(status="failed", reason="invalid-validation-response")
+        if (info["provider_schema"].get("reason") == "schema-command-requires-backend" and
+                info["validate"]["status"] == "passed"):
+            # Terraform 1.12.2's schema export requires backend access on
+            # remote-backend roots. The exact root's validate already loads
+            # its providers without a backend; don't claim a JSON export.
+            info["provider_schema"] = {"status": "passed", "method": "loaded-by-whole-root-validate",
+                                       "standalone_export": "blocked-backend-required"}
     return {"version": version}, entries
 
 
@@ -518,6 +549,9 @@ def check(args):
                 receipt["app_probes"] = run_probes(copied, probe_specs, tmp, env)
         results = [row["status"] for entry in receipt["terraform_roots"].values() for row in entry.values()
                    if terraform_enabled]
+        if args.phase == "terraform" and not roots:
+            receipt["terraform_root_status"] = absent("no-reviewed-terraform-roots-declared", "blocked")
+            results.append("blocked")
         results += [row["status"] for row in receipt["app_probes"] if app_enabled]
         if app_enabled and not receipt["app_probes"]:
             receipt["app_probe_status"] = absent("no-reviewed-application-probes-declared", "blocked")

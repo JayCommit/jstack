@@ -21,7 +21,9 @@ production approval, or a general benchmark result for the skills.
 2. **Check without execution first.** A hash mismatch ends the run.
 3. **Run with an explicit reviewed input in an isolated runner** with no
    cloud credentials, metadata access or customer data. The repo's workflow
-   does this for named source trees only. Application checks run without
+   does this for named source trees only. Fork and unrelated PR workflows do
+   not execute these jobs; the same-repo verification branch, reviewed main
+   changes and a deliberate manual run are the entry paths. Application checks run without
    network; the Terraform job explicitly allows reviewed public dependency
    downloads and disables the backend. There is no target plan or apply.
 
@@ -49,7 +51,7 @@ to a production-readiness verdict.
 | --- | --- | --- |
 | Infrastructure | Signed provider files used through the real per-root locks; Terraform parses, loads the exact provider schema, and validates every root | Account-specific plan, regional capacity, Azure RBAC or AWS IAM enforcement |
 | Worker | Real workload entry runs through controlled cloud SDK fakes. An allowed write commits before acknowledgement; denial, replay and conflict exercise the expected safe outcomes. The AWS historical forbidden HEAD regression must be rejected | Real app startup against private DNS, provider APIs, quotas or live identity |
-| Image | Actual reviewed Dockerfile builds with a pinned base; non-root container runs the same probe without network | Registry publication, cloud runtime injection or assignment, operational load, recovery or production authorization |
+| Image | Actual reviewed Dockerfile builds with a pinned base; image metadata matches the workload entrypoint and non-root user; the image runs its workload code through the same probe without network | Registry publication, cloud runtime injection or assignment, operational load, recovery or production authorization |
 
 An author does not sign off their own result. For a new generated candidate,
 use independently written reviewed probes outside the candidate tree, bind

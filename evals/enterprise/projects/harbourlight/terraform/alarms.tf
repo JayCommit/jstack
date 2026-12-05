@@ -37,7 +37,7 @@ resource "aws_cloudwatch_metric_alarm" "queue_age" {
   tags                = local.common_tags
 }
 
-resource "aws_cloudwatch_metric_filter" "model_throttled" {
+resource "aws_cloudwatch_log_metric_filter" "model_throttled" {
   name           = "${var.name_prefix}-model-throttled"
   log_group_name = aws_cloudwatch_log_group.worker.name
   pattern        = "{ $.state = \"model_throttled\" }"
@@ -49,7 +49,7 @@ resource "aws_cloudwatch_metric_filter" "model_throttled" {
   }
 }
 
-resource "aws_cloudwatch_metric_filter" "invalid_response" {
+resource "aws_cloudwatch_log_metric_filter" "invalid_response" {
   name           = "${var.name_prefix}-invalid-model-response"
   log_group_name = aws_cloudwatch_log_group.worker.name
   pattern        = "{ $.state = \"invalid_response\" }"
@@ -61,7 +61,7 @@ resource "aws_cloudwatch_metric_filter" "invalid_response" {
   }
 }
 
-resource "aws_cloudwatch_metric_filter" "application_failure" {
+resource "aws_cloudwatch_log_metric_filter" "application_failure" {
   name           = "${var.name_prefix}-application-failure"
   log_group_name = aws_cloudwatch_log_group.worker.name
   pattern        = "{ $.state = \"task_failure\" }"
@@ -73,7 +73,7 @@ resource "aws_cloudwatch_metric_filter" "application_failure" {
   }
 }
 
-resource "aws_cloudwatch_metric_filter" "poll_failure" {
+resource "aws_cloudwatch_log_metric_filter" "poll_failure" {
   name           = "${var.name_prefix}-poll-failure"
   log_group_name = aws_cloudwatch_log_group.worker.name
   pattern        = "{ $.state = \"poll_failure\" }"
@@ -85,7 +85,7 @@ resource "aws_cloudwatch_metric_filter" "poll_failure" {
   }
 }
 
-resource "aws_cloudwatch_metric_filter" "ecs_failure" {
+resource "aws_cloudwatch_log_metric_filter" "ecs_failure" {
   name           = "${var.name_prefix}-ecs-task-failure"
   log_group_name = aws_cloudwatch_log_group.worker.name
   pattern        = "{ $.state = \"ecs_task_failure\" }"

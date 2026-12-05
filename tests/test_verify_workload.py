@@ -226,9 +226,37 @@ class VerifyWorkloadTests(unittest.TestCase):
     def test_dead_plugin_and_unavailable_dependency_are_not_candidate_failures(self):
         self.assertEqual(verify.blocked_terraform_reason("providers", b"unrecognized remote plugin message"),
                          "provider-plugin-could-not-start")
+        self.assertEqual(verify.blocked_terraform_reason("providers", b"backend initialization required"),
+                         "schema-command-requires-backend")
         self.assertEqual(verify.blocked_terraform_reason("init", b"no such host"), "dependency-unavailable")
         self.assertIsNone(verify.blocked_terraform_reason("init", b"the dependency lock file is inconsistent"))
         self.assertIsNone(verify.blocked_terraform_reason("validate", b"unsupported argument"))
+
+    def test_missing_backend_does_not_trigger_a_backend_init_or_fake_schema_export(self):
+        tool = self.folder / "approved-terraform"
+        work = self.folder / "tool-work"
+        work.mkdir()
+        calls = []
+
+        def inv(args, **kwargs):
+            calls.append(args[1:])
+            responses = {
+                "version": b'{"terraform_version":"1.12.2"}',
+                "validate": b'{"valid":true,"error_count":0}',
+            }
+            if args[1] == "providers":
+                return {"status": "blocked", "reason": "schema-command-requires-backend"}, b""
+            return {"status": "passed"}, responses.get(args[1], b"")
+
+        with patch.object(verify, "invoke", side_effect=inv):
+            _, roots = verify.run_terraform(["infra"], self.project, tool, work, {},
+                                            download_mode="provider-mirror")
+        self.assertEqual(roots["infra"]["provider_schema"], {
+            "status": "passed", "method": "loaded-by-whole-root-validate",
+            "standalone_export": "blocked-backend-required",
+        })
+        self.assertEqual([args for args in calls if args[0] == "init"],
+                         [["init", "-input=false", "-backend=false", "-lockfile=readonly", "-no-color"]])
 
     def test_validation_diagnostics_omit_values_and_external_paths(self):
         payload = {"diagnostics": [{
@@ -239,7 +267,9 @@ class VerifyWorkloadTests(unittest.TestCase):
             "severity": "warning", "summary": "Unknown option",
             "range": {"filename": str(self.folder / "outside.tf"), "start": {"line": 9, "column": 7}}
         }]}
-        self.assertEqual(verify.validation_diagnostics(payload, self.project / "infra", self.project), [
+        # Exercise an uncanonical project prefix, as with Windows Temp aliases.
+        self.assertEqual(verify.validation_diagnostics(payload, self.project / "infra",
+                                                       self.project / "infra" / ".."), [
             {"severity": "error", "summary": "Unsupported argument",
              "file": "infra/main.tf", "start": {"line": 4, "column": 3}},
             {"severity": "warning", "summary": "Unknown option"},
@@ -250,6 +280,22 @@ class VerifyWorkloadTests(unittest.TestCase):
         self.approve()
         self.assertEqual(self.cli("--execute-reviewed", "--phase", "app").returncode, 1)
         self.assertEqual(self.report()["app_probe_status"]["status"], "blocked")
+
+    def test_an_undeclared_locked_root_is_not_silently_omitted(self):
+        self.write("unreviewed/main.tf", "terraform {}\n")
+        self.write("unreviewed/.terraform.lock.hcl", "# Terraform root lock\n")
+        self.approve()
+        result = self.cli()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Undeclared Terraform root", result.stderr)
+        self.assertFalse(self.receipt.exists())
+
+    def test_explicit_terraform_phase_without_reviewed_roots_is_blocked(self):
+        (self.project / "infra/.terraform.lock.hcl").unlink()
+        self.manifest_data["terraform_roots"] = []
+        self.approve()
+        self.assertEqual(self.cli("--execute-reviewed", "--phase", "terraform").returncode, 1)
+        self.assertEqual(self.report()["terraform_root_status"]["status"], "blocked")
 
 
 if __name__ == "__main__":
