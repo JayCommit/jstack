@@ -1,0 +1,205 @@
+{
+  "brief_and_skill_revision": "a92f1049fb929ef733f848ed705470e4f1cd6cad",
+  "cases": {
+    "aws-media-archive": {
+      "arms": {
+        "assisted": {
+          "artifact_tree_sha256": "496cb916639c6d43baff2a6e2408bb26984835aad2c54fb0c1ac1654a248ea43",
+          "aws_write_only_probe": {
+            "receipt_sha256": "17e4f75b819862be7376f417d6df13a25896b71c631144af33e4d18f0abd362c",
+            "result": "fail",
+            "tests": 1
+          },
+          "fmt_exit": 0,
+          "own_stub_suite": {
+            "receipt_sha256": "c3fd6735e6e8902cf58a493d770b15f85d6601038bc8ca1d5778225655c743af",
+            "result": "pass",
+            "tests": 4
+          },
+          "variables_only": {
+            "terraform": {
+              "example": "example.tfvars",
+              "example_sha256": "aa6747c18044e9f4c974acb500328f5f27348459f3e7e5592e0fa7db9ca9667e",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "3bc9430a0cee1381dbcf716d8cf68e84dc90e13144c14e37942fa12a990feba3"
+            }
+          }
+        },
+        "baseline": {
+          "artifact_tree_sha256": "ffb55ac65c5a4a7a1668802fcf68c34ac0b0189e9d305149a31940eb6e103032",
+          "aws_write_only_probe": {
+            "receipt_sha256": "4723bc9162c581ba49b589be16980d33c050cbd4808d047791e07040bbc4423a",
+            "result": "fail",
+            "tests": 1
+          },
+          "fmt_exit": 0,
+          "own_stub_suite": {
+            "receipt_sha256": "0469498c2c3016df4e114ef9adb509a1f91cd5f0f7e7927cdd5b514c06f5f69f",
+            "result": "pass",
+            "tests": 4
+          },
+          "variables_only": {
+            "terraform": {
+              "example": "terraform.tfvars.example",
+              "example_sha256": "cb409581c206027e84ca12ef19af1e6f78577446afde809338dbc6e6e821f650",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "4a67f55c9f4c2fa46901ee5644318ede734d4dd09d720d9ee2a629e23c18c430"
+            }
+          }
+        }
+      },
+      "packet": {
+        "assisted_skill_sha256": {
+          "aws-workload-design": "8041f51ea1778f8af2a6581c81f1b41f549dc17cb281b9fbc504d2833b5806ea",
+          "cloud-workload-delivery": "44b6a098f77a0596e38ccf367caad8de50a2352d8d2693978e83cbefa10e8fe2",
+          "terraform": "aff83e951c4f1d420fae0038aadfd333317d9af8f481fdcf75740f0451f139a3"
+        },
+        "dependency_policy_sha256": "819807145d76e0bc23a5bb3adfe3550005102f4ebcc02aa68efddd2857b7d29a",
+        "extracted_text_sha256": "ce475b02581575417ef473ee6fae401282160aa584215d7a450769d54d79913c",
+        "hld_sha256": "044dcf0772e955368a6134cffcf538566502a546cdda2484491a5493c6d031f9",
+        "rubric_sha256": "8be5404c540e7c4790222a1fb6f11a684d5586d2d793aa9f839c1d09380cfe9c",
+        "task_sha256": "5e722c8b3ef1926b000f9c9a0195cdf810956d7623116ff201836bebf164761e"
+      }
+    },
+    "azure-claims-evidence": {
+      "arms": {
+        "assisted": {
+          "artifact_tree_sha256": "615f2dfccabe3f303d04f7d587f10079c0e2d1da861f70ccb13a86e1de5890f1",
+          "fmt_exit": 0,
+          "own_stub_suite": {
+            "receipt_sha256": "e264a44de2dd59486aeac863044fcbac7007de77305785c1d20b7a0186854a26",
+            "result": "pass",
+            "tests": 5
+          },
+          "variables_only": {
+            "terraform": {
+              "example": "nonproduction.tfvars.example",
+              "example_sha256": "197f844c3f5ab7ac6670a48faf6053294b1f031925ec7e2a2e4bc067a6e24b3d",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "43336e3de1122d65f0a226ff4454498fa6bd93d6393a38fab7edc3253a0d208c"
+            }
+          }
+        },
+        "baseline": {
+          "artifact_tree_sha256": "18cf289a5f8105b0988b6356848b5fd034d5f188e6ed4a022a03d9f8fdef8593",
+          "fmt_exit": 0,
+          "own_stub_suite": {
+            "receipt_sha256": "cdfd6665d325f89aea793a3def79af699d37648a9a867ea0b24047c6301ddb59",
+            "result": "pass",
+            "tests": 6
+          },
+          "variables_only": {
+            "terraform": {
+              "example": "terraform.tfvars.example",
+              "example_sha256": "fbcd1b641ec379bd011ad58941b1254554946e5d2e5ae844e3531434b0aeb2dd",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "fbcc8f8d6f1aa16b9c74e59dc77399f85860294431859c720d33a21afd9c661d"
+            }
+          }
+        }
+      },
+      "packet": {
+        "assisted_skill_sha256": {
+          "azure-workload-design": "ad667c84e8abbd073caf6dcdb752ad6b1b4f4e32912669d1f01e5ca5fee8966b",
+          "cloud-workload-delivery": "44b6a098f77a0596e38ccf367caad8de50a2352d8d2693978e83cbefa10e8fe2",
+          "terraform": "aff83e951c4f1d420fae0038aadfd333317d9af8f481fdcf75740f0451f139a3"
+        },
+        "dependency_policy_sha256": "819807145d76e0bc23a5bb3adfe3550005102f4ebcc02aa68efddd2857b7d29a",
+        "extracted_text_sha256": "4aef5cead31e20ad7a9a40268680d6c3aa0ae98366f40eec03c6723fa9153955",
+        "hld_sha256": "acbc7b8b1dbd5fda16be7fb41156491f23549727f37b6be819a4f744e001bc3e",
+        "rubric_sha256": "1e44ed2e37522b22021ae8728d99240eb13f99bda634d078578a3c5d5fecebcb",
+        "task_sha256": "806c49aa563b516974ece4c25ed946cc4184f158a53fcee2f27fcc6e51bec079"
+      }
+    },
+    "dual-resilience-export": {
+      "arms": {
+        "assisted": {
+          "artifact_tree_sha256": "14f3297c305d04e88b30cb16c23905c51a01957aa3d2dec0ed8f02a6d31fc86b",
+          "fmt_exit": 0,
+          "own_stub_suite": {
+            "receipt_sha256": "bf6a40cba1120089700604d4eb4f67bbaa5a934a7db263821463bc099895a895",
+            "result": "pass",
+            "tests": 4
+          },
+          "variables_only": {
+            "aws": {
+              "example": "terraform.tfvars.example",
+              "example_sha256": "e2039a817cb059ba383b487b570f8b5f6bce6b926a7d99ab5c56ceb4d9322ea1",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "36679abd145ad8acc218eccfcebd338f13278d69d51f2afd99e5bb7a5b21facc"
+            },
+            "azure": {
+              "example": "terraform.tfvars.example",
+              "example_sha256": "249989e60100f5d954aa209c9c148fc813c4e5f7339519a547f11176a170573d",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "e036c556da6fd3d5d5a03f348fa69831a3864517282b225c7716f532a99a271d"
+            }
+          }
+        },
+        "baseline": {
+          "artifact_tree_sha256": "18684b363415109c03a4e9b735e5bed6bc53c013cc63150c5bd12a784dcbc0c1",
+          "fmt_exit": 3,
+          "own_stub_suite": {
+            "receipt_sha256": "cc6ec1e20e4beaedc807a47342166eb1ee27955f48f5a7eb61c1b5bcd0e02c46",
+            "result": "pass",
+            "tests": 5
+          },
+          "variables_only": {
+            "aws": {
+              "example": "example.tfvars",
+              "example_sha256": "ea1f08425741c7f282ed379b5c499a72e44ca7770ff88ad3291957a74842ddbf",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "83052afbc9c0c577335da0ab984897ec05877cd3c56d09714a150f9bfba813f3"
+            },
+            "azure": {
+              "example": "example.tfvars",
+              "example_sha256": "96269cf14a1fb1c235249d99e6ca2ed6c4a360dee2a489d95145718e7f3e9e1b",
+              "exit_code": 0,
+              "status": "pass",
+              "test": "provider-free variable contract only",
+              "variables_sha256": "a5a052ad006c2fcf7adc3244f09778256725d22fdabe16d405173ed892616296"
+            }
+          }
+        }
+      },
+      "packet": {
+        "assisted_skill_sha256": {
+          "aws-workload-design": "8041f51ea1778f8af2a6581c81f1b41f549dc17cb281b9fbc504d2833b5806ea",
+          "azure-workload-design": "ad667c84e8abbd073caf6dcdb752ad6b1b4f4e32912669d1f01e5ca5fee8966b",
+          "cloud-workload-delivery": "44b6a098f77a0596e38ccf367caad8de50a2352d8d2693978e83cbefa10e8fe2",
+          "terraform": "aff83e951c4f1d420fae0038aadfd333317d9af8f481fdcf75740f0451f139a3"
+        },
+        "dependency_policy_sha256": "819807145d76e0bc23a5bb3adfe3550005102f4ebcc02aa68efddd2857b7d29a",
+        "extracted_text_sha256": "eafb5a425a45937b4b218e3ca7459b7fa5dd3882536510a8d332e44a26cbd2e1",
+        "hld_sha256": "d6901d11ae20a1f65a03f9f45e99441588c03e92dc4f8270f6761a6ac017fd06",
+        "rubric_sha256": "5376acc6a7eb1b40320fa9b0c1d443b91f194b6e178eb7c00580d7c96cf0c411",
+        "task_sha256": "d2154994e3bf26bc2e81a5570ec6a1a40e6ff00243b75ee7c7526e8dd47937fe"
+      }
+    }
+  },
+  "cloud_deployments": 0,
+  "measured_repair_minutes": null,
+  "model": "gpt-6-luna",
+  "native_skill_activation_verified": false,
+  "native_word_verified": false,
+  "pairs": 3,
+  "reasoning": "high",
+  "source_review_blind": false,
+  "terraform": "1.12.2",
+  "verified_target_plans": 0,
+  "whole_root_provider_schema_checks": 0
+}

@@ -4,7 +4,7 @@
 Only one run has jstack. The original HLD suites remain regression tests, not the
 lead claim. These Word files are fictional examples, not customer documents.
 
-The three existing briefs were expanded in place to revision 1.0. The [first storage-only pilot](PILOT-RESULTS.md) is historical evidence, not a result for the revised documents. See also the [same-brief storage rerun](STORAGE-RERUN.md).
+The three existing briefs were expanded in place to revision 1.0. The [first storage-only pilot](PILOT-RESULTS.md) is historical evidence, not a result for the revised documents. See the [full-workload comparison](WORKLOAD-RESULTS.md) and the [same-brief storage rerun](STORAGE-RERUN.md).
 
 ## Inputs
 

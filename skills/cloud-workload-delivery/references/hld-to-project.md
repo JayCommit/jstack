@@ -63,6 +63,13 @@ verification step and person who authorizes it. Do not assume that two
 independently supplied IDs refer to the same container, network or state.
 Avoid introducing cross-cloud state reads to make a handoff convenient.
 
+When an operation is on HOLD, make the delivered default fail closed:
+omit or explicitly disable the unsafe resource or grant, and add a negative
+check that the default does not create it. A README warning does not stop
+Terraform. Do not add an ordinary toggle for a policy violation the owners
+have not approved; leave the safe independent resources usable and identify
+the concrete revision or owner decision required for the blocked path.
+
 ## Review the build against the original brief before handoff
 
 Do a second pass from the source document, not from your first summary or
