@@ -25,3 +25,32 @@ Synthetic inputs: invoice API 2.9 adds a field and backfills settlement records.
 - [Azure Well-Architected: safe deployments](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments): progressive exposure and halting on signals.
 
 Sources guide the method; they do not certify the examples. Verify feature-specific behavior separately when needed.
+
+## Worked example C: independently operated queue workers
+
+A private workload processes evidence from a queue, calls a region-approved
+model and writes a result without read/delete permission. A new release must
+not depend on the other provider or on a job being idle.
+
+- **Entry:** verify the exact running and candidate image digests, full
+  reviewed plan for this target and queue visibility, dead-letter and recovery
+  controls. Confirm the deployer, runtime principal, private route and
+  alert owner separately. Collect a clean synthetic submission result and a
+  denied result read/delete using the real runtime principal and network.
+- **Hold current exposure:** if the rollout cannot distinguish in-flight
+  jobs by version, instrument correlation ID and image revision without
+  putting content in logs. Check backlog age, useful completions, failure
+  classification, dead-letter growth and model throttling. Define the
+  minimum sample and window with the owner before treating the gate as met.
+- **Stop and recover:** pause new exposure or dispatch, then let healthy
+  leases drain or expire with bounded retries. Roll back to the last approved
+  digest only if it can read queued job schemas. Do not purge queues or delete
+  results for a cleaner graph. Redrive a bounded cohort after verifying
+  idempotency and reconcile durable results with acknowledgements; if a write
+  or model side effect is ambiguous, do not claim recovery on a restart alone.
+- **Acceptance:** demonstrate the result by correlation ID, state the
+  queue and version observed after rollback, and show a second plan or
+  corresponding readback for drift. Score synthetic sandbox cleanup
+  separately from retained production records, and require a fresh target
+  approval before promotion. A single quiet smoke window is not a capacity
+  or production SLA result.

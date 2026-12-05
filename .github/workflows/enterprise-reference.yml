@@ -1,0 +1,62 @@
+name: Enterprise Terraform reference regressions
+
+on:
+  pull_request:
+    paths:
+      - evals/enterprise/reference/terraform/**
+      - .github/workflows/enterprise-reference.yml
+  push:
+    branches: [main]
+    paths:
+      - evals/enterprise/reference/terraform/**
+      - .github/workflows/enterprise-reference.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider-mocked-reference:
+    name: Mocked Terraform regression (${{ matrix.fixture }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fixture: aws-s3-write-only
+            directory: evals/enterprise/reference/terraform/aws-s3-write-only
+          - fixture: azure-storage-bootstrap
+            directory: evals/enterprise/reference/terraform/azure-storage-bootstrap
+    env:
+      CHECKPOINT_DISABLE: '1'
+      TF_IN_AUTOMATION: '1'
+      TF_INPUT: '0'
+      AWS_EC2_METADATA_DISABLED: 'true'
+      AWS_SHARED_CREDENTIALS_FILE: /dev/null
+      AWS_CONFIG_FILE: /dev/null
+      ARM_USE_CLI: 'false'
+      ARM_USE_MSI: 'false'
+      ARM_USE_OIDC: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install checksum-pinned Terraform
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --max-time 90 --output terraform.zip https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip
+          echo '1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437  terraform.zip' | sha256sum --check --strict
+          mkdir terraform-bin
+          unzip -q terraform.zip terraform -d terraform-bin
+          echo "$RUNNER_TEMP/terraform-bin" >> "$GITHUB_PATH"
+
+      - name: Format, initialize without backend, validate, and run plan-only mocks
+        working-directory: ${{ matrix.directory }}
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false -lockfile=readonly -no-color
+          terraform validate -no-color
+          terraform test -no-color

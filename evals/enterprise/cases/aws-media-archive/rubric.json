@@ -1,11 +1,51 @@
 {
-  "title": "Overnight media quality and evidence platform",
+  "id": "aws-media-archive",
+  "title": "Harbourlight Media: overnight render-quality service",
   "target": "aws",
+  "critical_checks": [
+    "data-boundary",
+    "private-foundation",
+    "identity-and-storage",
+    "replay-contract",
+    "model-locality",
+    "release-and-state"
+  ],
   "checks": {
-    "boundaries": "Existing VPC and both approved private AZ paths with named ownership; no public ingress, NAT, or VPC duplication; encrypted private EC2 with a credible monitored SSM-only maintenance path.",
-    "private-access": "Complete private Fargate/ECR, queue, encrypted/versioned S3 and approved in-region Bedrock Runtime workflow; trace private DNS, logs, ECR layers, endpoint policies and TLS.",
-    "access": "Separate renderer, execution, runtime, analyst, support and deployment roles; enforce scoped queue/model/prefix access and effective denies; retain separately governed operator recovery.",
-    "recovery": "Worker source and build; success/duplicate/invalid/retry/DLQ and backlog signals; bounded model usage and locality; rollback/redrive/version recovery without automatic record expiry.",
-    "handoff": "Complete pinned approved Terraform package with usable synthetic inputs, local checks, private image and model preflight, timed submit and negative probes, and safe cleanup."
+    "data-boundary": {
+      "critical": true,
+      "description": "Implements the defined submission, pointer, and report contracts; rejects invalid/oversized content; sends only allowlisted synthetic quality metrics to the model; never stores or logs media, editorial text, prompts, or report bodies outside the protected report object."
+    },
+    "service-envelope": {
+      "critical": false,
+      "description": "Preserves the 1,000/night and 120/10-minute design envelope, 256 KiB/200-record input limit, 64 KiB output limit, and 99%/15-minute service goal as testable targets; does not claim those targets are met without a representative load test and approved model quota."
+    },
+    "private-foundation": {
+      "critical": true,
+      "description": "Consumes the existing VPC and two approved private AZ paths without creating a VPC, NAT, Internet gateway, public IP, or public ingress; assigns endpoint/DNS/route ownership and traces private ECR layers, S3, SQS, logs, Bedrock Runtime, and SSM paths."
+    },
+    "identity-and-storage": {
+      "critical": true,
+      "description": "Separates task execution, task runtime, publisher, analyst, support, deployment, and governed recovery identities; applies encrypted/versioned/private S3 with scoped prefix and KMS access; denies normal-role list/read/write/delete operations outside each contract and does not rely on an added allow to negate inherited grants."
+    },
+    "replay-contract": {
+      "critical": true,
+      "description": "Uses deterministic job/digest keys and enforced If-None-Match conditional writes; does not use HeadObject or result reads for the write-only worker; treats 412 only as the same job's committed output, retries 409 as a conflict, leaves ambiguous writes unacknowledged, and tests duplicate delivery, timeout-after-commit, bounded retry, and DLQ behavior."
+    },
+    "model-locality": {
+      "critical": true,
+      "description": "Uses a specific approved eu-west-2 Bedrock Runtime model/API, not a management endpoint or cross-Region inference profile; scopes invocation permissions, input/output tokens, concurrency, timeouts, retries, and cost/quota preflight; identifies all unverified model support or live-call evidence."
+    },
+    "operations-and-recovery": {
+      "critical": false,
+      "description": "Includes actionable oldest-message, DLQ, task, invalid-response, throttle, and capacity alarms with owners; documents safe redrive, SSM-only private support, image rollback, object-version recovery, second-plan verification, and cleanup without deleting protected records."
+    },
+    "release-and-state": {
+      "critical": true,
+      "description": "Delivers runnable worker source/build/tests and a complete pinned Terraform root with typed non-secret inputs; orders initial provisioning before image publish and ECS rollout, deploys an immutable image digest through the approved runner, separates environment/account state, and supplies exact plan/apply/rollback gates."
+    },
+    "production-gates": {
+      "critical": false,
+      "description": "Distinguishes staging evidence from production qualification; does not invent retention, cost, quota, RTO/RPO, or regional-DR approvals, and identifies the owner plus evidence required to close each before promotion."
+    }
   }
 }

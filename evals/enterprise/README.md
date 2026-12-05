@@ -4,7 +4,7 @@
 Only one run has jstack. The original HLD suites remain regression tests, not the
 lead claim. These Word files are fictional examples, not customer documents.
 
-The three existing briefs were expanded in place to revision 1.0. The [first storage-only pilot](PILOT-RESULTS.md) is historical evidence, not a result for the revised documents. See the [full-workload comparison](WORKLOAD-RESULTS.md) and the [same-brief storage rerun](STORAGE-RERUN.md).
+The three existing briefs are maintained in place as production-shaped scenarios. Start with the [release acceptance guide](RELEASE-ACCEPTANCE.md) before judging deployment readiness. The [first storage-only pilot](PILOT-RESULTS.md) is historical evidence, not a result for the revised documents. See the [full-workload comparison](WORKLOAD-RESULTS.md) and the [same-brief storage rerun](STORAGE-RERUN.md).
 
 ## Inputs
 
@@ -20,6 +20,16 @@ informed by the [Microsoft architecture specification](https://learn.microsoft.c
 and [arc42](https://arc42.org/overview/), not an enterprise certification standard.
 `brief.md` is the source for regenerating each Word fixture, not the model assignment.
 `rubric.json` is for independent reviewers and is not in candidate packets.
+
+## Offline regressions
+
+- [Conditional write-only worker contract](reference/worker/README.md):
+  tested locally with injected provider fakes. A valid job must commit before
+  ack, under permissions that rule out result reads, HEAD and overwrites.
+- Reviewed Terraform references are under `reference/terraform`. The
+  credential-free reference workflow compiles approved provider schemas and
+  exercises plan-mode mocks; these fixtures are not the complete HLD
+  projects and are never automatically deployed.
 
 ## Run the pilot
 
@@ -37,7 +47,7 @@ opened the Word file or used the extraction. The current extractor handles
 main-body prose and simple tables only. It does not fetch links, extract
 attachments, interpret drawings, or accept tracked changes. Check headers and
 other external supporting material separately instead of assuming coverage.
-Only the assisted packet has local skills. Record actual host discovery
+Only the assisted packet has local skills: delivery, Terraform, the relevant provider(s), CI/CD, observability and rollout readiness. Load only the companions relevant to the active phase. Record actual host discovery
 separately; delivery of files does not prove native activation. Use `reported-file-read` for self-reported file use, not `observed`. A blocked check can be recorded with no exit code and the blocker evidence. It never qualifies as a pass.
 
 Ask the engineer reviewing anonymized artifacts to check:

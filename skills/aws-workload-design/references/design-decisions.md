@@ -35,17 +35,76 @@ Sources: [S3 VPC endpoint bucket policies](https://docs.aws.amazon.com/AmazonS3/
 [IAM evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html).
 
 
-For a write-only report producer, design idempotency without adding a read
-permission as an implementation shortcut. S3 `HeadObject` requires
-`s3:GetObject`; metadata reads are not a separate narrower permission.
-Consider a deterministic, collision-resistant result key from trusted job
-inputs and conditional `PutObject` with `If-None-Match: *` on a general-purpose
-bucket. Only treat a 412 as an already committed result when the key is tied
-to the same immutable job and exclusive writer; a 409 means a conflict, not
-proof of a result, and must follow a bounded retry path. Keep acknowledgement
-after a durable result, and test authorization-denied reads as well as 412
-replay, 409 retry and true failure. [S3 conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html),
+### Write-only S3 result contract for SQS workers
+
+Design the logical job identity before granting S3 access. A useful contract
+uses a trusted, globally unique submission ID and the SHA-256 of the immutable
+input to derive both an input key and a result key, for example
+`incoming/{submission_id}/{sha256}.json` and
+`reports/{submission_id}/{sha256}.json`. Validate the queue pointer against
+the expected bucket and prefix, then read the input and recompute its digest
+before inference. Keep the queue body to identifiers and the pointer, not the
+document. A reused submission ID with changed content is a new job or a
+permanent contract violation; never overwrite the old input or result.
+
+For manifests/reports small enough for a single `PutObject`, use
+`If-None-Match: *` on each create and enforce that condition in the bucket
+policy for the relevant prefixes. `HeadObject` is not a cheaper metadata-only
+permission: it requires `s3:GetObject`. A worker that is meant to be
+write-only must not call `HeadObject`, `GetObject` on reports, `ListBucket`,
+or delete APIs. Do not grant read access just to implement replay detection.
+Use a computed SHA-256 in the key/contract; an S3 ETag is not a general content
+digest, particularly for multipart uploads or encryption.
+
+Use this result state machine:
+
+1. **Conditional put succeeds:** S3 confirms the object was durably created;
+   only then delete/acknowledge the SQS message.
+2. **HTTP 412 Precondition Failed:** the current key already exists. Treat
+   this as a committed duplicate *only* if the key identifies the exact same
+   immutable job, the condition is enforced, and the worker is the sole normal
+   writer to that prefix. With those controls, acknowledge without reading the
+   object. Otherwise fail closed and reconcile through an approved reader.
+3. **HTTP 409 Conflict:** this is a concurrent conditional-write conflict,
+   not evidence of an existing result. Retry the same conditional put with
+   bounded exponential backoff/jitter. If retries are exhausted, do not
+   acknowledge; let the queue retry and eventually route the message to its
+   configured DLQ.
+4. **Timeout or lost response:** the write outcome is ambiguous. Do not
+   acknowledge. Replay the same logical job and conditional key: a committed
+   first attempt resolves as 412, while an uncommitted one can succeed.
+5. **Validation, authorization, or other permanent failure:** create no
+   report and do not acknowledge unless a separate durable quarantine record
+   has been committed. Otherwise use bounded receive/redrive to make the
+   failure visible in the DLQ.
+
+SQS standard queues are at-least-once. A task crash after Bedrock returns but
+before the S3 commit can repeat inference, and duplicate concurrent receives
+can incur more than one model call. The contract guarantees at most one normal
+durable result at the deterministic key, not exactly-once inference or zero
+duplicate cost. Bound model tokens, request retries, visibility, and worker
+concurrency; expose duplicate, throttling, and DLQ metrics. Acknowledge only
+after a successful durable put or the narrowly justified 412 duplicate.
+
+Versioning is recovery support, not immutability. In a versioned bucket,
+conditional writes evaluate the current version; a current delete marker can
+allow a subsequent conditional create. Deny delete-marker/version deletion to
+application, deployment, and routine operator identities; do not configure
+result-prefix expiry while retention is unapproved. Keep any break-glass
+retention action separately approved, audited, and outside runtime roles. Do
+not introduce S3 Object Lock unless Records Management approves the retention
+and legal-hold behavior. Sources: [S3 conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html),
+[enforce conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes-enforce.html),
 [HeadObject permissions](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html).
+
+Test both code semantics and the deployed principal. Unit tests should make
+`head_object` and all report-read calls fail if invoked, then cover success,
+412 replay, 409 retry/exhaustion, timeout-after-commit, invalid input, and
+DLQ behavior. In a disposable AWS sandbox, verify the actual worker identity
+can read only intended inputs and create reports, and is denied report reads,
+list, overwrite, and delete after all identity, bucket, endpoint, and key
+policies are evaluated. A mock test or IAM simulator result is not deployed
+authorization evidence.
 
 ### Private managed inference
 

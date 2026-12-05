@@ -1,0 +1,5 @@
+bucket_name      = "jstack-synthetic-task-output"
+writer_role_name = "synthetic-worker"
+writer_role_arn  = "arn:aws:iam::111122223333:role/synthetic-worker"
+output_prefix    = "results"
+vpc_endpoint_id  = "vpce-0123456789abcdef0"
